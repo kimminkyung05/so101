@@ -1,0 +1,21 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# External dependency (separate git clone of google-deepmind/mujoco_menagerie, see README)
+mujoco_menagerie/
+
+# Generated run artifacts (images, videos, result JSON, logs)
+outputs/
+MUJOCO_LOG.TXT
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,68 @@
+"""Shared Gemini Robotics ER 2 client (google-genai, v1beta - the configuration verified in gemini_test.py)."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+
+from dotenv import load_dotenv
+
+from src import config
+
+
+class GeminiUnavailable(RuntimeError):
+    pass
+
+
+def make_client():
+    """Create a google-genai client with api_version=v1beta. Raises GeminiUnavailable if no key."""
+    load_dotenv(config.PROJECT_ROOT / ".env")
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise GeminiUnavailable("GEMINI_API_KEY is not set (.env)")
+    from google import genai
+    from google.genai import types
+    return genai.Client(api_key=key, http_options=types.HttpOptions(api_version=config.GEMINI_API_VERSION))
+
+
+def generate(client, contents, *, config_kwargs: dict | None = None, retries: int = 2, model: str | None = None):
+    """generate_content with a small retry for transient errors (429/5xx)."""
+    from google.genai import types
+    cfg = types.GenerateContentConfig(**(config_kwargs or {}))
+    last = None
+    for attempt in range(retries + 1):
+        try:
+            return client.models.generate_content(model=model or config.GEMINI_MODEL, contents=contents, config=cfg)
+        except Exception as e:  # noqa: BLE001 - surface after retries
+            last = e
+            msg = str(e)
+            if attempt < retries and any(c in msg for c in ("429", "500", "503", "UNAVAILABLE", "RESOURCE_EXHAUSTED")):
+                time.sleep(2 * (attempt + 1))
+                continue
+            break
+    raise GeminiUnavailable(f"Gemini call failed: {last}") from last
+
+
+_FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S)
+
+
+def extract_json(text: str):
+    """Parse JSON from a model response (tolerates ```json fences and leading prose)."""
+    if text is None:
+        raise ValueError("empty response")
+    m = _FENCE.search(text)
+    candidate = m.group(1) if m else text
+    candidate = candidate.strip()
+    try:
+        return json.loads(candidate)
+    except json.JSONDecodeError:
+        pass
+    for open_c, close_c in (("[", "]"), ("{", "}")):
+        s, e = candidate.find(open_c), candidate.rfind(close_c)
+        if s != -1 and e > s:
+            try:
+                return json.loads(candidate[s:e + 1])
+            except json.JSONDecodeError:
+                continue
+    raise ValueError(f"no valid JSON in response: {text[:200]!r}")
