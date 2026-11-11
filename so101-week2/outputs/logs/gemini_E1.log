@@ -1,0 +1,7 @@
+[USER] 노란 굿즈 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] gemini (7.0s) request=yellow/not_found  objects=blue@B1(0.269,0.000), red@A2(0.200,0.069), green@C2(0.200,-0.069)
+[STATE] PLANNING  decide target
+[DECISION] not_found: 노란 굿즈가 작업대에 없습니다. 실행하지 않습니다.
+[STATE] FAILED  rejected: not_found
+[RESULT] REJECTED: 노란 굿즈가 작업대에 없습니다. 실행하지 않습니다.

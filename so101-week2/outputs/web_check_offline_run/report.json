@@ -1,0 +1,58 @@
+{
+  "1_page_loads": {
+    "pass": true,
+    "detail": "html 4126B, js 11335B, css 7227B"
+  },
+  "2_live_stream": {
+    "pass": true,
+    "detail": "29 frames in ~3 s idle -> 14.8 fps"
+  },
+  "layout_change_when_idle": {
+    "pass": true,
+    "detail": "HTTP 202"
+  },
+  "3_command_accepted": {
+    "pass": true,
+    "detail": "HTTP 202 {\"kind\":\"command\",\"args\":{\"instruction\":\"파란 굿즈 뽑아줘.\",\"backend\":\"offline\",\"mode\":"
+  },
+  "9_duplicate_command_rejected": {
+    "pass": true,
+    "detail": "HTTP 409"
+  },
+  "layout_and_reset_blocked_while_busy": {
+    "pass": true,
+    "detail": "layout 409, reset 409"
+  },
+  "4_frames_change_while_moving": {
+    "pass": true,
+    "detail": "276 frames / 23.7 s = 11.6 fps, 236 distinct"
+  },
+  "5_detection_and_state_events": {
+    "pass": true,
+    "detail": "states ['PERCEPTION', 'PLANNING', 'EXECUTING', 'VERIFYING', 'COMPLETED']; detections [('red', 'A2'), ('green', 'C2'), ('blue', 'B1')]"
+  },
+  "stage_events_from_controller": {
+    "pass": true,
+    "detail": "['Approaching', 'Grasping', 'Lifting', 'Transporting', 'Placing', 'Returning Home']"
+  },
+  "6_outlet_success": {
+    "pass": true,
+    "detail": "완료: 파란 굿즈를 B1에서 배출구(C3)로 옮겼습니다 (중심 오차 0.6 mm). | checks {'delivered_requested_color': True, 'requested_object_in_outlet': True, 'near_outlet_center': True, 'resting_on_table': True, 'released_from_gripper': True, 'stationary': True, 'other_objects_untouched': True, 'camera_sees_object_in_outlet': True}"
+  },
+  "run1_timing_s": 20.5,
+  "7_refusal_blocks_motion": {
+    "pass": true,
+    "detail": "rejected: 노란 굿즈가 작업대에 없습니다. 실행하지 않습니다. | motion stage events: 0"
+  },
+  "8_reset_then_next_command": {
+    "pass": true,
+    "detail": "완료: 빨간 굿즈를 C1에서 배출구(C3)로 옮겼습니다 (중심 오차 0.7 mm)."
+  },
+  "stats": {
+    "fps": 13.2,
+    "render_ms": 42.5,
+    "sim_time": 20.52,
+    "target_fps": 15.0,
+    "speed": 1.0
+  }
+}

@@ -1,0 +1,16 @@
+# Repository-wide safety net (each week folder has its own .gitignore as well)
+
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

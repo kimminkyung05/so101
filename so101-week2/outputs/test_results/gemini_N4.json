@@ -1,0 +1,316 @@
+{
+  "id": "N4",
+  "backend": "gemini",
+  "layout": "B",
+  "layout_description": "red C1, blue A3, green B2 (every colour moved)",
+  "instruction": "파란 굿즈 뽑아줘.",
+  "expected_outcome": "completed",
+  "expected_code": null,
+  "fault_injected": null,
+  "note": "",
+  "fault_evidence": null,
+  "pass": true,
+  "evaluation": {
+    "pass": true,
+    "checks": {
+      "outcome_as_expected": true,
+      "robot_at_home": true,
+      "requested_cube_in_outlet": true,
+      "center_error_le_10mm": true,
+      "other_cubes_unmoved": true,
+      "executed": true
+    },
+    "cube_displacement_mm": {
+      "red_box": 0.0,
+      "blue_box": 139.5,
+      "green_box": 0.0
+    },
+    "final_positions": {
+      "red_box": [
+        0.27,
+        -0.07,
+        0.015
+      ],
+      "blue_box": [
+        0.131,
+        -0.0695,
+        0.015
+      ],
+      "green_box": [
+        0.2,
+        0.0,
+        0.015
+      ]
+    },
+    "cubes_in_outlet": [
+      "blue_box"
+    ],
+    "robot_at_home": true
+  },
+  "wall_time_s": 13.9,
+  "agent_result": {
+    "run_id": "gemini_N4",
+    "instruction": "파란 굿즈 뽑아줘.",
+    "outcome": "completed",
+    "success": true,
+    "message": "완료: 파란 굿즈를 A3에서 배출구(C3)로 옮겼습니다 (중심 오차 1.2 mm).",
+    "executed": true,
+    "attempts": 1,
+    "state_path": [
+      "IDLE",
+      "PERCEPTION",
+      "PLANNING",
+      "EXECUTING",
+      "VERIFYING",
+      "COMPLETED"
+    ],
+    "perception": [
+      {
+        "backend": "gemini",
+        "latency_s": 2.98,
+        "request": {
+          "action": "dispense",
+          "color": "blue",
+          "status": "ok",
+          "reason": "The user requested the blue cube, which is located in the bottom-left area of the grid.",
+          "matching_indices": [
+            2
+          ],
+          "source": "gemini"
+        },
+        "detections": [
+          {
+            "label": "red cube",
+            "color": "red",
+            "grid_cell": "C1",
+            "world_xy": [
+              0.2692,
+              -0.0685
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              231,
+              624,
+              334,
+              702
+            ],
+            "pixel_center": [
+              424.0,
+              135.0
+            ],
+            "bbox_center_xy": [
+              0.2688,
+              -0.0687
+            ],
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "green cube",
+            "color": "green",
+            "grid_cell": "B2",
+            "world_xy": [
+              0.2003,
+              0.0003
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              452,
+              464,
+              548,
+              536
+            ],
+            "pixel_center": [
+              319.5,
+              239.5
+            ],
+            "bbox_center_xy": [
+              0.2,
+              0.0
+            ],
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "blue cube",
+            "color": "blue",
+            "grid_cell": "A3",
+            "world_xy": [
+              0.1315,
+              0.0692
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              666,
+              298,
+              769,
+              376
+            ],
+            "pixel_center": [
+              215.0,
+              344.0
+            ],
+            "bbox_center_xy": [
+              0.1312,
+              0.0687
+            ],
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          }
+        ],
+        "raw_model_output": "{\n  \"objects\": [\n    {\"box_2d\": [231, 624, 334, 702], \"label\": \"red cube\", \"color\": \"red\"},\n    {\"box_2d\": [452, 464, 548, 536], \"label\": \"green cube\", \"color\": \"green\"},\n    {\"box_2d\": [666, 298, 769, 376], \"label\": \"blue cube\", \"color\": \"blue\"}\n  ],\n  \"request\": {\n    \"action\": \"dispense\",\n    \"color\": \"blue\",\n    \"status\": \"ok\",\n    \"matching_indices\": [2],\n    \"reason\": \"The user requested the blue cube, which is located in the bottom-left area of the grid.\"\n  }\n}"
+      }
+    ],
+    "decision": {
+      "ok": true,
+      "code": "ok",
+      "message": "파란 굿즈(A3)를 배출구(C3)로 옮깁니다.",
+      "request": {
+        "task_type": "pick_and_place",
+        "object_id": "blue_1",
+        "object_color": "blue",
+        "source_xy": [
+          0.1315,
+          0.0692
+        ],
+        "source_cell": "A3",
+        "target_cell": "C3",
+        "expected_sim_body": "blue_box",
+        "source_yaw_deg": 0.0
+      },
+      "candidates": [
+        {
+          "object_id": "blue_1",
+          "grid_cell": "A3",
+          "world_xy": [
+            0.1315,
+            0.0692
+          ]
+        }
+      ]
+    },
+    "task_requests": [
+      {
+        "task_type": "pick_and_place",
+        "object_id": "blue_1",
+        "object_color": "blue",
+        "source_xy": [
+          0.1315,
+          0.0692
+        ],
+        "source_cell": "A3",
+        "target_cell": "C3",
+        "expected_sim_body": "blue_box",
+        "source_yaw_deg": 0.0
+      }
+    ],
+    "task_responses": [
+      {
+        "success": true,
+        "object_id": "blue_1",
+        "target_cell": "C3",
+        "failed_stage": null,
+        "failure_reason": null,
+        "final_position": [
+          0.131,
+          -0.0695,
+          0.015
+        ],
+        "final_cell": "C3",
+        "position_error_mm": 1.2,
+        "execution_time_s": 10.51,
+        "grasped_object": "blue_box",
+        "events": [
+          {
+            "stage": "approach",
+            "event": "pose_check",
+            "ee_error_mm": 0.3
+          },
+          {
+            "stage": "grasp",
+            "event": "identity_check",
+            "held": [
+              "blue_box"
+            ],
+            "expected": "blue_box"
+          },
+          {
+            "stage": "lift",
+            "event": "lift_check",
+            "object_dz": 0.0516,
+            "fixed_jaw_contact": true,
+            "moving_jaw_contact": true,
+            "gripper_qpos": 0.167,
+            "is_grasping": true
+          },
+          {
+            "stage": "transport",
+            "event": "hold_check",
+            "fixed_jaw_contact": true,
+            "moving_jaw_contact": true,
+            "gripper_qpos": 0.167,
+            "is_grasping": true
+          },
+          {
+            "stage": "place",
+            "event": "pose_check",
+            "ee_error_mm": 0.3
+          }
+        ]
+      }
+    ],
+    "verification": {
+      "success": true,
+      "object_body": "blue_box",
+      "target_cell": "C3",
+      "observed_cell": "C3",
+      "final_position": [
+        0.131,
+        -0.0695,
+        0.015
+      ],
+      "distance_to_center_mm": 1.2,
+      "checks": {
+        "requested_object_in_outlet": true,
+        "near_outlet_center": true,
+        "resting_on_table": true,
+        "released_from_gripper": true,
+        "stationary": true,
+        "other_objects_untouched": true,
+        "camera_sees_object_in_outlet": true
+      },
+      "others_displacement_mm": {
+        "red_box": 0.0,
+        "green_box": 0.0
+      },
+      "image_check": {
+        "color": "blue",
+        "cells_seen": [
+          "C3"
+        ],
+        "agrees": true
+      }
+    },
+    "final_position": [
+      0.131,
+      -0.0695,
+      0.015
+    ],
+    "failures": [],
+    "timings": {
+      "perception_s": 2.98,
+      "execution_s": 10.51,
+      "total_s": 13.79
+    },
+    "artifacts": {
+      "perception1_raw": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_N4_perception1_raw.png",
+      "perception1_detection": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_N4_perception1_detection.png",
+      "perception1_coords": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_N4_perception1_coords.json",
+      "final": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_N4_final.png"
+    },
+    "tool_calls": []
+  }
+}

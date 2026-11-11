@@ -1,0 +1,20 @@
+[USER] 빨간 굿즈 하나 줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=red/ok  objects=red@C1(0.269,-0.069), green@B2(0.200,0.000), blue@A3(0.131,0.069)
+[STATE] PLANNING  decide target
+[DECISION] ok: 빨간 굿즈(C1)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  red_1 C1 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC]  -> release
+[EXEC]  -> retreat
+[EXEC]  -> home
+[EXEC] ok  final=C3 err=0.7 mm  (4.65s)
+[STATE] VERIFYING  measure object + re-check image
+[VERIFY] success=True observed=C3 dist=0.7 mm failed=-
+[STATE] COMPLETED  red_box verified in C3
+[RESULT] COMPLETED: 완료: 빨간 굿즈를 C1에서 배출구(C3)로 옮겼습니다 (중심 오차 0.7 mm).

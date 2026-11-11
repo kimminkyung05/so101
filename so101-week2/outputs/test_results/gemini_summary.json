@@ -1,0 +1,250 @@
+[
+  {
+    "id": "N1",
+    "layout": "A",
+    "instruction": "파란 굿즈 뽑아줘.",
+    "expected": "completed",
+    "outcome": "completed",
+    "code": "ok",
+    "executed": true,
+    "attempts": 1,
+    "pass": true,
+    "detected": [
+      "blue@B1",
+      "red@A2",
+      "green@C2"
+    ],
+    "requested_color": "blue",
+    "final_position": [
+      0.1304,
+      -0.0696,
+      0.015
+    ],
+    "outlet_error_mm": 0.6,
+    "perception_s": 3.71,
+    "total_s": 6.68,
+    "message": "완료: 파란 굿즈를 B1에서 배출구(C3)로 옮겼습니다 (중심 오차 0.6 mm)."
+  },
+  {
+    "id": "N2",
+    "layout": "A",
+    "instruction": "빨간 굿즈 하나 줘.",
+    "expected": "completed",
+    "outcome": "completed",
+    "code": "ok",
+    "executed": true,
+    "attempts": 1,
+    "pass": true,
+    "detected": [
+      "blue@B1",
+      "red@A2",
+      "green@C2"
+    ],
+    "requested_color": "red",
+    "final_position": [
+      0.1297,
+      -0.0701,
+      0.015
+    ],
+    "outlet_error_mm": 0.3,
+    "perception_s": 2.64,
+    "total_s": 4.76,
+    "message": "완료: 빨간 굿즈를 A2에서 배출구(C3)로 옮겼습니다 (중심 오차 0.3 mm)."
+  },
+  {
+    "id": "N3",
+    "layout": "A",
+    "instruction": "초록색 상자 가져다줘.",
+    "expected": "completed",
+    "outcome": "completed",
+    "code": "ok",
+    "executed": true,
+    "attempts": 1,
+    "pass": true,
+    "detected": [
+      "red@A2",
+      "blue@B1",
+      "green@C2"
+    ],
+    "requested_color": "green",
+    "final_position": [
+      0.1299,
+      -0.0696,
+      0.015
+    ],
+    "outlet_error_mm": 0.4,
+    "perception_s": 3.06,
+    "total_s": 4.05,
+    "message": "완료: 초록 굿즈를 C2에서 배출구(C3)로 옮겼습니다 (중심 오차 0.4 mm)."
+  },
+  {
+    "id": "N4",
+    "layout": "B",
+    "instruction": "파란 굿즈 뽑아줘.",
+    "expected": "completed",
+    "outcome": "completed",
+    "code": "ok",
+    "executed": true,
+    "attempts": 1,
+    "pass": true,
+    "detected": [
+      "red@C1",
+      "green@B2",
+      "blue@A3"
+    ],
+    "requested_color": "blue",
+    "final_position": [
+      0.131,
+      -0.0695,
+      0.015
+    ],
+    "outlet_error_mm": 1.2,
+    "perception_s": 2.98,
+    "total_s": 13.79,
+    "message": "완료: 파란 굿즈를 A3에서 배출구(C3)로 옮겼습니다 (중심 오차 1.2 mm)."
+  },
+  {
+    "id": "N5",
+    "layout": "B",
+    "instruction": "빨간 굿즈 하나 줘.",
+    "expected": "completed",
+    "outcome": "completed",
+    "code": "ok",
+    "executed": true,
+    "attempts": 1,
+    "pass": true,
+    "detected": [
+      "red@C1",
+      "green@B2",
+      "blue@A3"
+    ],
+    "requested_color": "red",
+    "final_position": [
+      0.1303,
+      -0.0694,
+      0.015
+    ],
+    "outlet_error_mm": 0.7,
+    "perception_s": 3.36,
+    "total_s": 4.34,
+    "message": "완료: 빨간 굿즈를 C1에서 배출구(C3)로 옮겼습니다 (중심 오차 0.7 mm)."
+  },
+  {
+    "id": "N6",
+    "layout": "B",
+    "instruction": "초록색 상자 가져다줘.",
+    "expected": "completed",
+    "outcome": "completed",
+    "code": "ok",
+    "executed": true,
+    "attempts": 1,
+    "pass": true,
+    "detected": [
+      "red@C1",
+      "green@B2",
+      "blue@A3"
+    ],
+    "requested_color": "green",
+    "final_position": [
+      0.1303,
+      -0.0696,
+      0.015
+    ],
+    "outlet_error_mm": 0.5,
+    "perception_s": 3.3,
+    "total_s": 4.24,
+    "message": "완료: 초록 굿즈를 B2에서 배출구(C3)로 옮겼습니다 (중심 오차 0.5 mm)."
+  },
+  {
+    "id": "E1",
+    "layout": "A",
+    "instruction": "노란 굿즈 뽑아줘.",
+    "expected": "rejected",
+    "outcome": "rejected",
+    "code": "not_found",
+    "executed": false,
+    "attempts": 0,
+    "pass": true,
+    "detected": [
+      "blue@B1",
+      "red@A2",
+      "green@C2"
+    ],
+    "requested_color": "yellow",
+    "final_position": null,
+    "outlet_error_mm": null,
+    "perception_s": 6.98,
+    "total_s": 7.12,
+    "message": "노란 굿즈가 작업대에 없습니다. 실행하지 않습니다."
+  },
+  {
+    "id": "E2",
+    "layout": "E2",
+    "instruction": "파란 굿즈 뽑아줘.",
+    "expected": "clarification_needed",
+    "outcome": "clarification_needed",
+    "code": "ambiguous",
+    "executed": false,
+    "attempts": 0,
+    "pass": true,
+    "detected": [
+      "blue@A1",
+      "blue@C1",
+      "red@B2"
+    ],
+    "requested_color": "blue",
+    "final_position": null,
+    "outlet_error_mm": null,
+    "perception_s": 61.54,
+    "total_s": 61.73,
+    "message": "파란 굿즈가 2개 있습니다: blue_1(A1), blue_2(C1). 어느 것을 드릴까요?"
+  },
+  {
+    "id": "E3",
+    "layout": "E3",
+    "instruction": "초록색 상자 가져다줘.",
+    "expected": "rejected",
+    "outcome": "rejected",
+    "code": "out_of_workspace",
+    "executed": false,
+    "attempts": 0,
+    "pass": true,
+    "detected": [
+      "red@A1",
+      "blue@B1",
+      "green@outside"
+    ],
+    "requested_color": "green",
+    "final_position": null,
+    "outlet_error_mm": null,
+    "perception_s": 3.74,
+    "total_s": 3.93,
+    "message": "초록 굿즈가 작업 범위(3×3 격자) 밖에 있어 실행하지 않습니다 (x=0.200, y=0.162 m)."
+  },
+  {
+    "id": "E4",
+    "layout": "A",
+    "instruction": "파란 굿즈 뽑아줘.",
+    "expected": "failed",
+    "outcome": "failed",
+    "code": "ok",
+    "executed": true,
+    "attempts": 3,
+    "pass": true,
+    "detected": [
+      "blue@B1",
+      "red@A2",
+      "green@C2"
+    ],
+    "requested_color": "blue",
+    "final_position": [
+      0.27,
+      0.0,
+      0.015
+    ],
+    "outlet_error_mm": null,
+    "perception_s": 11.49,
+    "total_s": 13.3,
+    "message": "재시도 2회 후에도 실패해 안전 위치로 복귀하고 중단했습니다. 마지막 원인: grasp: grasp failed: nothing held between both jaws"
+  }
+]

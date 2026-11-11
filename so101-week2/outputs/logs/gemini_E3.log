@@ -1,0 +1,7 @@
+[USER] 초록색 상자 가져다줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] gemini (3.7s) request=green/ok  objects=red@A1(0.269,0.069), blue@B1(0.269,0.000), green@outside(0.200,0.162)
+[STATE] PLANNING  decide target
+[DECISION] out_of_workspace: 초록 굿즈가 작업 범위(3×3 격자) 밖에 있어 실행하지 않습니다 (x=0.200, y=0.162 m).
+[STATE] FAILED  rejected: out_of_workspace
+[RESULT] REJECTED: 초록 굿즈가 작업 범위(3×3 격자) 밖에 있어 실행하지 않습니다 (x=0.200, y=0.162 m).

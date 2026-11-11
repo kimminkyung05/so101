@@ -1,0 +1,334 @@
+{
+  "id": "N6",
+  "backend": "opencv",
+  "layout": "B",
+  "layout_description": "red C1, blue A3, green B2 (every colour moved)",
+  "instruction": "초록색 상자 가져다줘.",
+  "expected_outcome": "completed",
+  "expected_code": null,
+  "fault_injected": null,
+  "note": "",
+  "fault_evidence": null,
+  "perception_mode": "offline",
+  "pass": true,
+  "evaluation": {
+    "pass": true,
+    "checks": {
+      "outcome_as_expected": true,
+      "robot_at_home": true,
+      "requested_cube_in_outlet": true,
+      "center_error_le_10mm": true,
+      "other_cubes_unmoved": true,
+      "executed": true
+    },
+    "cube_displacement_mm": {
+      "red_box": 0.0,
+      "blue_box": 0.0,
+      "green_box": 98.5
+    },
+    "final_positions": {
+      "red_box": [
+        0.27,
+        -0.07,
+        0.015
+      ],
+      "blue_box": [
+        0.13,
+        0.07,
+        0.015
+      ],
+      "green_box": [
+        0.1303,
+        -0.0696,
+        0.015
+      ]
+    },
+    "cubes_in_outlet": [
+      "green_box"
+    ],
+    "robot_at_home": true
+  },
+  "diagnosis": {
+    "stage": null,
+    "stage_ko": "문제 없음",
+    "summary": "정상",
+    "attempts": [
+      {
+        "attempt": 1,
+        "requested_color": "green",
+        "planned_xy": [
+          0.2003,
+          0.0003
+        ],
+        "actual_object_there": "green_box",
+        "actual_color": "green",
+        "position_error_mm": 0.4,
+        "controller_success": true,
+        "failed_stage": null,
+        "failure_reason": null,
+        "stage": null,
+        "why": "정상"
+      }
+    ]
+  },
+  "wall_time_s": 8.1,
+  "agent_result": {
+    "run_id": "opencv_N6",
+    "instruction": "초록색 상자 가져다줘.",
+    "outcome": "completed",
+    "success": true,
+    "message": "완료: 초록 굿즈를 B2에서 배출구(C3)로 옮겼습니다 (중심 오차 0.5 mm).",
+    "executed": true,
+    "attempts": 1,
+    "state_path": [
+      "IDLE",
+      "PERCEPTION",
+      "PLANNING",
+      "EXECUTING",
+      "VERIFYING",
+      "COMPLETED"
+    ],
+    "perception": [
+      {
+        "backend": "opencv",
+        "mode": "offline",
+        "latency_s": 0.07,
+        "request": {
+          "action": "dispense",
+          "color": "green",
+          "status": "ok",
+          "reason": "rule-based",
+          "matching_indices": [
+            1
+          ],
+          "source": "rule"
+        },
+        "detections": [
+          {
+            "label": "red box",
+            "color": "red",
+            "grid_cell": "C1",
+            "world_xy": [
+              0.2692,
+              -0.0685
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              231,
+              625,
+              333,
+              701
+            ],
+            "pixel_center": [
+              424.0,
+              135.0
+            ],
+            "bbox_center_xy": null,
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          },
+          {
+            "label": "green box",
+            "color": "green",
+            "grid_cell": "B2",
+            "world_xy": [
+              0.2003,
+              0.0003
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              452,
+              464,
+              547,
+              535
+            ],
+            "pixel_center": [
+              319.5,
+              239.5
+            ],
+            "bbox_center_xy": null,
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          },
+          {
+            "label": "blue box",
+            "color": "blue",
+            "grid_cell": "A3",
+            "world_xy": [
+              0.1315,
+              0.0692
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              666,
+              298,
+              768,
+              375
+            ],
+            "pixel_center": [
+              215.0,
+              344.0
+            ],
+            "bbox_center_xy": null,
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          }
+        ],
+        "rejected_boxes": [],
+        "raw_model_output": null
+      }
+    ],
+    "decision": {
+      "ok": true,
+      "code": "ok",
+      "message": "초록 굿즈(B2)를 배출구(C3)로 옮깁니다.",
+      "request": {
+        "task_type": "pick_and_place",
+        "object_id": "green_1",
+        "object_color": "green",
+        "source_xy": [
+          0.2003,
+          0.0003
+        ],
+        "source_cell": "B2",
+        "target_cell": "C3",
+        "expected_sim_body": "green_box",
+        "source_yaw_deg": 0.0
+      },
+      "candidates": [
+        {
+          "object_id": "green_1",
+          "grid_cell": "B2",
+          "world_xy": [
+            0.2003,
+            0.0003
+          ]
+        }
+      ]
+    },
+    "task_requests": [
+      {
+        "task_type": "pick_and_place",
+        "object_id": "green_1",
+        "object_color": "green",
+        "source_xy": [
+          0.2003,
+          0.0003
+        ],
+        "source_cell": "B2",
+        "target_cell": "C3",
+        "expected_sim_body": "green_box",
+        "source_yaw_deg": 0.0
+      }
+    ],
+    "task_responses": [
+      {
+        "success": true,
+        "object_id": "green_1",
+        "target_cell": "C3",
+        "failed_stage": null,
+        "failure_reason": null,
+        "final_position": [
+          0.1303,
+          -0.0696,
+          0.015
+        ],
+        "final_cell": "C3",
+        "position_error_mm": 0.5,
+        "execution_time_s": 6.58,
+        "grasped_object": "green_box",
+        "events": [
+          {
+            "stage": "approach",
+            "event": "pose_check",
+            "ee_error_mm": 1.3
+          },
+          {
+            "stage": "grasp",
+            "event": "identity_check",
+            "held": [
+              "green_box"
+            ],
+            "expected": "green_box"
+          },
+          {
+            "stage": "lift",
+            "event": "lift_check",
+            "object_dz": 0.0605,
+            "fixed_jaw_contact": true,
+            "moving_jaw_contact": true,
+            "gripper_qpos": 0.167,
+            "is_grasping": true
+          },
+          {
+            "stage": "transport",
+            "event": "hold_check",
+            "fixed_jaw_contact": true,
+            "moving_jaw_contact": true,
+            "gripper_qpos": 0.167,
+            "is_grasping": true
+          },
+          {
+            "stage": "place",
+            "event": "pose_check",
+            "ee_error_mm": 0.3
+          }
+        ]
+      }
+    ],
+    "verification": {
+      "success": true,
+      "object_body": "green_box",
+      "target_cell": "C3",
+      "observed_cell": "C3",
+      "final_position": [
+        0.1303,
+        -0.0696,
+        0.015
+      ],
+      "distance_to_center_mm": 0.5,
+      "checks": {
+        "delivered_requested_color": true,
+        "requested_object_in_outlet": true,
+        "near_outlet_center": true,
+        "resting_on_table": true,
+        "released_from_gripper": true,
+        "stationary": true,
+        "other_objects_untouched": true,
+        "camera_sees_object_in_outlet": true
+      },
+      "others_displacement_mm": {
+        "red_box": 0.0,
+        "blue_box": 0.0
+      },
+      "image_check": {
+        "color": "green",
+        "cells_seen": [
+          "C3"
+        ],
+        "agrees": true
+      }
+    },
+    "final_position": [
+      0.1303,
+      -0.0696,
+      0.015
+    ],
+    "failures": [],
+    "timings": {
+      "perception_s": 0.07,
+      "execution_s": 6.58,
+      "total_s": 7.73
+    },
+    "artifacts": {
+      "perception1_raw": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\opencv_N6_perception1_raw.png",
+      "perception1_detection": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\opencv_N6_perception1_detection.png",
+      "perception1_coords": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\opencv_N6_perception1_coords.json",
+      "final": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\opencv_N6_final.png"
+    },
+    "tool_calls": []
+  }
+}

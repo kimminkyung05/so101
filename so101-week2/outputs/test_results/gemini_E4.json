@@ -1,0 +1,570 @@
+{
+  "id": "E4",
+  "backend": "gemini",
+  "layout": "A",
+  "layout_description": "red A2, blue B1, green C2",
+  "instruction": "파란 굿즈 뽑아줘.",
+  "expected_outcome": "failed",
+  "expected_code": null,
+  "fault_injected": "gripper_stuck_open",
+  "note": "fault injected: gripper servo ignores close commands (stays at GRIPPER_OPEN = 0.7 rad)",
+  "fault_evidence": {
+    "blocked_close_commands": 7
+  },
+  "pass": true,
+  "evaluation": {
+    "pass": true,
+    "checks": {
+      "outcome_as_expected": true,
+      "robot_at_home": true,
+      "failure_recorded": true,
+      "retries_bounded_3_attempts": true,
+      "nothing_in_outlet": true,
+      "final_state_FAILED": true
+    },
+    "cube_displacement_mm": {
+      "red_box": 0.0,
+      "blue_box": 0.0,
+      "green_box": 0.0
+    },
+    "final_positions": {
+      "red_box": [
+        0.2,
+        0.07,
+        0.015
+      ],
+      "blue_box": [
+        0.27,
+        0.0,
+        0.015
+      ],
+      "green_box": [
+        0.2,
+        -0.07,
+        0.015
+      ]
+    },
+    "cubes_in_outlet": [],
+    "robot_at_home": true
+  },
+  "wall_time_s": 13.4,
+  "agent_result": {
+    "run_id": "gemini_E4",
+    "instruction": "파란 굿즈 뽑아줘.",
+    "outcome": "failed",
+    "success": false,
+    "message": "재시도 2회 후에도 실패해 안전 위치로 복귀하고 중단했습니다. 마지막 원인: grasp: grasp failed: nothing held between both jaws",
+    "executed": true,
+    "attempts": 3,
+    "state_path": [
+      "IDLE",
+      "PERCEPTION",
+      "PLANNING",
+      "EXECUTING",
+      "REPLANNING",
+      "PERCEPTION",
+      "PLANNING",
+      "EXECUTING",
+      "REPLANNING",
+      "PERCEPTION",
+      "PLANNING",
+      "EXECUTING",
+      "FAILED"
+    ],
+    "perception": [
+      {
+        "backend": "gemini",
+        "latency_s": 3.65,
+        "request": {
+          "action": "dispense",
+          "color": "blue",
+          "status": "ok",
+          "reason": "Requested to dispense the blue cube, and one blue cube is found.",
+          "matching_indices": [
+            0
+          ],
+          "source": "gemini"
+        },
+        "detections": [
+          {
+            "label": "blue cube",
+            "color": "blue",
+            "grid_cell": "B1",
+            "world_xy": [
+              0.2692,
+              0.0003
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              231,
+              464,
+              335,
+              536
+            ],
+            "pixel_center": [
+              319.5,
+              134.9
+            ],
+            "bbox_center_xy": [
+              0.2686,
+              0.0
+            ],
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "red cube",
+            "color": "red",
+            "grid_cell": "A2",
+            "world_xy": [
+              0.2003,
+              0.0692
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              451,
+              298,
+              548,
+              376
+            ],
+            "pixel_center": [
+              214.9,
+              239.5
+            ],
+            "bbox_center_xy": [
+              0.2002,
+              0.0687
+            ],
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "green cube",
+            "color": "green",
+            "grid_cell": "C2",
+            "world_xy": [
+              0.2003,
+              -0.0685
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              452,
+              624,
+              548,
+              702
+            ],
+            "pixel_center": [
+              424.1,
+              239.5
+            ],
+            "bbox_center_xy": [
+              0.2,
+              -0.0687
+            ],
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          }
+        ],
+        "raw_model_output": "{\n  \"objects\": [\n    {\n      \"box_2d\": [\n        231,\n        464,\n        335,\n        536\n      ],\n      \"label\": \"blue cube\",\n      \"color\": \"blue\"\n    },\n    {\n      \"box_2d\": [\n        451,\n        298,\n        548,\n        376\n      ],\n      \"label\": \"red cube\",\n      \"color\": \"red\"\n    },\n    {\n      \"box_2d\": [\n        452,\n        624,\n        548,\n        702\n      ],\n      \"label\": \"green cube\",\n      \"color\": \"green\"\n    }\n  ],\n  \"request\": {\n    \"action\": \"dispense\",\n    \"color\": \"blue\",\n    \"status\": \"ok\",\n    \"matching_indices\": [\n      0\n    ],\n    \"reason\": \"Requested to dispense the blue cube, and one blue cube is found.\"\n  }\n}"
+      },
+      {
+        "backend": "gemini",
+        "latency_s": 4.76,
+        "request": {
+          "action": "dispense",
+          "color": "blue",
+          "status": "ok",
+          "reason": "The user requested the blue cube, which is located in the top-middle grid cell.",
+          "matching_indices": [
+            1
+          ],
+          "source": "gemini"
+        },
+        "detections": [
+          {
+            "label": "red cube",
+            "color": "red",
+            "grid_cell": "A2",
+            "world_xy": [
+              0.2003,
+              0.0692
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              452,
+              298,
+              548,
+              376
+            ],
+            "pixel_center": [
+              214.9,
+              239.5
+            ],
+            "bbox_center_xy": [
+              0.2,
+              0.0687
+            ],
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "blue cube",
+            "color": "blue",
+            "grid_cell": "B1",
+            "world_xy": [
+              0.2692,
+              0.0003
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              231,
+              464,
+              335,
+              536
+            ],
+            "pixel_center": [
+              319.5,
+              134.9
+            ],
+            "bbox_center_xy": [
+              0.2686,
+              0.0
+            ],
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "green cube",
+            "color": "green",
+            "grid_cell": "C2",
+            "world_xy": [
+              0.2003,
+              -0.0685
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              452,
+              624,
+              548,
+              702
+            ],
+            "pixel_center": [
+              424.1,
+              239.5
+            ],
+            "bbox_center_xy": [
+              0.2,
+              -0.0687
+            ],
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          }
+        ],
+        "raw_model_output": "{\n  \"objects\": [\n    {\"box_2d\": [452, 298, 548, 376], \"label\": \"red cube\", \"color\": \"red\"},\n    {\"box_2d\": [231, 464, 335, 536], \"label\": \"blue cube\", \"color\": \"blue\"},\n    {\"box_2d\": [452, 624, 548, 702], \"label\": \"green cube\", \"color\": \"green\"}\n  ],\n  \"request\": {\n    \"action\": \"dispense\",\n    \"color\": \"blue\",\n    \"status\": \"ok\",\n    \"matching_indices\": [1],\n    \"reason\": \"The user requested the blue cube, which is located in the top-middle grid cell.\"\n  }\n}"
+      },
+      {
+        "backend": "gemini",
+        "latency_s": 3.08,
+        "request": {
+          "action": "dispense",
+          "color": "blue",
+          "status": "ok",
+          "reason": "The user requested the blue cube, which is located in the top-middle cell of the grid.",
+          "matching_indices": [
+            0
+          ],
+          "source": "gemini"
+        },
+        "detections": [
+          {
+            "label": "blue cube",
+            "color": "blue",
+            "grid_cell": "B1",
+            "world_xy": [
+              0.2692,
+              0.0003
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              231,
+              464,
+              335,
+              536
+            ],
+            "pixel_center": [
+              319.5,
+              134.9
+            ],
+            "bbox_center_xy": [
+              0.2686,
+              0.0
+            ],
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "red cube",
+            "color": "red",
+            "grid_cell": "A2",
+            "world_xy": [
+              0.2003,
+              0.0692
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              452,
+              298,
+              548,
+              376
+            ],
+            "pixel_center": [
+              214.9,
+              239.5
+            ],
+            "bbox_center_xy": [
+              0.2,
+              0.0687
+            ],
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "green cube",
+            "color": "green",
+            "grid_cell": "C2",
+            "world_xy": [
+              0.2003,
+              -0.0685
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              452,
+              624,
+              548,
+              702
+            ],
+            "pixel_center": [
+              424.1,
+              239.5
+            ],
+            "bbox_center_xy": [
+              0.2,
+              -0.0687
+            ],
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          }
+        ],
+        "raw_model_output": "{\n  \"objects\": [\n    {\"box_2d\": [231, 464, 335, 536], \"label\": \"blue cube\", \"color\": \"blue\"},\n    {\"box_2d\": [452, 298, 548, 376], \"label\": \"red cube\", \"color\": \"red\"},\n    {\"box_2d\": [452, 624, 548, 702], \"label\": \"green cube\", \"color\": \"green\"}\n  ],\n  \"request\": {\n    \"action\": \"dispense\",\n    \"color\": \"blue\",\n    \"status\": \"ok\",\n    \"matching_indices\": [0],\n    \"reason\": \"The user requested the blue cube, which is located in the top-middle cell of the grid.\"\n  }\n}"
+      }
+    ],
+    "decision": {
+      "ok": true,
+      "code": "ok",
+      "message": "파란 굿즈(B1)를 배출구(C3)로 옮깁니다.",
+      "request": {
+        "task_type": "pick_and_place",
+        "object_id": "blue_1",
+        "object_color": "blue",
+        "source_xy": [
+          0.2692,
+          0.0003
+        ],
+        "source_cell": "B1",
+        "target_cell": "C3",
+        "expected_sim_body": "blue_box",
+        "source_yaw_deg": 0.0
+      },
+      "candidates": [
+        {
+          "object_id": "blue_1",
+          "grid_cell": "B1",
+          "world_xy": [
+            0.2692,
+            0.0003
+          ]
+        }
+      ]
+    },
+    "task_requests": [
+      {
+        "task_type": "pick_and_place",
+        "object_id": "blue_1",
+        "object_color": "blue",
+        "source_xy": [
+          0.2692,
+          0.0003
+        ],
+        "source_cell": "B1",
+        "target_cell": "C3",
+        "expected_sim_body": "blue_box",
+        "source_yaw_deg": 0.0
+      },
+      {
+        "task_type": "pick_and_place",
+        "object_id": "blue_1",
+        "object_color": "blue",
+        "source_xy": [
+          0.2692,
+          0.0003
+        ],
+        "source_cell": "B1",
+        "target_cell": "C3",
+        "expected_sim_body": "blue_box",
+        "source_yaw_deg": 0.0
+      },
+      {
+        "task_type": "pick_and_place",
+        "object_id": "blue_1",
+        "object_color": "blue",
+        "source_xy": [
+          0.2692,
+          0.0003
+        ],
+        "source_cell": "B1",
+        "target_cell": "C3",
+        "expected_sim_body": "blue_box",
+        "source_yaw_deg": 0.0
+      }
+    ],
+    "task_responses": [
+      {
+        "success": false,
+        "object_id": "blue_1",
+        "target_cell": "C3",
+        "failed_stage": "grasp",
+        "failure_reason": "grasp failed: nothing held between both jaws",
+        "final_position": [
+          0.27,
+          0.0,
+          0.015
+        ],
+        "final_cell": "B1",
+        "position_error_mm": 156.5,
+        "execution_time_s": 0.43,
+        "grasped_object": null,
+        "events": [
+          {
+            "stage": "approach",
+            "event": "pose_check",
+            "ee_error_mm": 0.9
+          },
+          {
+            "stage": "grasp",
+            "event": "identity_check",
+            "held": [],
+            "expected": "blue_box"
+          }
+        ]
+      },
+      {
+        "success": false,
+        "object_id": "blue_1",
+        "target_cell": "C3",
+        "failed_stage": "grasp",
+        "failure_reason": "grasp failed: nothing held between both jaws",
+        "final_position": [
+          0.27,
+          0.0,
+          0.015
+        ],
+        "final_cell": "B1",
+        "position_error_mm": 156.5,
+        "execution_time_s": 0.42,
+        "grasped_object": null,
+        "events": [
+          {
+            "stage": "approach",
+            "event": "pose_check",
+            "ee_error_mm": 0.9
+          },
+          {
+            "stage": "grasp",
+            "event": "identity_check",
+            "held": [],
+            "expected": "blue_box"
+          }
+        ]
+      },
+      {
+        "success": false,
+        "object_id": "blue_1",
+        "target_cell": "C3",
+        "failed_stage": "grasp",
+        "failure_reason": "grasp failed: nothing held between both jaws",
+        "final_position": [
+          0.27,
+          0.0,
+          0.015
+        ],
+        "final_cell": "B1",
+        "position_error_mm": 156.5,
+        "execution_time_s": 0.33,
+        "grasped_object": null,
+        "events": [
+          {
+            "stage": "approach",
+            "event": "pose_check",
+            "ee_error_mm": 0.9
+          },
+          {
+            "stage": "grasp",
+            "event": "identity_check",
+            "held": [],
+            "expected": "blue_box"
+          }
+        ]
+      }
+    ],
+    "verification": null,
+    "final_position": [
+      0.27,
+      0.0,
+      0.015
+    ],
+    "failures": [
+      {
+        "stage": "grasp",
+        "reason": "grasp failed: nothing held between both jaws",
+        "attempt": 1
+      },
+      {
+        "stage": "grasp",
+        "reason": "grasp failed: nothing held between both jaws",
+        "attempt": 2
+      },
+      {
+        "stage": "grasp",
+        "reason": "grasp failed: nothing held between both jaws",
+        "attempt": 3
+      }
+    ],
+    "timings": {
+      "perception_s": 11.49,
+      "execution_s": 1.18,
+      "total_s": 13.3
+    },
+    "artifacts": {
+      "perception1_raw": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_E4_perception1_raw.png",
+      "perception1_detection": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_E4_perception1_detection.png",
+      "perception1_coords": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_E4_perception1_coords.json",
+      "perception2_raw": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_E4_perception2_raw.png",
+      "perception2_detection": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_E4_perception2_detection.png",
+      "perception2_coords": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_E4_perception2_coords.json",
+      "perception3_raw": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_E4_perception3_raw.png",
+      "perception3_detection": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_E4_perception3_detection.png",
+      "perception3_coords": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_E4_perception3_coords.json",
+      "final": "C:\\Users\\user\\Desktop\\so101\\so101-week2\\outputs\\images\\gemini_E4_final.png"
+    },
+    "tool_calls": []
+  }
+}
