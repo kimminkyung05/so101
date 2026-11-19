@@ -14,6 +14,7 @@
 - **문서:**
   - 결과 보고서: [docs/week4_report.md](docs/week4_report.md)
   - API: [docs/controller_api.md](docs/controller_api.md)
+  - 에이전트 구조와 확장 방향: [docs/agent_architecture.md](docs/agent_architecture.md)
   - 실물 연동: [docs/hardware_integration.md](docs/hardware_integration.md)
   - MVP 제안: [docs/mvp_proposal.md](docs/mvp_proposal.md)
   - 이전 주차: [../so101-week3/docs/](../so101-week3/docs/), [../so101-week2/docs/](../so101-week2/docs/)
