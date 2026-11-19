@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-11-19 17:52:26",
+  "python": "3.13.5",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "lerobot_installed": false,
+  "serial_ports": [],
+  "serial_port_listing": "pyserial not installed",
+  "status": "BLOCKED",
+  "reason": "no SO-101 follower connected to this PC (no USB-serial bus adapter); lerobot not installed; joint map not measured. No motor command was sent."
+}

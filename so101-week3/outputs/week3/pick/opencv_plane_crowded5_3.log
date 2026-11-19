@@ -1,0 +1,7 @@
+[USER] 회색 인형 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=gray/ok  objects=red@A2(0.215,0.044), orange@B1(0.262,0.022), purple@B1(0.263,-0.028), pink@B2(0.166,0.034)
+[STATE] PLANNING  decide target
+[DECISION] not_found: 요청하신 회색 인형 굿즈를 찾을 수 없습니다. 다른 굿즈를 선택해 주세요.
+[STATE] FAILED  rejected: not_found
+[RESULT] REJECTED: 요청하신 회색 인형 굿즈를 찾을 수 없습니다. 다른 굿즈를 선택해 주세요.

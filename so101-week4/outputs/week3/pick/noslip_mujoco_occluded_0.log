@@ -1,0 +1,38 @@
+[USER] 초록 굿즈 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=green/ok  objects=red@A1(0.270,0.070), green@B2(0.200,-0.011), blue@C1(0.270,-0.070), pink@B2(0.200,0.006)
+[STATE] PLANNING  decide target
+[DECISION] ok: 초록 굿즈(B2)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  green_1 B2 -> C3
+[EXEC] FAILED at planning: [pre_place] no feasible plan over 24 grasp/place orientations; causes: [lift] collision predicted: [('pink_capsule', 'moving_jaw_so101_v1')] x9 | [approach] collision predicted: [('gripper', 'pink_capsule'), ('pink_capsule', 'gripper')] x6 | [pre_grasp] collision predicted on joint-space path: [('gripper', 'pink_capsule'), ('pink_capsule', 'gripper')] x3 | [pre_place] IK failed x6
+[MULTISTEP] green_1 is blocked by pink capsule -> try moving it to A3 first
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC]  -> release
+[EXEC]  -> retreat
+[EXEC]  -> home
+[MULTISTEP] relocation ok: pink_capsule -> A3
+[STATE] REPLANNING  blocker pink_capsule moved to A3
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=green/ok  objects=red@A1(0.270,0.070), green@B2(0.200,-0.000), blue@C1(0.270,-0.070), pink@A3(0.132,0.070)
+[STATE] PLANNING  decide target
+[DECISION] ok: 초록 굿즈(B2)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  green_1 B2 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC]  -> release
+[EXEC]  -> retreat
+[EXEC]  -> home
+[EXEC] ok  final=C3 err=0.9 mm  (1.1s)
+[STATE] VERIFYING  measure object + re-check image
+[VERIFY] success=True observed=C3 dist=0.9 mm failed=-
+[STATE] COMPLETED  green_cube verified in C3
+[RESULT] COMPLETED: 완료: 초록 굿즈를 B2에서 배출구(C3)로 옮겼습니다 (중심 오차 0.9 mm).

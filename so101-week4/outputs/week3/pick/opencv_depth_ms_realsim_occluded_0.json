@@ -1,0 +1,852 @@
+{
+  "id": "opencv_depth_ms_realsim_occluded_0",
+  "scene": "occluded",
+  "task": 0,
+  "instruction": "초록 굿즈 뽑아줘.",
+  "target": "green_cube",
+  "note": "target under a capsule: needs multi-step",
+  "backend": "opencv",
+  "controller": "real-sim",
+  "use_depth": true,
+  "multistep": true,
+  "outcome": "failed",
+  "pass": false,
+  "evaluation": {
+    "target_in_outlet": true,
+    "outlet_error_mm": 1.5,
+    "others_unmoved": false,
+    "robot_at_home": true,
+    "displacement_mm": {
+      "green_cube": 98.1,
+      "pink_capsule": 98.4,
+      "red_cube": 0.0,
+      "blue_cube": 0.0
+    },
+    "success": false
+  },
+  "user_message": "배출구 도착을 확인하지 못해 작업을 실패로 처리했습니다. 로봇을 안전 위치로 복귀시켰습니다.",
+  "relocations": [],
+  "diagnosis": {
+    "stage": "coordinate_transform",
+    "stage_ko": "좌표 변환",
+    "summary": "올바른 큐브지만 위치 오차 11 mm (좌표 변환 오류)",
+    "attempts": [
+      {
+        "attempt": 1,
+        "requested_color": "green",
+        "planned_xy": [
+          0.2,
+          -0.0105
+        ],
+        "actual_object_there": "green_cube",
+        "actual_color": "green",
+        "position_error_mm": 10.5,
+        "controller_success": true,
+        "failed_stage": null,
+        "failure_reason": null,
+        "stage": "coordinate_transform",
+        "why": "올바른 큐브지만 위치 오차 11 mm (좌표 변환 오류)"
+      }
+    ]
+  },
+  "grasp_candidates": [],
+  "detections": [
+    {
+      "label": "red box",
+      "color": "red",
+      "shape": "cube",
+      "grid_cell": "A1",
+      "world_xy": [
+        0.2698,
+        0.0698
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        231,
+        298,
+        333,
+        375
+      ],
+      "pixel_center": [
+        215.0,
+        135.0
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": [
+        0.2692,
+        0.0692
+      ],
+      "xyz": [
+        0.2698,
+        0.0698,
+        0.015
+      ],
+      "top_z": 0.03,
+      "support_z": 0.0,
+      "tilt_deg": 0.0,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "opencv",
+      "object_id": null
+    },
+    {
+      "label": "green capsule",
+      "color": "green",
+      "shape": "capsule",
+      "grid_cell": "B2",
+      "world_xy": [
+        0.2,
+        -0.0105
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        452,
+        514,
+        547,
+        535
+      ],
+      "pixel_center": [
+        335.5,
+        239.5
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": [
+        0.2003,
+        -0.0102
+      ],
+      "xyz": [
+        0.2,
+        -0.0105,
+        0.012
+      ],
+      "top_z": 0.03,
+      "support_z": 0.0,
+      "tilt_deg": null,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "opencv",
+      "object_id": null
+    },
+    {
+      "label": "blue box",
+      "color": "blue",
+      "shape": "cube",
+      "grid_cell": "C1",
+      "world_xy": [
+        0.2698,
+        -0.0698
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        231,
+        625,
+        333,
+        701
+      ],
+      "pixel_center": [
+        424.0,
+        135.0
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": [
+        0.2692,
+        -0.0685
+      ],
+      "xyz": [
+        0.2698,
+        -0.0698,
+        0.015
+      ],
+      "top_z": 0.03,
+      "support_z": 0.0,
+      "tilt_deg": 0.0,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "opencv",
+      "object_id": null
+    },
+    {
+      "label": "pink capsule",
+      "color": "pink",
+      "shape": "capsule",
+      "grid_cell": "B2",
+      "world_xy": [
+        0.2,
+        0.006
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        410,
+        456,
+        589,
+        514
+      ],
+      "pixel_center": [
+        310.1,
+        239.4
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": [
+        0.2004,
+        0.0065
+      ],
+      "xyz": [
+        0.2,
+        0.006,
+        0.0418
+      ],
+      "top_z": 0.0538,
+      "support_z": 0.0298,
+      "tilt_deg": null,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "opencv",
+      "object_id": null
+    }
+  ],
+  "attempts": 1,
+  "failures": [
+    {
+      "stage": "verification",
+      "reason": "other_objects_untouched",
+      "attempt": 1
+    }
+  ],
+  "wall_time_s": 2.8,
+  "agent_result": {
+    "run_id": "opencv_depth_ms_realsim_occluded_0",
+    "instruction": "초록 굿즈 뽑아줘.",
+    "outcome": "failed",
+    "success": false,
+    "message": "재계획 불가: 요청하신 초록 굿즈는 이미 배출구에 있습니다.",
+    "executed": true,
+    "attempts": 1,
+    "state_path": [
+      "IDLE",
+      "PERCEPTION",
+      "PLANNING",
+      "EXECUTING",
+      "VERIFYING",
+      "REPLANNING",
+      "PERCEPTION",
+      "PLANNING",
+      "FAILED"
+    ],
+    "perception": [
+      {
+        "backend": "opencv",
+        "mode": "offline",
+        "latency_s": 0.02,
+        "request": {
+          "action": "dispense",
+          "color": "green",
+          "status": "ok",
+          "reason": "rule-based",
+          "matching_indices": [
+            1
+          ],
+          "source": "rule",
+          "location": null,
+          "shape": null
+        },
+        "detections": [
+          {
+            "label": "red box",
+            "color": "red",
+            "shape": "cube",
+            "grid_cell": "A1",
+            "world_xy": [
+              0.2698,
+              0.0698
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              231,
+              298,
+              333,
+              375
+            ],
+            "pixel_center": [
+              215.0,
+              135.0
+            ],
+            "bbox_center_xy": null,
+            "plane_xy": [
+              0.2692,
+              0.0692
+            ],
+            "xyz": [
+              0.2698,
+              0.0698,
+              0.015
+            ],
+            "top_z": 0.03,
+            "support_z": 0.0,
+            "tilt_deg": 0.0,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          },
+          {
+            "label": "green capsule",
+            "color": "green",
+            "shape": "capsule",
+            "grid_cell": "B2",
+            "world_xy": [
+              0.2,
+              -0.0105
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              452,
+              514,
+              547,
+              535
+            ],
+            "pixel_center": [
+              335.5,
+              239.5
+            ],
+            "bbox_center_xy": null,
+            "plane_xy": [
+              0.2003,
+              -0.0102
+            ],
+            "xyz": [
+              0.2,
+              -0.0105,
+              0.012
+            ],
+            "top_z": 0.03,
+            "support_z": 0.0,
+            "tilt_deg": null,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          },
+          {
+            "label": "blue box",
+            "color": "blue",
+            "shape": "cube",
+            "grid_cell": "C1",
+            "world_xy": [
+              0.2698,
+              -0.0698
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              231,
+              625,
+              333,
+              701
+            ],
+            "pixel_center": [
+              424.0,
+              135.0
+            ],
+            "bbox_center_xy": null,
+            "plane_xy": [
+              0.2692,
+              -0.0685
+            ],
+            "xyz": [
+              0.2698,
+              -0.0698,
+              0.015
+            ],
+            "top_z": 0.03,
+            "support_z": 0.0,
+            "tilt_deg": 0.0,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          },
+          {
+            "label": "pink capsule",
+            "color": "pink",
+            "shape": "capsule",
+            "grid_cell": "B2",
+            "world_xy": [
+              0.2,
+              0.006
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              410,
+              456,
+              589,
+              514
+            ],
+            "pixel_center": [
+              310.1,
+              239.4
+            ],
+            "bbox_center_xy": null,
+            "plane_xy": [
+              0.2004,
+              0.0065
+            ],
+            "xyz": [
+              0.2,
+              0.006,
+              0.0418
+            ],
+            "top_z": 0.0538,
+            "support_z": 0.0298,
+            "tilt_deg": null,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          }
+        ],
+        "rejected_boxes": [],
+        "pose_notes": [
+          {
+            "ok": true,
+            "points": 2379,
+            "flat_fraction": 0.89,
+            "height": 0.03,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 640,
+            "flat_fraction": 1.0,
+            "height": 0.024,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 2379,
+            "flat_fraction": 0.89,
+            "height": 0.03,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 2876,
+            "flat_fraction": 0.49,
+            "height": 0.024,
+            "footprint_m": null
+          }
+        ],
+        "raw_model_output": null
+      },
+      {
+        "backend": "opencv",
+        "mode": "offline",
+        "latency_s": 0.02,
+        "request": {
+          "action": "dispense",
+          "color": "green",
+          "status": "ok",
+          "reason": "rule-based",
+          "matching_indices": [
+            1
+          ],
+          "source": "rule",
+          "location": null,
+          "shape": null
+        },
+        "detections": [
+          {
+            "label": "red box",
+            "color": "red",
+            "shape": "cube",
+            "grid_cell": "A1",
+            "world_xy": [
+              0.2698,
+              0.0698
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              231,
+              298,
+              333,
+              375
+            ],
+            "pixel_center": [
+              215.0,
+              135.0
+            ],
+            "bbox_center_xy": null,
+            "plane_xy": [
+              0.2692,
+              0.0692
+            ],
+            "xyz": [
+              0.2698,
+              0.0698,
+              0.015
+            ],
+            "top_z": 0.03,
+            "support_z": 0.0,
+            "tilt_deg": 0.0,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          },
+          {
+            "label": "green capsule",
+            "color": "green",
+            "shape": "capsule",
+            "grid_cell": "C3",
+            "world_xy": [
+              0.1327,
+              -0.0583
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              660,
+              625,
+              762,
+              651
+            ],
+            "pixel_center": [
+              406.5,
+              339.1
+            ],
+            "bbox_center_xy": null,
+            "plane_xy": [
+              0.1347,
+              -0.057
+            ],
+            "xyz": [
+              0.1327,
+              -0.0583,
+              0.012
+            ],
+            "top_z": 0.03,
+            "support_z": 0.0,
+            "tilt_deg": null,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          },
+          {
+            "label": "blue box",
+            "color": "blue",
+            "shape": "cube",
+            "grid_cell": "C1",
+            "world_xy": [
+              0.2698,
+              -0.0698
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              231,
+              625,
+              333,
+              701
+            ],
+            "pixel_center": [
+              424.0,
+              135.0
+            ],
+            "bbox_center_xy": null,
+            "plane_xy": [
+              0.2692,
+              -0.0685
+            ],
+            "xyz": [
+              0.2698,
+              -0.0698,
+              0.015
+            ],
+            "top_z": 0.03,
+            "support_z": 0.0,
+            "tilt_deg": 0.0,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          },
+          {
+            "label": "pink capsule",
+            "color": "pink",
+            "shape": "capsule",
+            "grid_cell": "C3",
+            "world_xy": [
+              0.1427,
+              -0.0738
+            ],
+            "yaw_deg": -13.4,
+            "box_2d": [
+              595,
+              642,
+              772,
+              717
+            ],
+            "pixel_center": [
+              434.5,
+              328.3
+            ],
+            "bbox_center_xy": null,
+            "plane_xy": [
+              0.1418,
+              -0.0754
+            ],
+            "xyz": [
+              0.1427,
+              -0.0738,
+              0.0417
+            ],
+            "top_z": 0.0537,
+            "support_z": 0.0297,
+            "tilt_deg": null,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          }
+        ],
+        "rejected_boxes": [],
+        "pose_notes": [
+          {
+            "ok": true,
+            "points": 2379,
+            "flat_fraction": 0.89,
+            "height": 0.03,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 638,
+            "flat_fraction": 0.68,
+            "height": 0.024,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 2379,
+            "flat_fraction": 0.89,
+            "height": 0.03,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 2883,
+            "flat_fraction": 0.48,
+            "height": 0.024,
+            "footprint_m": null
+          }
+        ],
+        "raw_model_output": null
+      }
+    ],
+    "decision": {
+      "ok": false,
+      "code": "already_in_outlet",
+      "message": "요청하신 초록 굿즈는 이미 배출구에 있습니다.",
+      "request": null,
+      "candidates": [
+        {
+          "object_id": "green_1",
+          "grid_cell": "C3",
+          "world_xy": [
+            0.1327,
+            -0.0583
+          ]
+        }
+      ]
+    },
+    "task_requests": [
+      {
+        "task_type": "pick_and_place",
+        "object_id": "green_1",
+        "object_color": "green",
+        "source_xy": [
+          0.2,
+          -0.0105
+        ],
+        "source_cell": "B2",
+        "target_cell": "C3",
+        "expected_sim_body": "green_cube",
+        "shape": "capsule",
+        "source_z": 0.012,
+        "object_half_height": 0.012,
+        "grasp_height": 0.012,
+        "symmetry": "elongated",
+        "frame": "robot_base",
+        "speed_scale": 1.0,
+        "request_id": null,
+        "source_yaw_deg": 0.0
+      }
+    ],
+    "task_responses": [
+      {
+        "success": true,
+        "object_id": "green_1",
+        "target_cell": "C3",
+        "failed_stage": null,
+        "failure_reason": null,
+        "final_position": null,
+        "final_cell": null,
+        "position_error_mm": null,
+        "execution_time_s": 1.01,
+        "grasped_object": "green_1",
+        "events": [
+          {
+            "stage": "preflight",
+            "ok": true,
+            "checks": {
+              "robot_configured": true,
+              "connected": true,
+              "calibrated": true,
+              "joint_map_verified": true,
+              "stop_clear": true,
+              "joints_within_limits": true,
+              "gripper_reading_valid": true,
+              "home_path_feasible": true
+            },
+            "problems": [],
+            "mode": "hardware"
+          },
+          {
+            "stage": "planning",
+            "event": "plan_validated",
+            "waypoints": 30,
+            "stages": [
+              "pre_grasp",
+              "approach",
+              "grasp",
+              "lift",
+              "transport",
+              "place",
+              "release",
+              "retreat",
+              "home"
+            ],
+            "grasp_yaw_deg": 90.0,
+            "place_yaw_deg": 90.0,
+            "nominal_duration_s": 15.5,
+            "speed_limit_rad_s": 0.5,
+            "safety_problems": []
+          },
+          {
+            "stage": "pre_grasp",
+            "event": "motion_started"
+          },
+          {
+            "stage": "approach",
+            "event": "pose_check",
+            "ee_error_mm": 1.3
+          },
+          {
+            "stage": "grasp",
+            "event": "gripper_check",
+            "gripper_rad": 0.179,
+            "empty_threshold_rad": 0.05
+          },
+          {
+            "stage": "lift",
+            "event": "gripper_check",
+            "gripper_rad": 0.167,
+            "empty_threshold_rad": 0.05
+          },
+          {
+            "stage": "transport",
+            "event": "gripper_check",
+            "gripper_rad": 0.167,
+            "empty_threshold_rad": 0.05
+          },
+          {
+            "stage": "place",
+            "event": "pose_check",
+            "ee_error_mm": 0.8
+          },
+          {
+            "stage": "home",
+            "event": "done",
+            "commands_sent": 688,
+            "max_step_rad": 0.0166,
+            "max_tracking_error_deg": 0.15
+          }
+        ],
+        "controller": "real_so101",
+        "dry_run": false
+      }
+    ],
+    "verification": {
+      "success": false,
+      "object_body": "green_cube",
+      "target_cell": "C3",
+      "observed_cell": "C3",
+      "final_position": [
+        0.1315,
+        -0.0702,
+        0.015
+      ],
+      "distance_to_center_mm": 1.5,
+      "checks": {
+        "delivered_requested_color": true,
+        "requested_object_in_outlet": true,
+        "near_outlet_center": true,
+        "resting_on_table": true,
+        "released_from_gripper": true,
+        "stationary": true,
+        "other_objects_untouched": false,
+        "camera_sees_object_in_outlet": true
+      },
+      "others_displacement_mm": {
+        "pink_capsule": 98.5,
+        "red_cube": 0.0,
+        "blue_cube": 0.0
+      },
+      "image_check": {
+        "color": "green",
+        "cells_seen": [
+          "C3"
+        ],
+        "agrees": true
+      }
+    },
+    "final_position": [
+      0.1315,
+      -0.0702,
+      0.015
+    ],
+    "failures": [
+      {
+        "stage": "verification",
+        "reason": "other_objects_untouched",
+        "attempt": 1
+      }
+    ],
+    "timings": {
+      "perception_s": 0.27,
+      "execution_s": 1.01,
+      "total_s": 2.7
+    },
+    "artifacts": {
+      "perception1_raw": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\opencv_depth_ms_realsim_occluded_0_perception1_raw.png",
+      "perception1_detection": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\opencv_depth_ms_realsim_occluded_0_perception1_detection.png",
+      "perception1_coords": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\opencv_depth_ms_realsim_occluded_0_perception1_coords.json",
+      "perception2_raw": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\opencv_depth_ms_realsim_occluded_0_perception2_raw.png",
+      "perception2_detection": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\opencv_depth_ms_realsim_occluded_0_perception2_detection.png",
+      "perception2_coords": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\opencv_depth_ms_realsim_occluded_0_perception2_coords.json",
+      "final": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\opencv_depth_ms_realsim_occluded_0_final.png"
+    },
+    "tool_calls": [],
+    "error": null,
+    "user": {
+      "kind": "failed",
+      "icon": "✖",
+      "title": "작업 실패",
+      "message": "배출구 도착을 확인하지 못해 작업을 실패로 처리했습니다. 로봇을 안전 위치로 복귀시켰습니다.",
+      "candidates": [],
+      "failed_stage": "verification",
+      "failed_stage_ko": "도착 확인",
+      "attempts": 1,
+      "retry_after_s": null,
+      "hint": null
+    },
+    "relocations": []
+  }
+}

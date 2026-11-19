@@ -78,13 +78,56 @@ function renderPerception() {
   }
 }
 
-function setResult(cls, text, kv) {
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function setResult(cls, text, kv) {           // plain states: idle / running
   $("result").className = "resultbox " + cls;
   $("result").textContent = text;
-  $("resultKv").innerHTML = Object.entries(kv || {}).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  $("resultKv").innerHTML = Object.entries(kv || {}).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+}
+
+// kind -> panel style. Only the short user message is shown; developer details stay in the event log.
+const KIND_CLASS = { success: "ok", clarify: "wait", rejected: "info", failed: "bad", api_error: "warn",
+                     recognition_error: "warn", system_error: "warn" };
+
+function renderUser(u, d) {
+  const box = $("result");
+  box.className = "resultbox user " + (KIND_CLASS[u.kind] || "bad");
+  let extra = "";
+  if (u.kind === "clarify" && u.candidates && u.candidates.length) {
+    // each candidate is a button: it sends "<cell>의 <colour> 굿즈 뽑아줘." through the normal pipeline
+    extra = `<div class="cands">${u.candidates.map((c) => c === "격자 밖"
+      ? `<span class="cand">${esc(c)}</span>`
+      : `<button type="button" class="cand pick" data-cell="${esc(c)}" title="${esc(c)}의 굿즈 선택">${esc(c)}</button>`).join("")}</div>` +
+      (u.hint ? `<div class="sub">${esc(u.hint)}</div>` : "");
+  }
+  if (u.kind === "failed" && u.failed_stage_ko)
+    extra = `<div class="sub">실패 단계: <b>${esc(u.failed_stage_ko)}</b>${u.attempts ? ` · 시도 ${esc(u.attempts)}회` : ""}</div>`;
+  if (u.kind === "api_error") {
+    extra = (u.hint ? `<div class="sub">${esc(u.hint)}</div>` : "") +
+            `<button type="button" class="mini" id="useOffline">Offline 모드로 전환</button>`;
+  }
+  box.innerHTML = `<div class="ur"><span class="uicon">${esc(u.icon)}</span><div><div class="utitle">${esc(u.title)}</div>` +
+                  `<div class="umsg">${esc(u.message)}</div>${extra}</div></div>`;
+  box.querySelectorAll(".cand.pick").forEach((b) => (b.onclick = () => {
+    if (S.busy) return;
+    const text = `${b.dataset.cell}의 ${u.color_ko || ""} 굿즈 뽑아줘.`.replace(/\s+/g, " ");
+    $("instruction").value = text;
+    log(`▶ 후보 선택: ${b.dataset.cell} → "${text}"`);
+    runCommand(text);
+  }));
+  const off = $("useOffline");
+  if (off) off.onclick = () => { selectBackend("offline"); $("cmdMsg").textContent = "Offline 모드로 전환했습니다. 다시 실행해 주세요."; };
+  const kv = {};
+  if (u.kind === "success" && d.verification) kv["배출구 중심 오차"] = `${d.verification.distance_to_center_mm} mm`;
+  if (d.executed !== undefined) kv["로봇 동작"] = d.executed ? "실행함" : "움직이지 않음";
+  if (d.timings && d.timings.total_s) kv["소요 시간"] = `${d.timings.total_s} s`;
+  $("resultKv").innerHTML = Object.entries(kv).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
 }
 
 function log(line) {
+  line = String(line);
+  if (line.length > 240) line = line.slice(0, 240) + " …(생략, 전체 내용은 서버 로그)";
   const el = $("log");
   const t = new Date().toLocaleTimeString();
   el.textContent += `[${t}] ${line}\n`;
@@ -141,20 +184,21 @@ function handle(ev) {
     case "log": if (d.line && !d.line.startsWith("[EXEC]  ->")) log(d.line); break;
     case "stats":
       $("fps").textContent = d.fps; $("rms").textContent = d.render_ms; $("simt").textContent = d.sim_time; break;
-    case "error": log("‼ " + d.message); setResult("bad", "서버 오류: " + d.message); break;
+    case "error":
+      log("‼ " + d.message);
+      renderUser({ kind: "system_error", icon: "⚠", title: "시스템 오류",
+                   message: "작업 중 예상하지 못한 오류가 발생했습니다. 작업 초기화 후 다시 시도해 주세요." }, {});
+      break;
   }
   renderStates(); renderBusy(); renderBoard(); renderPerception();
 }
 
 function showFinal(d) {
   const ko = OUTCOME_KO[d.outcome] || d.outcome;
-  const cls = d.success ? "ok" : d.outcome === "clarification_needed" ? "wait" : "bad";
-  const kv = { 결과: ko, 로봇실행: d.executed ? "예" : "아니오 (로봇 정지)", 시도: d.attempts };
-  if (d.verification) kv["배출구 중심 오차"] = `${d.verification.distance_to_center_mm} mm`;
-  if (d.final_position) kv["최종 위치"] = d.final_position.map((v) => v.toFixed(3)).join(", ");
-  if (d.timings) kv["시간"] = Object.entries(d.timings).map(([k, v]) => `${k} ${v}s`).join(" · ");
-  setResult(cls, `${d.success ? "✔" : d.outcome === "clarification_needed" ? "?" : "✖"} ${d.message}`, kv);
-  log(`■ 결과: ${ko} — ${d.message}`);
+  const u = d.user || { kind: d.success ? "success" : "failed", icon: d.success ? "✔" : "✖",
+                        title: ko, message: d.success ? "작업을 완료했습니다." : "작업을 완료하지 못했습니다." };
+  renderUser(u, d);
+  log(`■ 결과: ${ko}${d.error_type ? " [" + d.error_type + "]" : ""} — ${u.message}`);
 }
 
 // ------------------------------------------------------------------ actions
@@ -162,7 +206,12 @@ async function post(url, body) {
   try {
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) { $("cmdMsg").textContent = `요청 거부 (${r.status}): ${j.detail || r.statusText}`; log(`요청 거부 ${url}: ${j.detail}`); }
+    if (!r.ok) {
+      const det = j.detail;
+      const msg = det && typeof det === "object" ? det.message : (r.status === 409 ? "현재 로봇이 작업 중입니다. 작업이 끝난 후 다시 요청해 주세요." : (det || r.statusText));
+      $("cmdMsg").textContent = msg;
+      log(`요청 거부 ${url} (${r.status}): ${typeof det === "object" ? JSON.stringify(det) : det}`);
+    }
     else $("cmdMsg").textContent = "";
     return r.ok;
   } catch (e) { $("cmdMsg").textContent = "서버에 연결할 수 없습니다."; return false; }
@@ -176,14 +225,12 @@ function selectBackend(v) {
   if (v !== "gemini") $("mode").value = "pipeline";
 }
 
-$("cmdForm").onsubmit = (e) => {
-  e.preventDefault();
-  if (S.busy) return;
-  const instruction = $("instruction").value.trim();
-  if (!instruction) return;
+function runCommand(instruction) {
+  if (S.busy || !instruction) return;
   S.busy = true; renderBusy();                      // optimistic lock; the server re-checks (409)
   post("/api/command", { instruction, backend: S.backend, mode: $("mode").value, perception: $("perception").value }).then((ok) => { if (!ok) { S.busy = false; renderBusy(); } });
-};
+}
+$("cmdForm").onsubmit = (e) => { e.preventDefault(); runCommand($("instruction").value.trim()); };
 document.querySelectorAll(".examples button").forEach((b) => (b.onclick = () => ($("instruction").value = b.dataset.ex)));
 document.querySelectorAll("#backendSeg button").forEach((b) => (b.onclick = () => {
   if (b.dataset.v === "gemini" && !S.geminiOk) return; selectBackend(b.dataset.v);

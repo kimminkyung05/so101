@@ -102,7 +102,8 @@ def create_app(*, fps: float = 15.0, speed: float = 1.0, layout: str = "A", came
                                  headers={"Cache-Control": "no-store"})
 
     def _busy(e):
-        raise HTTPException(409, str(e))
+        from src.agent.user_messages import MSG_BUSY
+        raise HTTPException(409, {"code": "busy", "message": MSG_BUSY, "detail": str(e)})
 
     @app.post("/api/command", status_code=202)
     async def command(cmd: CommandIn):

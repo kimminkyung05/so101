@@ -1,0 +1,251 @@
+{
+  "camera": {
+    "name": "top_cam",
+    "width": 640,
+    "height": 480,
+    "focal_px": 895.692,
+    "position_m": [
+      0.2,
+      0.0,
+      0.62
+    ],
+    "rotation_world_from_cam": [
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      [
+        -0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "projection": "pixel ray intersected with the plane z = 0.03 m (cube top face)",
+  "box_format": "box_2d = [ymin, xmin, ymax, xmax] normalised 0..1000",
+  "detections": [
+    {
+      "label": "orange sphere",
+      "color": "orange",
+      "shape": "sphere",
+      "grid_cell": "B1",
+      "world_xy": [
+        0.2618,
+        0.0219
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        259,
+        412,
+        359,
+        487
+      ],
+      "pixel_center": [
+        286.4,
+        146.2
+      ],
+      "bbox_center_xy": [
+        0.2604,
+        0.0213
+      ],
+      "plane_xy": [
+        0.2618,
+        0.0221
+      ],
+      "xyz": [
+        0.2618,
+        0.0219,
+        0.016
+      ],
+      "top_z": 0.0316,
+      "support_z": 0.0,
+      "tilt_deg": null,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "gemini",
+      "object_id": null
+    },
+    {
+      "label": "red cube",
+      "color": "red",
+      "shape": "cube",
+      "grid_cell": "A2",
+      "world_xy": [
+        0.2148,
+        0.0448
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        404,
+        357,
+        501,
+        434
+      ],
+      "pixel_center": [
+        252.5,
+        217.0
+      ],
+      "bbox_center_xy": [
+        0.215,
+        0.0441
+      ],
+      "plane_xy": [
+        0.2152,
+        0.0445
+      ],
+      "xyz": [
+        0.2148,
+        0.0448,
+        0.015
+      ],
+      "top_z": 0.03,
+      "support_z": 0.0,
+      "tilt_deg": 0.1,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "gemini",
+      "object_id": null
+    },
+    {
+      "label": "pink capsule",
+      "color": "pink",
+      "shape": "capsule",
+      "grid_cell": "B2",
+      "world_xy": [
+        0.1653,
+        0.0349
+      ],
+      "yaw_deg": -90.0,
+      "box_2d": [
+        569,
+        354,
+        646,
+        485
+      ],
+      "pixel_center": [
+        267.8,
+        291.0
+      ],
+      "bbox_center_xy": [
+        0.166,
+        0.0339
+      ],
+      "plane_xy": [
+        0.1664,
+        0.0344
+      ],
+      "xyz": [
+        0.1653,
+        0.0349,
+        0.012
+      ],
+      "top_z": 0.0239,
+      "support_z": 0.0,
+      "tilt_deg": null,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "gemini",
+      "object_id": null
+    },
+    {
+      "label": "purple cylinder",
+      "color": "purple",
+      "shape": "cylinder",
+      "grid_cell": "A3",
+      "world_xy": [
+        0.1296,
+        0.0712
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        667,
+        291,
+        775,
+        373
+      ],
+      "pixel_center": [
+        209.6,
+        348.2
+      ],
+      "bbox_center_xy": [
+        0.1301,
+        0.0708
+      ],
+      "plane_xy": [
+        0.1288,
+        0.0727
+      ],
+      "xyz": [
+        0.1296,
+        0.0712,
+        0.02
+      ],
+      "top_z": 0.04,
+      "support_z": 0.0,
+      "tilt_deg": 0.1,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "gemini",
+      "object_id": null
+    },
+    {
+      "label": "gray toy",
+      "color": "gray",
+      "shape": "toy",
+      "grid_cell": "C3",
+      "world_xy": [
+        0.1345,
+        -0.0685
+      ],
+      "yaw_deg": -2.1,
+      "box_2d": [
+        631,
+        615,
+        801,
+        698
+      ],
+      "pixel_center": [
+        420.2,
+        343.7
+      ],
+      "bbox_center_xy": [
+        0.1317,
+        -0.066
+      ],
+      "plane_xy": [
+        0.1317,
+        -0.066
+      ],
+      "xyz": [
+        0.1345,
+        -0.0685,
+        0.0064
+      ],
+      "top_z": 0.0128,
+      "support_z": 0.0,
+      "tilt_deg": null,
+      "pose_source": "depth",
+      "refined": false,
+      "source": "gemini",
+      "object_id": null
+    }
+  ],
+  "request": {
+    "action": "dispense",
+    "color": "gray",
+    "status": "ok",
+    "reason": "There is a single gray toy matching the request.",
+    "matching_indices": [
+      4
+    ],
+    "source": "gemini",
+    "location": null,
+    "shape": "toy"
+  }
+}

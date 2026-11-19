@@ -203,7 +203,9 @@ class SimWorker(threading.Thread):
                 self._reset_scene("reset")
         except Exception as e:  # noqa: BLE001 - report, never kill the sim thread
             msg = f"{type(e).__name__}: {e}"
+            from src.agent.user_messages import build_user_message
             self.last_result = {"outcome": "error", "success": False, "message": msg, "executed": False}
+            self.last_result["user"] = build_user_message(self.last_result)
             self.bus.publish("result", self.last_result)
             self.bus.publish("log", {"line": traceback.format_exc()})
             self.state = "FAILED"
@@ -238,7 +240,8 @@ class SimWorker(threading.Thread):
         agent.perceiver = PumpingPerceiver(agent.perceiver, self)
         agent.on_event = self._agent_event
         agent.controller.pp.on_stage = self._on_stage_change
-        self.highlight = {}
+        # a new command starts from a clean slate: no stale detections / decision / result on screen
+        self.highlight, self.last_perception, self.last_decision, self.last_result = {}, None, None, None
         self.bus.publish("command", {"instruction": instruction, "backend": backend, "mode": mode,
                                      "perception": perception, "run_id": run_id})
         res = agent.run_function_calling(instruction) if mode == "fc" else agent.run(instruction)
@@ -246,7 +249,8 @@ class SimWorker(threading.Thread):
                             "executed": res.executed, "attempts": res.attempts, "state_path": res.state_path,
                             "final_position": res.final_position, "timings": res.timings,
                             "failures": res.failures, "run_id": run_id,
-                            "verification": res.verification, "tool_calls": res.tool_calls}
+                            "verification": res.verification, "tool_calls": res.tool_calls,
+                            "error_type": (res.error or {}).get("type"), "user": res.user}
         self.bus.publish("final", self.last_result)
 
     # ------------------------------------------------------------------ agent / controller hooks (sim thread)

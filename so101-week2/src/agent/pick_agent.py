@@ -20,6 +20,7 @@ import numpy as np
 
 from src import config
 from src.agent.dispense import COLOR_KO, DispenseDecision, decide
+from src.agent.user_messages import build_user_message, classify_exception
 from src.agent.state_manager import AgentState, InvalidTransition, RetryLimitExceeded, StateManager
 from src.robot.task_interface import TaskRequest, TaskResponse
 from src.vision.request_perception import PerceptionResult
@@ -47,6 +48,8 @@ class PickResult:
     timings: dict = field(default_factory=dict)
     artifacts: dict = field(default_factory=dict)
     tool_calls: list[dict] = field(default_factory=list)
+    error: dict | None = None          # classified perception/API error (api_rate_limit / api_unavailable / recognition)
+    user: dict | None = None           # short Korean message for the UI (src/agent/user_messages.py)
 
     def to_dict(self) -> dict:
         return self.__dict__.copy()
@@ -135,6 +138,7 @@ class PickAgent:
         self.executed = False
         self.active_body: str | None = None
         self.timings: dict[str, float] = {}
+        self.error: dict | None = None
 
     def _t(self, key, dt):
         self.timings[key] = round(self.timings.get(key, 0.0) + dt, 2)
@@ -293,7 +297,12 @@ class PickAgent:
                 last = "no object detected in the image"
             except Exception as e:  # noqa: BLE001 - API / parsing errors
                 last = f"{type(e).__name__}: {e}"
+                self.error = classify_exception(e)
             self.sm.record_failure("perception", last)
+            if self.error and self.error["type"] == "api_rate_limit":
+                # quota exhausted: a new photo cannot help and another call only burns quota
+                self.log("[PERCEPTION] AI request limit reached (429); not retrying")
+                return last
             self._emit("perception_retry", {"attempt": attempt + 1, "reason": last})
             if attempt < self.PERCEPTION_RETRIES:
                 self.log(f"[PERCEPTION] recognition failed ({last[:120]}); re-capturing and retrying once")
@@ -314,11 +323,13 @@ class PickAgent:
                          len(self.responses), self.sm.path(), [p.to_dict() for p in self.perceptions],
                          self.decision.to_dict() if self.decision else None, self.requests,
                          [r.to_dict() for r in self.responses], self.verification, final,
-                         list(self.sm.failures), dict(self.timings), dict(self.art.paths), tool_calls or [])
+                         list(self.sm.failures), dict(self.timings), dict(self.art.paths), tool_calls or [],
+                         self.error)
+        res.user = build_user_message(res)
         self.log(f"[RESULT] {outcome.upper()}: {message}")
         self._emit("result", {"outcome": outcome, "success": res.success, "message": message,
                               "executed": res.executed, "attempts": res.attempts,
-                              "final_position": res.final_position, "timings": res.timings})
+                              "final_position": res.final_position, "timings": res.timings, "user": res.user})
         return res
 
     # ================================================================== Gemini function calling
@@ -362,6 +373,8 @@ Stop when request_replan returns ok=false. Never claim success unless verify_tas
         except InvalidTransition as e:
             return {"ok": False, "error": f"not allowed now: {e}"}
         except Exception as e:  # noqa: BLE001
+            if name == "perceive_scene":
+                self.error = classify_exception(e)
             return {"ok": False, "error": f"{type(e).__name__}: {e}"}
 
     def run_function_calling(self, instruction: str, max_turns: int = 14) -> PickResult:
@@ -379,7 +392,13 @@ Stop when request_replan returns ok=false. Never claim success unless verify_tas
         calls, text = [], ""
         for _ in range(max_turns):
             t = time.time()
-            resp = generate(self.client, contents, config_kwargs=cfg)
+            try:
+                resp = generate(self.client, contents, config_kwargs=cfg)
+            except Exception as e:  # noqa: BLE001 - the agent LLM itself failed (429, network...)
+                self.error = classify_exception(e)
+                self.sm.record_failure("agent_llm", f"{type(e).__name__}: {e}")
+                text = ""
+                break
             self._t("llm_s", time.time() - t)
             if resp.candidates:
                 contents.append(resp.candidates[0].content)

@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
+from src.agent.location import parse_location
+
 import numpy as np
 
 from src.agent.gemini_client import extract_json, generate
@@ -30,6 +32,7 @@ class RequestReading:
     reason: str = ""
     matching_indices: list[int] = field(default_factory=list)
     source: str = "gemini"
+    location: dict | None = None   # location words in the request (src/agent/location.py), e.g. {"col": "A", "row": 1}
 
     def to_dict(self) -> dict:
         return self.__dict__.copy()
@@ -60,6 +63,8 @@ and the thin grey/beige border strips.
 2. Read the user's request and decide which colour of goods they want.
 Box coordinates are [ymin, xmin, ymax, xmax] normalised to 0-1000. status is "not_found" when no
 detected cube has the requested colour, "ambiguous" when more than one does.
+If the user also names a location (a grid cell such as A1, or words such as 왼쪽/오른쪽/위/아래/가운데;
+A = left, C = right, row 1 = top of the image), only cubes there match the request.
 """
 
 PROMPT = _SCENE_RULES + """
@@ -159,6 +164,7 @@ class GeminiRequestPerceiver:
             data = _to_plain(calls[0].args)
             raw = json.dumps({"function_call": "report_scene", "args": data}, ensure_ascii=False)
         res = self.build(data, rgb, camera)
+        res.request.location = parse_location(instruction)
         res.raw_text, res.latency_s, res.mode = raw, time.time() - t, self.mode
         return res
 
@@ -231,7 +237,7 @@ def parse_request_offline(instruction: str) -> RequestReading:
         return RequestReading("unsupported", color, "unsupported", "not a dispense request", source="rule")
     if color is None:
         return RequestReading("dispense", None, "unsupported", "no colour in request", source="rule")
-    return RequestReading("dispense", color, "ok", "rule-based", source="rule")
+    return RequestReading("dispense", color, "ok", "rule-based", source="rule", location=parse_location(instruction))
 
 
 class OfflinePerceiver:

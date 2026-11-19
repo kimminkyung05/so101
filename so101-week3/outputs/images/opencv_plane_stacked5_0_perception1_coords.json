@@ -1,0 +1,139 @@
+{
+  "camera": {
+    "name": "top_cam",
+    "width": 640,
+    "height": 480,
+    "focal_px": 895.692,
+    "position_m": [
+      0.2,
+      0.0,
+      0.62
+    ],
+    "rotation_world_from_cam": [
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      [
+        -0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "projection": "pixel ray intersected with the plane z = 0.03 m (cube top face)",
+  "box_format": "box_2d = [ymin, xmin, ymax, xmax] normalised 0..1000",
+  "detections": [
+    {
+      "label": "orange round",
+      "color": "orange",
+      "shape": "round",
+      "grid_cell": "C2",
+      "world_xy": [
+        0.2003,
+        -0.0691
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        460,
+        634,
+        539,
+        695
+      ],
+      "pixel_center": [
+        424.9,
+        239.5
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": null,
+      "xyz": null,
+      "top_z": null,
+      "support_z": null,
+      "tilt_deg": null,
+      "pose_source": "plane",
+      "refined": true,
+      "source": "opencv",
+      "object_id": null
+    },
+    {
+      "label": "blue box",
+      "color": "blue",
+      "shape": "cube",
+      "grid_cell": "A2",
+      "world_xy": [
+        0.2046,
+        0.0748
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        437,
+        282,
+        535,
+        364
+      ],
+      "pixel_center": [
+        206.5,
+        233.0
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": null,
+      "xyz": null,
+      "top_z": null,
+      "support_z": null,
+      "tilt_deg": null,
+      "pose_source": "plane",
+      "refined": true,
+      "source": "opencv",
+      "object_id": null
+    },
+    {
+      "label": "purple round",
+      "color": "purple",
+      "shape": "round",
+      "grid_cell": "B1",
+      "world_xy": [
+        0.2752,
+        0.0003
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        212,
+        462,
+        314,
+        537
+      ],
+      "pixel_center": [
+        319.5,
+        125.8
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": null,
+      "xyz": null,
+      "top_z": null,
+      "support_z": null,
+      "tilt_deg": null,
+      "pose_source": "plane",
+      "refined": true,
+      "source": "opencv",
+      "object_id": null
+    }
+  ],
+  "request": {
+    "action": "dispense",
+    "color": "blue",
+    "status": "ok",
+    "reason": "rule-based",
+    "matching_indices": [
+      1
+    ],
+    "source": "rule",
+    "location": null,
+    "shape": null
+  }
+}

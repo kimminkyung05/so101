@@ -1,0 +1,39 @@
+[USER] 주황 공 줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=orange/ok  objects=red@A2(0.215,0.045), orange@B1(0.262,0.022), purple@B1(0.262,-0.028), pink@B2(0.165,0.035)
+[STATE] PLANNING  decide target
+[DECISION] ok: 주황 공 굿즈(B1)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  orange_1 B1 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC] FAILED at transport: object dropped during transport (gripper -0.10 rad)
+[STATE] REPLANNING  transport: object dropped during transport (gripper -0.10 rad)
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=orange/ok  objects=red@A2(0.215,0.045), orange@B1(0.247,0.000), purple@B1(0.262,-0.028), pink@B2(0.165,0.035)
+[STATE] PLANNING  decide target
+[DECISION] ok: 주황 공 굿즈(B1)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  orange_1 B1 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC] FAILED at lift: lift failed: object slipped (gripper 0.04 rad)
+[STATE] REPLANNING  lift: lift failed: object slipped (gripper 0.04 rad)
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=orange/ok  objects=red@A2(0.215,0.045), orange@B1(0.244,-0.007), purple@B1(0.269,-0.033), pink@B2(0.165,0.035)
+[STATE] PLANNING  decide target
+[DECISION] ok: 주황 공 굿즈(B1)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  orange_1 B1 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC] FAILED at transport: object dropped during transport (gripper -0.10 rad)
+[RESULT] FAILED: 재시도 2회 후에도 실패해 안전 위치로 복귀하고 중단했습니다. 마지막 원인: transport: object dropped during transport (gripper -0.10 rad)

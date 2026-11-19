@@ -1,0 +1,7 @@
+[USER] 초록색 상자 가져다줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=green/ok  objects=red@A1(0.270,0.070), green@outside(0.200,0.165), blue@B1(0.270,0.000)
+[STATE] PLANNING  decide target
+[DECISION] out_of_workspace: 요청하신 굿즈가 로봇의 작업 범위 밖에 있어 이동할 수 없습니다.
+[STATE] FAILED  rejected: out_of_workspace
+[RESULT] REJECTED: 요청하신 굿즈가 로봇의 작업 범위 밖에 있어 이동할 수 없습니다.

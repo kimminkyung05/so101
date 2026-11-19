@@ -1,0 +1,291 @@
+{
+  "id": "E2",
+  "backend": "opencv",
+  "layout": "E2",
+  "layout_description": "two blue cubes (A1, C1) + red B2",
+  "instruction": "파란 굿즈 뽑아줘.",
+  "expected_outcome": "clarification_needed",
+  "expected_code": "ambiguous",
+  "fault_injected": null,
+  "note": "two blue cubes (A1, C1)",
+  "fault_evidence": null,
+  "perception_mode": "offline",
+  "pass": true,
+  "evaluation": {
+    "pass": true,
+    "checks": {
+      "outcome_as_expected": true,
+      "robot_at_home": true,
+      "reason_code": true,
+      "not_executed": true,
+      "no_cube_moved": true,
+      "arm_did_not_move": true
+    },
+    "cube_displacement_mm": {
+      "red_box": 0.0,
+      "blue_box": 0.0,
+      "blue_box_2": 0.0
+    },
+    "final_positions": {
+      "red_box": [
+        0.2,
+        0.0,
+        0.015
+      ],
+      "blue_box": [
+        0.27,
+        0.07,
+        0.015
+      ],
+      "blue_box_2": [
+        0.27,
+        -0.07,
+        0.015
+      ]
+    },
+    "cubes_in_outlet": [],
+    "robot_at_home": true
+  },
+  "diagnosis": {
+    "stage": null,
+    "stage_ko": "실행 안 함",
+    "summary": "로봇이 실행되지 않음 (판단 단계에서 정지)",
+    "attempts": []
+  },
+  "wall_time_s": 0.4,
+  "agent_result": {
+    "run_id": "opencv_E2",
+    "instruction": "파란 굿즈 뽑아줘.",
+    "outcome": "clarification_needed",
+    "success": false,
+    "message": "파란 굿즈가 2개 발견되었습니다. A1과 C1 중 어떤 굿즈를 원하시나요?",
+    "executed": false,
+    "attempts": 0,
+    "state_path": [
+      "IDLE",
+      "PERCEPTION",
+      "PLANNING",
+      "AWAITING_USER"
+    ],
+    "perception": [
+      {
+        "backend": "opencv",
+        "mode": "offline",
+        "latency_s": 0.02,
+        "request": {
+          "action": "dispense",
+          "color": "blue",
+          "status": "ok",
+          "reason": "rule-based",
+          "matching_indices": [
+            1,
+            2
+          ],
+          "source": "rule",
+          "location": null,
+          "shape": null
+        },
+        "detections": [
+          {
+            "label": "red box",
+            "color": "red",
+            "shape": "cube",
+            "grid_cell": "B2",
+            "world_xy": [
+              0.2,
+              -0.0
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              452,
+              464,
+              547,
+              535
+            ],
+            "pixel_center": [
+              319.5,
+              239.5
+            ],
+            "bbox_center_xy": null,
+            "plane_xy": [
+              0.2003,
+              0.0003
+            ],
+            "xyz": [
+              0.2,
+              -0.0,
+              0.015
+            ],
+            "top_z": 0.03,
+            "support_z": 0.0,
+            "tilt_deg": 0.0,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          },
+          {
+            "label": "blue box",
+            "color": "blue",
+            "shape": "cube",
+            "grid_cell": "C1",
+            "world_xy": [
+              0.2698,
+              -0.0698
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              231,
+              625,
+              333,
+              701
+            ],
+            "pixel_center": [
+              424.0,
+              135.0
+            ],
+            "bbox_center_xy": null,
+            "plane_xy": [
+              0.2692,
+              -0.0685
+            ],
+            "xyz": [
+              0.2698,
+              -0.0698,
+              0.015
+            ],
+            "top_z": 0.03,
+            "support_z": 0.0,
+            "tilt_deg": 0.0,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          },
+          {
+            "label": "blue box",
+            "color": "blue",
+            "shape": "cube",
+            "grid_cell": "A1",
+            "world_xy": [
+              0.2698,
+              0.0698
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              231,
+              298,
+              333,
+              375
+            ],
+            "pixel_center": [
+              215.0,
+              135.0
+            ],
+            "bbox_center_xy": null,
+            "plane_xy": [
+              0.2692,
+              0.0692
+            ],
+            "xyz": [
+              0.2698,
+              0.0698,
+              0.015
+            ],
+            "top_z": 0.03,
+            "support_z": 0.0,
+            "tilt_deg": 0.0,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "opencv",
+            "object_id": null
+          }
+        ],
+        "rejected_boxes": [],
+        "pose_notes": [
+          {
+            "ok": true,
+            "points": 2112,
+            "flat_fraction": 1.0,
+            "height": 0.03,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 2379,
+            "flat_fraction": 0.89,
+            "height": 0.03,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 2379,
+            "flat_fraction": 0.89,
+            "height": 0.03,
+            "footprint_m": null
+          }
+        ],
+        "raw_model_output": null
+      }
+    ],
+    "decision": {
+      "ok": false,
+      "code": "ambiguous",
+      "message": "파란 굿즈가 2개 발견되었습니다. A1과 C1 중 어떤 굿즈를 원하시나요?",
+      "request": null,
+      "candidates": [
+        {
+          "object_id": "blue_1",
+          "grid_cell": "C1",
+          "world_xy": [
+            0.2698,
+            -0.0698
+          ]
+        },
+        {
+          "object_id": "blue_2",
+          "grid_cell": "A1",
+          "world_xy": [
+            0.2698,
+            0.0698
+          ]
+        }
+      ]
+    },
+    "task_requests": [],
+    "task_responses": [],
+    "verification": null,
+    "final_position": null,
+    "failures": [],
+    "timings": {
+      "perception_s": 0.12,
+      "total_s": 0.27
+    },
+    "artifacts": {
+      "perception1_raw": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\opencv_E2_perception1_raw.png",
+      "perception1_detection": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\opencv_E2_perception1_detection.png",
+      "perception1_coords": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\opencv_E2_perception1_coords.json",
+      "final": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\opencv_E2_final.png"
+    },
+    "tool_calls": [],
+    "error": null,
+    "user": {
+      "kind": "clarify",
+      "icon": "?",
+      "title": "어떤 굿즈인가요?",
+      "message": "파란 굿즈가 2개 발견되었습니다. A1과 C1 중 어떤 굿즈를 원하시나요?",
+      "candidates": [
+        "A1",
+        "C1"
+      ],
+      "failed_stage": null,
+      "failed_stage_ko": null,
+      "attempts": null,
+      "retry_after_s": null,
+      "hint": "아래 후보를 누르거나 'A1의 파란 굿즈 뽑아줘'처럼 위치를 함께 말씀해 주세요.",
+      "color": "blue",
+      "color_ko": "파란"
+    },
+    "relocations": []
+  }
+}

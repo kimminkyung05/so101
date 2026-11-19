@@ -1,0 +1,2090 @@
+{
+  "id": "gemini_depth_ms_crowded5_3",
+  "scene": "crowded5",
+  "task": 3,
+  "instruction": "회색 인형 뽑아줘.",
+  "target": "gray_shark",
+  "note": "scanned toy mesh",
+  "backend": "gemini",
+  "use_depth": true,
+  "multistep": true,
+  "outcome": "failed",
+  "pass": false,
+  "evaluation": {
+    "target_in_outlet": false,
+    "outlet_error_mm": 95.5,
+    "others_unmoved": true,
+    "robot_at_home": true,
+    "displacement_mm": {
+      "red_cube": 0.0,
+      "orange_ball": 0.0,
+      "purple_cyl": 165.7,
+      "pink_capsule": 0.0,
+      "gray_shark": 6.8
+    },
+    "success": false
+  },
+  "user_message": "굿즈를 집는 데 실패했습니다. 로봇을 안전 위치로 복귀시켰습니다.",
+  "relocations": [
+    {
+      "object": "purple_cyl",
+      "color": "purple",
+      "shape": "cylinder",
+      "from_cell": "B1",
+      "to_cell": "A3",
+      "success": true,
+      "failed_stage": null,
+      "reason": null,
+      "cells_tried": []
+    }
+  ],
+  "diagnosis": {
+    "stage": "robot_control",
+    "stage_ko": "로봇 제어",
+    "summary": "인식·좌표는 정상, 로봇 approach 단계 실패",
+    "attempts": [
+      {
+        "attempt": 1,
+        "requested_color": "gray",
+        "planned_xy": [
+          0.2092,
+          -0.0225
+        ],
+        "actual_object_there": "gray_shark",
+        "actual_color": "gray",
+        "position_error_mm": 4.9,
+        "controller_success": false,
+        "failed_stage": "planning",
+        "failure_reason": "[pre_place] no feasible plan over 24 grasp/place orientations; causes: [approach] collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')] x6 | [approach] collision predicted: [('purple_cyl', 'moving_jaw_so101_v1')] x3 | [pre_grasp] IK failed x12 | [pre_place] IK failed x3",
+        "stage": "grasp_blocked",
+        "why": "주변 물체와 충돌하지 않는 파지 후보가 없음 (밀집/가림)"
+      },
+      {
+        "attempt": 3,
+        "requested_color": "gray",
+        "planned_xy": [
+          0.2092,
+          -0.0225
+        ],
+        "actual_object_there": "gray_shark",
+        "actual_color": "gray",
+        "position_error_mm": 4.9,
+        "controller_success": false,
+        "failed_stage": "approach",
+        "failure_reason": "end-effector blocked: 20 mm from target (unexpected contact?)",
+        "stage": "robot_control",
+        "why": "인식·좌표는 정상, 로봇 approach 단계 실패"
+      },
+      {
+        "attempt": 4,
+        "requested_color": "gray",
+        "planned_xy": [
+          0.2126,
+          -0.0228
+        ],
+        "actual_object_there": "gray_shark",
+        "actual_color": "gray",
+        "position_error_mm": 4.8,
+        "controller_success": false,
+        "failed_stage": "approach",
+        "failure_reason": "end-effector blocked: 20 mm from target (unexpected contact?)",
+        "stage": "robot_control",
+        "why": "인식·좌표는 정상, 로봇 approach 단계 실패"
+      }
+    ]
+  },
+  "grasp_candidates": [
+    {
+      "object_pose": {
+        "xyz": [
+          0.2092,
+          -0.0225,
+          0.0069
+        ],
+        "yaw_deg": -76.8
+      },
+      "grasp_pose": {
+        "xyz": [
+          0.2092,
+          -0.0225,
+          0.0069
+        ],
+        "approach": "top-down (-z)",
+        "symmetry": "elongated"
+      },
+      "tried": 24,
+      "rejected": [
+        {
+          "grasp_yaw_deg": 13.2,
+          "place_yaw_deg": 103.2,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')]"
+        },
+        {
+          "grasp_yaw_deg": 13.2,
+          "place_yaw_deg": 13.2,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')]"
+        },
+        {
+          "grasp_yaw_deg": 13.2,
+          "place_yaw_deg": -166.8,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "pre_place",
+          "reason": "IK failed for [0.126, -0.071, 0.055] (pos err 16.6 mm, rot err 66.1 deg)"
+        },
+        {
+          "grasp_yaw_deg": 13.2,
+          "place_yaw_deg": -76.8,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')]"
+        },
+        {
+          "grasp_yaw_deg": -166.8,
+          "place_yaw_deg": 103.2,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "pre_grasp",
+          "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+        },
+        {
+          "grasp_yaw_deg": -166.8,
+          "place_yaw_deg": 13.2,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "pre_grasp",
+          "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+        },
+        {
+          "grasp_yaw_deg": -166.8,
+          "place_yaw_deg": -166.8,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "pre_grasp",
+          "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+        },
+        {
+          "grasp_yaw_deg": -166.8,
+          "place_yaw_deg": -76.8,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "pre_grasp",
+          "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+        },
+        {
+          "grasp_yaw_deg": 13.2,
+          "place_yaw_deg": 103.2,
+          "travel_cap_m": 0.065,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')]"
+        },
+        {
+          "grasp_yaw_deg": 13.2,
+          "place_yaw_deg": 13.2,
+          "travel_cap_m": 0.065,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')]"
+        },
+        {
+          "grasp_yaw_deg": 13.2,
+          "place_yaw_deg": -166.8,
+          "travel_cap_m": 0.065,
+          "ok": false,
+          "stage": "pre_place",
+          "reason": "IK failed for [0.126, -0.071, 0.055] (pos err 16.6 mm, rot err 66.1 deg)"
+        },
+        {
+          "grasp_yaw_deg": 13.2,
+          "place_yaw_deg": -76.8,
+          "travel_cap_m": 0.065,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')]"
+        }
+      ],
+      "chosen": null
+    },
+    {
+      "object_pose": {
+        "xyz": [
+          0.2618,
+          -0.0279,
+          0.02
+        ],
+        "yaw_deg": 0.0
+      },
+      "grasp_pose": {
+        "xyz": [
+          0.2618,
+          -0.0279,
+          0.014
+        ],
+        "approach": "top-down (-z)",
+        "symmetry": "round",
+        "closing_yaw_deg": 128.9
+      },
+      "tried": 10,
+      "rejected": [
+        {
+          "grasp_yaw_deg": 83.9,
+          "place_yaw_deg": 118.3,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+        },
+        {
+          "grasp_yaw_deg": 83.9,
+          "place_yaw_deg": 73.3,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+        },
+        {
+          "grasp_yaw_deg": 83.9,
+          "place_yaw_deg": 163.3,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+        },
+        {
+          "grasp_yaw_deg": 83.9,
+          "place_yaw_deg": -151.7,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+        },
+        {
+          "grasp_yaw_deg": 83.9,
+          "place_yaw_deg": 28.3,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+        },
+        {
+          "grasp_yaw_deg": 83.9,
+          "place_yaw_deg": -16.7,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+        },
+        {
+          "grasp_yaw_deg": 83.9,
+          "place_yaw_deg": -106.7,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+        },
+        {
+          "grasp_yaw_deg": 83.9,
+          "place_yaw_deg": -61.7,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "approach",
+          "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+        },
+        {
+          "grasp_yaw_deg": 128.9,
+          "place_yaw_deg": 118.3,
+          "travel_cap_m": 0.075,
+          "ok": false,
+          "stage": "transport",
+          "reason": "collision predicted: [('shoulder', 'camera_mount')]"
+        }
+      ],
+      "chosen": {
+        "grasp_yaw_deg": 128.9,
+        "place_yaw_deg": 73.3,
+        "travel_cap_m": 0.075,
+        "ok": true
+      }
+    },
+    {
+      "object_pose": {
+        "xyz": [
+          0.2092,
+          -0.0225,
+          0.0069
+        ],
+        "yaw_deg": -76.8
+      },
+      "grasp_pose": {
+        "xyz": [
+          0.2092,
+          -0.0225,
+          0.0069
+        ],
+        "approach": "top-down (-z)",
+        "symmetry": "elongated",
+        "closing_yaw_deg": 13.2
+      },
+      "tried": 1,
+      "rejected": [],
+      "chosen": {
+        "grasp_yaw_deg": 13.2,
+        "place_yaw_deg": 103.2,
+        "travel_cap_m": 0.075,
+        "ok": true
+      }
+    },
+    {
+      "object_pose": {
+        "xyz": [
+          0.2126,
+          -0.0228,
+          0.0068
+        ],
+        "yaw_deg": -75.4
+      },
+      "grasp_pose": {
+        "xyz": [
+          0.2126,
+          -0.0228,
+          0.0068
+        ],
+        "approach": "top-down (-z)",
+        "symmetry": "elongated",
+        "closing_yaw_deg": 14.6
+      },
+      "tried": 1,
+      "rejected": [],
+      "chosen": {
+        "grasp_yaw_deg": 14.6,
+        "place_yaw_deg": 104.6,
+        "travel_cap_m": 0.075,
+        "ok": true
+      }
+    }
+  ],
+  "detections": [
+    {
+      "label": "orange sphere",
+      "color": "orange",
+      "shape": "sphere",
+      "grid_cell": "B1",
+      "world_xy": [
+        0.2618,
+        0.0219
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        258,
+        411,
+        359,
+        486
+      ],
+      "pixel_center": [
+        286.4,
+        146.2
+      ],
+      "bbox_center_xy": [
+        0.2605,
+        0.0217
+      ],
+      "plane_xy": [
+        0.2618,
+        0.0221
+      ],
+      "xyz": [
+        0.2618,
+        0.0219,
+        0.016
+      ],
+      "top_z": 0.0316,
+      "support_z": 0.0,
+      "tilt_deg": null,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "gemini",
+      "object_id": null
+    },
+    {
+      "label": "purple cylinder",
+      "color": "purple",
+      "shape": "cylinder",
+      "grid_cell": "B1",
+      "world_xy": [
+        0.2618,
+        -0.0279
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        251,
+        529,
+        358,
+        604
+      ],
+      "pixel_center": [
+        362.6,
+        144.1
+      ],
+      "bbox_center_xy": [
+        0.2618,
+        -0.028
+      ],
+      "plane_xy": [
+        0.2632,
+        -0.0281
+      ],
+      "xyz": [
+        0.2618,
+        -0.0279,
+        0.02
+      ],
+      "top_z": 0.04,
+      "support_z": 0.0,
+      "tilt_deg": 0.3,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "gemini",
+      "object_id": null
+    },
+    {
+      "label": "red cube",
+      "color": "red",
+      "shape": "cube",
+      "grid_cell": "A2",
+      "world_xy": [
+        0.2148,
+        0.0448
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        404,
+        357,
+        501,
+        432
+      ],
+      "pixel_center": [
+        252.5,
+        217.0
+      ],
+      "bbox_center_xy": [
+        0.215,
+        0.0445
+      ],
+      "plane_xy": [
+        0.2152,
+        0.0445
+      ],
+      "xyz": [
+        0.2148,
+        0.0448,
+        0.015
+      ],
+      "top_z": 0.03,
+      "support_z": 0.0,
+      "tilt_deg": 0.1,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "gemini",
+      "object_id": null
+    },
+    {
+      "label": "gray toy",
+      "color": "gray",
+      "shape": "toy",
+      "grid_cell": "B2",
+      "world_xy": [
+        0.2092,
+        -0.0225
+      ],
+      "yaw_deg": -76.8,
+      "box_2d": [
+        418,
+        487,
+        551,
+        603
+      ],
+      "pixel_center": [
+        348.8,
+        232.6
+      ],
+      "bbox_center_xy": [
+        0.2049,
+        -0.019
+      ],
+      "plane_xy": [
+        0.2049,
+        -0.019
+      ],
+      "xyz": [
+        0.2092,
+        -0.0225,
+        0.0069
+      ],
+      "top_z": 0.0137,
+      "support_z": 0.0,
+      "tilt_deg": null,
+      "pose_source": "depth",
+      "refined": false,
+      "source": "gemini",
+      "object_id": null
+    },
+    {
+      "label": "pink capsule",
+      "color": "pink",
+      "shape": "capsule",
+      "grid_cell": "B2",
+      "world_xy": [
+        0.1653,
+        0.0349
+      ],
+      "yaw_deg": -90.0,
+      "box_2d": [
+        569,
+        354,
+        645,
+        484
+      ],
+      "pixel_center": [
+        267.8,
+        291.0
+      ],
+      "bbox_center_xy": [
+        0.1662,
+        0.0341
+      ],
+      "plane_xy": [
+        0.1664,
+        0.0344
+      ],
+      "xyz": [
+        0.1653,
+        0.0349,
+        0.012
+      ],
+      "top_z": 0.0239,
+      "support_z": 0.0,
+      "tilt_deg": null,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "gemini",
+      "object_id": null
+    }
+  ],
+  "attempts": 4,
+  "failures": [
+    {
+      "stage": "planning",
+      "reason": "[pre_place] no feasible plan over 24 grasp/place orientations; causes: [approach] collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')] x6 | [approach] collision predicted: [('purple_cyl', 'moving_jaw_so101_v1')] x3 | [pre_grasp] IK failed x12 | [pre_place] IK failed x3",
+      "attempt": 1
+    },
+    {
+      "stage": "approach",
+      "reason": "end-effector blocked: 20 mm from target (unexpected contact?)",
+      "attempt": 2
+    },
+    {
+      "stage": "approach",
+      "reason": "end-effector blocked: 20 mm from target (unexpected contact?)",
+      "attempt": 3
+    }
+  ],
+  "wall_time_s": 26.5,
+  "agent_result": {
+    "run_id": "gemini_depth_ms_crowded5_3",
+    "instruction": "회색 인형 뽑아줘.",
+    "outcome": "failed",
+    "success": false,
+    "message": "재시도 2회 후에도 실패해 안전 위치로 복귀하고 중단했습니다. 마지막 원인: approach: end-effector blocked: 20 mm from target (unexpected contact?)",
+    "executed": true,
+    "attempts": 4,
+    "state_path": [
+      "IDLE",
+      "PERCEPTION",
+      "PLANNING",
+      "EXECUTING",
+      "REPLANNING",
+      "PERCEPTION",
+      "PLANNING",
+      "EXECUTING",
+      "REPLANNING",
+      "PERCEPTION",
+      "PLANNING",
+      "EXECUTING",
+      "FAILED"
+    ],
+    "perception": [
+      {
+        "backend": "gemini",
+        "mode": "json",
+        "latency_s": 3.53,
+        "request": {
+          "action": "dispense",
+          "color": "gray",
+          "status": "ok",
+          "reason": "There is a single gray toy detected.",
+          "matching_indices": [
+            3
+          ],
+          "source": "gemini",
+          "location": null,
+          "shape": "toy"
+        },
+        "detections": [
+          {
+            "label": "orange sphere",
+            "color": "orange",
+            "shape": "sphere",
+            "grid_cell": "B1",
+            "world_xy": [
+              0.2618,
+              0.0219
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              258,
+              411,
+              359,
+              486
+            ],
+            "pixel_center": [
+              286.4,
+              146.2
+            ],
+            "bbox_center_xy": [
+              0.2605,
+              0.0217
+            ],
+            "plane_xy": [
+              0.2618,
+              0.0221
+            ],
+            "xyz": [
+              0.2618,
+              0.0219,
+              0.016
+            ],
+            "top_z": 0.0316,
+            "support_z": 0.0,
+            "tilt_deg": null,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "purple cylinder",
+            "color": "purple",
+            "shape": "cylinder",
+            "grid_cell": "B1",
+            "world_xy": [
+              0.2618,
+              -0.0279
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              251,
+              529,
+              358,
+              604
+            ],
+            "pixel_center": [
+              362.6,
+              144.1
+            ],
+            "bbox_center_xy": [
+              0.2618,
+              -0.028
+            ],
+            "plane_xy": [
+              0.2632,
+              -0.0281
+            ],
+            "xyz": [
+              0.2618,
+              -0.0279,
+              0.02
+            ],
+            "top_z": 0.04,
+            "support_z": 0.0,
+            "tilt_deg": 0.3,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "red cube",
+            "color": "red",
+            "shape": "cube",
+            "grid_cell": "A2",
+            "world_xy": [
+              0.2148,
+              0.0448
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              404,
+              357,
+              501,
+              432
+            ],
+            "pixel_center": [
+              252.5,
+              217.0
+            ],
+            "bbox_center_xy": [
+              0.215,
+              0.0445
+            ],
+            "plane_xy": [
+              0.2152,
+              0.0445
+            ],
+            "xyz": [
+              0.2148,
+              0.0448,
+              0.015
+            ],
+            "top_z": 0.03,
+            "support_z": 0.0,
+            "tilt_deg": 0.1,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "gray toy",
+            "color": "gray",
+            "shape": "toy",
+            "grid_cell": "B2",
+            "world_xy": [
+              0.2092,
+              -0.0225
+            ],
+            "yaw_deg": -76.8,
+            "box_2d": [
+              418,
+              487,
+              551,
+              603
+            ],
+            "pixel_center": [
+              348.8,
+              232.6
+            ],
+            "bbox_center_xy": [
+              0.2049,
+              -0.019
+            ],
+            "plane_xy": [
+              0.2049,
+              -0.019
+            ],
+            "xyz": [
+              0.2092,
+              -0.0225,
+              0.0069
+            ],
+            "top_z": 0.0137,
+            "support_z": 0.0,
+            "tilt_deg": null,
+            "pose_source": "depth",
+            "refined": false,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "pink capsule",
+            "color": "pink",
+            "shape": "capsule",
+            "grid_cell": "B2",
+            "world_xy": [
+              0.1653,
+              0.0349
+            ],
+            "yaw_deg": -90.0,
+            "box_2d": [
+              569,
+              354,
+              645,
+              484
+            ],
+            "pixel_center": [
+              267.8,
+              291.0
+            ],
+            "bbox_center_xy": [
+              0.1662,
+              0.0341
+            ],
+            "plane_xy": [
+              0.1664,
+              0.0344
+            ],
+            "xyz": [
+              0.1653,
+              0.0349,
+              0.012
+            ],
+            "top_z": 0.0239,
+            "support_z": 0.0,
+            "tilt_deg": null,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          }
+        ],
+        "rejected_boxes": [],
+        "pose_notes": [
+          {
+            "ok": true,
+            "points": 1152,
+            "flat_fraction": 0.41,
+            "height": 0.032,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 1681,
+            "flat_fraction": 0.99,
+            "height": 0.04,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 2117,
+            "flat_fraction": 0.98,
+            "height": 0.03,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 996,
+            "flat_fraction": 0.26,
+            "height": 0.0137,
+            "footprint_m": [
+              0.0477,
+              0.0195
+            ]
+          },
+          {
+            "ok": true,
+            "points": 2599,
+            "flat_fraction": 0.49,
+            "height": 0.024,
+            "footprint_m": null
+          }
+        ],
+        "raw_model_output": "{\"objects\": [\n  {\"box_2d\": [258, 411, 359, 486], \"label\": \"orange sphere\", \"color\": \"orange\", \"shape\": \"sphere\"},\n  {\"box_2d\": [251, 529, 358, 604], \"label\": \"purple cylinder\", \"color\": \"purple\", \"shape\": \"cylinder\"},\n  {\"box_2d\": [404, 357, 501, 432], \"label\": \"red cube\", \"color\": \"red\", \"shape\": \"cube\"},\n  {\"box_2d\": [418, 487, 551, 603], \"label\": \"gray toy\", \"color\": \"gray\", \"shape\": \"toy\"},\n  {\"box_2d\": [569, 354, 645, 484], \"label\": \"pink capsule\", \"color\": \"pink\", \"shape\": \"capsule\"}\n],\n\"request\": {\n  \"action\": \"dispense\",\n  \"color\": \"gray\",\n  \"shape\": \"toy\",\n  \"status\": \"ok\",\n  \"matching_indices\": [3],\n  \"reason\": \"There is a single gray toy detected.\"\n}}"
+      },
+      {
+        "backend": "gemini",
+        "mode": "json",
+        "latency_s": 3.79,
+        "request": {
+          "action": "dispense",
+          "color": "gray",
+          "status": "ok",
+          "reason": "There is a single gray toy detected on the table.",
+          "matching_indices": [
+            2
+          ],
+          "source": "gemini",
+          "location": null,
+          "shape": "toy"
+        },
+        "detections": [
+          {
+            "label": "orange sphere",
+            "color": "orange",
+            "shape": "sphere",
+            "grid_cell": "B1",
+            "world_xy": [
+              0.2618,
+              0.0219
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              258,
+              412,
+              359,
+              487
+            ],
+            "pixel_center": [
+              286.4,
+              146.2
+            ],
+            "bbox_center_xy": [
+              0.2605,
+              0.0213
+            ],
+            "plane_xy": [
+              0.2618,
+              0.0221
+            ],
+            "xyz": [
+              0.2618,
+              0.0219,
+              0.016
+            ],
+            "top_z": 0.0316,
+            "support_z": 0.0,
+            "tilt_deg": null,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "red cube",
+            "color": "red",
+            "shape": "cube",
+            "grid_cell": "A2",
+            "world_xy": [
+              0.2148,
+              0.0448
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              403,
+              356,
+              502,
+              433
+            ],
+            "pixel_center": [
+              252.5,
+              217.0
+            ],
+            "bbox_center_xy": [
+              0.215,
+              0.0445
+            ],
+            "plane_xy": [
+              0.2152,
+              0.0445
+            ],
+            "xyz": [
+              0.2148,
+              0.0448,
+              0.015
+            ],
+            "top_z": 0.03,
+            "support_z": 0.0,
+            "tilt_deg": 0.1,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "gray toy",
+            "color": "gray",
+            "shape": "toy",
+            "grid_cell": "B2",
+            "world_xy": [
+              0.2092,
+              -0.0225
+            ],
+            "yaw_deg": -76.8,
+            "box_2d": [
+              421,
+              488,
+              550,
+              604
+            ],
+            "pixel_center": [
+              349.4,
+              233.0
+            ],
+            "bbox_center_xy": [
+              0.2046,
+              -0.0194
+            ],
+            "plane_xy": [
+              0.2046,
+              -0.0194
+            ],
+            "xyz": [
+              0.2092,
+              -0.0225,
+              0.0069
+            ],
+            "top_z": 0.0137,
+            "support_z": 0.0,
+            "tilt_deg": null,
+            "pose_source": "depth",
+            "refined": false,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "pink capsule",
+            "color": "pink",
+            "shape": "capsule",
+            "grid_cell": "B2",
+            "world_xy": [
+              0.1653,
+              0.0349
+            ],
+            "yaw_deg": -90.0,
+            "box_2d": [
+              569,
+              354,
+              646,
+              485
+            ],
+            "pixel_center": [
+              267.8,
+              291.0
+            ],
+            "bbox_center_xy": [
+              0.166,
+              0.0339
+            ],
+            "plane_xy": [
+              0.1664,
+              0.0344
+            ],
+            "xyz": [
+              0.1653,
+              0.0349,
+              0.012
+            ],
+            "top_z": 0.0239,
+            "support_z": 0.0,
+            "tilt_deg": null,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "purple cylinder",
+            "color": "purple",
+            "shape": "cylinder",
+            "grid_cell": "A3",
+            "world_xy": [
+              0.1295,
+              0.0712
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              666,
+              290,
+              776,
+              373
+            ],
+            "pixel_center": [
+              209.5,
+              348.3
+            ],
+            "bbox_center_xy": [
+              0.1301,
+              0.071
+            ],
+            "plane_xy": [
+              0.1286,
+              0.0728
+            ],
+            "xyz": [
+              0.1295,
+              0.0712,
+              0.02
+            ],
+            "top_z": 0.04,
+            "support_z": 0.0,
+            "tilt_deg": 0.1,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          }
+        ],
+        "rejected_boxes": [],
+        "pose_notes": [
+          {
+            "ok": true,
+            "points": 1152,
+            "flat_fraction": 0.41,
+            "height": 0.032,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 2117,
+            "flat_fraction": 0.98,
+            "height": 0.03,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 996,
+            "flat_fraction": 0.26,
+            "height": 0.0137,
+            "footprint_m": [
+              0.0477,
+              0.0195
+            ]
+          },
+          {
+            "ok": true,
+            "points": 2599,
+            "flat_fraction": 0.49,
+            "height": 0.024,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 1680,
+            "flat_fraction": 1.0,
+            "height": 0.04,
+            "footprint_m": null
+          }
+        ],
+        "raw_model_output": "{\"objects\": [\n  {\"box_2d\": [258, 412, 359, 487], \"label\": \"orange sphere\", \"color\": \"orange\", \"shape\": \"sphere\"},\n  {\"box_2d\": [403, 356, 502, 433], \"label\": \"red cube\", \"color\": \"red\", \"shape\": \"cube\"},\n  {\"box_2d\": [421, 488, 550, 604], \"label\": \"gray toy\", \"color\": \"gray\", \"shape\": \"toy\"},\n  {\"box_2d\": [569, 354, 646, 485], \"label\": \"pink capsule\", \"color\": \"pink\", \"shape\": \"capsule\"},\n  {\"box_2d\": [666, 290, 776, 373], \"label\": \"purple cylinder\", \"color\": \"purple\", \"shape\": \"cylinder\"}\n],\n\"request\": {\n  \"action\": \"dispense\",\n  \"color\": \"gray\",\n  \"shape\": \"toy\",\n  \"status\": \"ok\",\n  \"matching_indices\": [2],\n  \"reason\": \"There is a single gray toy detected on the table.\"\n}}"
+      },
+      {
+        "backend": "gemini",
+        "mode": "json",
+        "latency_s": 5.71,
+        "request": {
+          "action": "dispense",
+          "color": "gray",
+          "status": "ok",
+          "reason": "Successfully found the gray toy.",
+          "matching_indices": [
+            2
+          ],
+          "source": "gemini",
+          "location": null,
+          "shape": "toy"
+        },
+        "detections": [
+          {
+            "label": "orange sphere",
+            "color": "orange",
+            "shape": "sphere",
+            "grid_cell": "B1",
+            "world_xy": [
+              0.2618,
+              0.0219
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              258,
+              412,
+              359,
+              487
+            ],
+            "pixel_center": [
+              286.4,
+              146.2
+            ],
+            "bbox_center_xy": [
+              0.2605,
+              0.0213
+            ],
+            "plane_xy": [
+              0.2618,
+              0.0221
+            ],
+            "xyz": [
+              0.2618,
+              0.0219,
+              0.016
+            ],
+            "top_z": 0.0316,
+            "support_z": 0.0,
+            "tilt_deg": null,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "red cube",
+            "color": "red",
+            "shape": "cube",
+            "grid_cell": "A2",
+            "world_xy": [
+              0.2148,
+              0.0448
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              404,
+              356,
+              501,
+              433
+            ],
+            "pixel_center": [
+              252.5,
+              217.0
+            ],
+            "bbox_center_xy": [
+              0.215,
+              0.0445
+            ],
+            "plane_xy": [
+              0.2152,
+              0.0445
+            ],
+            "xyz": [
+              0.2148,
+              0.0448,
+              0.015
+            ],
+            "top_z": 0.03,
+            "support_z": 0.0,
+            "tilt_deg": 0.1,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "gray toy",
+            "color": "gray",
+            "shape": "toy",
+            "grid_cell": "B2",
+            "world_xy": [
+              0.2126,
+              -0.0228
+            ],
+            "yaw_deg": -75.4,
+            "box_2d": [
+              408,
+              489,
+              541,
+              604
+            ],
+            "pixel_center": [
+              349.8,
+              227.8
+            ],
+            "bbox_center_xy": [
+              0.2081,
+              -0.0196
+            ],
+            "plane_xy": [
+              0.2081,
+              -0.0196
+            ],
+            "xyz": [
+              0.2126,
+              -0.0228,
+              0.0068
+            ],
+            "top_z": 0.0136,
+            "support_z": 0.0,
+            "tilt_deg": null,
+            "pose_source": "depth",
+            "refined": false,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "pink capsule",
+            "color": "pink",
+            "shape": "capsule",
+            "grid_cell": "B2",
+            "world_xy": [
+              0.1653,
+              0.0349
+            ],
+            "yaw_deg": -90.0,
+            "box_2d": [
+              569,
+              354,
+              645,
+              485
+            ],
+            "pixel_center": [
+              267.8,
+              291.0
+            ],
+            "bbox_center_xy": [
+              0.1662,
+              0.0339
+            ],
+            "plane_xy": [
+              0.1664,
+              0.0344
+            ],
+            "xyz": [
+              0.1653,
+              0.0349,
+              0.012
+            ],
+            "top_z": 0.0239,
+            "support_z": 0.0,
+            "tilt_deg": null,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          },
+          {
+            "label": "purple cylinder",
+            "color": "purple",
+            "shape": "cylinder",
+            "grid_cell": "A3",
+            "world_xy": [
+              0.1295,
+              0.0712
+            ],
+            "yaw_deg": 0.0,
+            "box_2d": [
+              667,
+              291,
+              775,
+              373
+            ],
+            "pixel_center": [
+              209.5,
+              348.3
+            ],
+            "bbox_center_xy": [
+              0.1301,
+              0.0708
+            ],
+            "plane_xy": [
+              0.1286,
+              0.0728
+            ],
+            "xyz": [
+              0.1295,
+              0.0712,
+              0.02
+            ],
+            "top_z": 0.04,
+            "support_z": 0.0,
+            "tilt_deg": 0.1,
+            "pose_source": "depth",
+            "refined": true,
+            "source": "gemini",
+            "object_id": null
+          }
+        ],
+        "rejected_boxes": [],
+        "pose_notes": [
+          {
+            "ok": true,
+            "points": 1152,
+            "flat_fraction": 0.41,
+            "height": 0.032,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 2117,
+            "flat_fraction": 0.98,
+            "height": 0.03,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 997,
+            "flat_fraction": 0.27,
+            "height": 0.0136,
+            "footprint_m": [
+              0.0478,
+              0.0196
+            ]
+          },
+          {
+            "ok": true,
+            "points": 2599,
+            "flat_fraction": 0.49,
+            "height": 0.024,
+            "footprint_m": null
+          },
+          {
+            "ok": true,
+            "points": 1680,
+            "flat_fraction": 1.0,
+            "height": 0.04,
+            "footprint_m": null
+          }
+        ],
+        "raw_model_output": "{\n  \"objects\": [\n    {\"box_2d\": [258, 412, 359, 487], \"label\": \"orange sphere\", \"color\": \"orange\", \"shape\": \"sphere\"},\n    {\"box_2d\": [404, 356, 501, 433], \"label\": \"red cube\", \"color\": \"red\", \"shape\": \"cube\"},\n    {\"box_2d\": [408, 489, 541, 604], \"label\": \"gray toy\", \"color\": \"gray\", \"shape\": \"toy\"},\n    {\"box_2d\": [569, 354, 645, 485], \"label\": \"pink capsule\", \"color\": \"pink\", \"shape\": \"capsule\"},\n    {\"box_2d\": [667, 291, 775, 373], \"label\": \"purple cylinder\", \"color\": \"purple\", \"shape\": \"cylinder\"}\n  ],\n  \"request\": {\n    \"action\": \"dispense\",\n    \"color\": \"gray\",\n    \"shape\": \"toy\",\n    \"status\": \"ok\",\n    \"matching_indices\": [2],\n    \"reason\": \"Successfully found the gray toy.\"\n  }\n}"
+      }
+    ],
+    "decision": {
+      "ok": true,
+      "code": "ok",
+      "message": "회색 인형 굿즈(B2)를 배출구(C3)로 옮깁니다.",
+      "request": {
+        "task_type": "pick_and_place",
+        "object_id": "gray_1",
+        "object_color": "gray",
+        "source_xy": [
+          0.2126,
+          -0.0228
+        ],
+        "source_cell": "B2",
+        "target_cell": "C3",
+        "expected_sim_body": "gray_shark",
+        "shape": "toy",
+        "source_z": 0.0068,
+        "object_half_height": 0.0068,
+        "grasp_height": 0.0068,
+        "symmetry": "elongated",
+        "source_yaw_deg": -75.4
+      },
+      "candidates": [
+        {
+          "object_id": "gray_1",
+          "grid_cell": "B2",
+          "world_xy": [
+            0.2126,
+            -0.0228
+          ]
+        }
+      ]
+    },
+    "task_requests": [
+      {
+        "task_type": "pick_and_place",
+        "object_id": "gray_1",
+        "object_color": "gray",
+        "source_xy": [
+          0.2092,
+          -0.0225
+        ],
+        "source_cell": "B2",
+        "target_cell": "C3",
+        "expected_sim_body": "gray_shark",
+        "shape": "toy",
+        "source_z": 0.0069,
+        "object_half_height": 0.0069,
+        "grasp_height": 0.0069,
+        "symmetry": "elongated",
+        "source_yaw_deg": -76.8
+      },
+      {
+        "task_type": "pick_and_place",
+        "object_id": "blocker_purple",
+        "object_color": "purple",
+        "source_xy": [
+          0.2618,
+          -0.0279
+        ],
+        "source_cell": "B1",
+        "target_cell": "A3",
+        "expected_sim_body": "purple_cyl",
+        "shape": "cylinder",
+        "source_z": 0.02,
+        "object_half_height": 0.02,
+        "grasp_height": 0.014,
+        "symmetry": "round",
+        "source_yaw_deg": 0.0
+      },
+      {
+        "task_type": "pick_and_place",
+        "object_id": "gray_1",
+        "object_color": "gray",
+        "source_xy": [
+          0.2092,
+          -0.0225
+        ],
+        "source_cell": "B2",
+        "target_cell": "C3",
+        "expected_sim_body": "gray_shark",
+        "shape": "toy",
+        "source_z": 0.0069,
+        "object_half_height": 0.0069,
+        "grasp_height": 0.0069,
+        "symmetry": "elongated",
+        "source_yaw_deg": -76.8
+      },
+      {
+        "task_type": "pick_and_place",
+        "object_id": "gray_1",
+        "object_color": "gray",
+        "source_xy": [
+          0.2126,
+          -0.0228
+        ],
+        "source_cell": "B2",
+        "target_cell": "C3",
+        "expected_sim_body": "gray_shark",
+        "shape": "toy",
+        "source_z": 0.0068,
+        "object_half_height": 0.0068,
+        "grasp_height": 0.0068,
+        "symmetry": "elongated",
+        "source_yaw_deg": -75.4
+      }
+    ],
+    "task_responses": [
+      {
+        "success": false,
+        "object_id": "gray_1",
+        "target_cell": "C3",
+        "failed_stage": "planning",
+        "failure_reason": "[pre_place] no feasible plan over 24 grasp/place orientations; causes: [approach] collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')] x6 | [approach] collision predicted: [('purple_cyl', 'moving_jaw_so101_v1')] x3 | [pre_grasp] IK failed x12 | [pre_place] IK failed x3",
+        "final_position": [
+          0.205,
+          -0.02,
+          0.0112
+        ],
+        "final_cell": "B2",
+        "position_error_mm": 90.1,
+        "execution_time_s": 9.33,
+        "grasped_object": null,
+        "events": [
+          {
+            "event": "grasp_candidates",
+            "object_pose": {
+              "xyz": [
+                0.2092,
+                -0.0225,
+                0.0069
+              ],
+              "yaw_deg": -76.8
+            },
+            "grasp_pose": {
+              "xyz": [
+                0.2092,
+                -0.0225,
+                0.0069
+              ],
+              "approach": "top-down (-z)",
+              "symmetry": "elongated"
+            },
+            "attempts": [
+              {
+                "grasp_yaw_deg": 13.2,
+                "place_yaw_deg": 103.2,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 13.2,
+                "place_yaw_deg": 13.2,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 13.2,
+                "place_yaw_deg": -166.8,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "pre_place",
+                "reason": "IK failed for [0.126, -0.071, 0.055] (pos err 16.6 mm, rot err 66.1 deg)"
+              },
+              {
+                "grasp_yaw_deg": 13.2,
+                "place_yaw_deg": -76.8,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": -166.8,
+                "place_yaw_deg": 103.2,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "pre_grasp",
+                "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+              },
+              {
+                "grasp_yaw_deg": -166.8,
+                "place_yaw_deg": 13.2,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "pre_grasp",
+                "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+              },
+              {
+                "grasp_yaw_deg": -166.8,
+                "place_yaw_deg": -166.8,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "pre_grasp",
+                "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+              },
+              {
+                "grasp_yaw_deg": -166.8,
+                "place_yaw_deg": -76.8,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "pre_grasp",
+                "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+              },
+              {
+                "grasp_yaw_deg": 13.2,
+                "place_yaw_deg": 103.2,
+                "travel_cap_m": 0.065,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 13.2,
+                "place_yaw_deg": 13.2,
+                "travel_cap_m": 0.065,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 13.2,
+                "place_yaw_deg": -166.8,
+                "travel_cap_m": 0.065,
+                "ok": false,
+                "stage": "pre_place",
+                "reason": "IK failed for [0.126, -0.071, 0.055] (pos err 16.6 mm, rot err 66.1 deg)"
+              },
+              {
+                "grasp_yaw_deg": 13.2,
+                "place_yaw_deg": -76.8,
+                "travel_cap_m": 0.065,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": -166.8,
+                "place_yaw_deg": 103.2,
+                "travel_cap_m": 0.065,
+                "ok": false,
+                "stage": "pre_grasp",
+                "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+              },
+              {
+                "grasp_yaw_deg": -166.8,
+                "place_yaw_deg": 13.2,
+                "travel_cap_m": 0.065,
+                "ok": false,
+                "stage": "pre_grasp",
+                "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+              },
+              {
+                "grasp_yaw_deg": -166.8,
+                "place_yaw_deg": -166.8,
+                "travel_cap_m": 0.065,
+                "ok": false,
+                "stage": "pre_grasp",
+                "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+              },
+              {
+                "grasp_yaw_deg": -166.8,
+                "place_yaw_deg": -76.8,
+                "travel_cap_m": 0.065,
+                "ok": false,
+                "stage": "pre_grasp",
+                "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+              },
+              {
+                "grasp_yaw_deg": 13.2,
+                "place_yaw_deg": 103.2,
+                "travel_cap_m": 0.055,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('purple_cyl', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 13.2,
+                "place_yaw_deg": 13.2,
+                "travel_cap_m": 0.055,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('purple_cyl', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 13.2,
+                "place_yaw_deg": -166.8,
+                "travel_cap_m": 0.055,
+                "ok": false,
+                "stage": "pre_place",
+                "reason": "IK failed for [0.126, -0.071, 0.055] (pos err 16.6 mm, rot err 66.1 deg)"
+              },
+              {
+                "grasp_yaw_deg": 13.2,
+                "place_yaw_deg": -76.8,
+                "travel_cap_m": 0.055,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('purple_cyl', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": -166.8,
+                "place_yaw_deg": 103.2,
+                "travel_cap_m": 0.055,
+                "ok": false,
+                "stage": "pre_grasp",
+                "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+              },
+              {
+                "grasp_yaw_deg": -166.8,
+                "place_yaw_deg": 13.2,
+                "travel_cap_m": 0.055,
+                "ok": false,
+                "stage": "pre_grasp",
+                "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+              },
+              {
+                "grasp_yaw_deg": -166.8,
+                "place_yaw_deg": -166.8,
+                "travel_cap_m": 0.055,
+                "ok": false,
+                "stage": "pre_grasp",
+                "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+              },
+              {
+                "grasp_yaw_deg": -166.8,
+                "place_yaw_deg": -76.8,
+                "travel_cap_m": 0.055,
+                "ok": false,
+                "stage": "pre_grasp",
+                "reason": "IK failed for [0.205, -0.023, 0.055] (pos err 8.7 mm, rot err 39.7 deg)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "success": true,
+        "object_id": "blocker_purple",
+        "target_cell": "A3",
+        "failed_stage": null,
+        "failure_reason": null,
+        "final_position": [
+          0.1294,
+          0.0713,
+          0.02
+        ],
+        "final_cell": "A3",
+        "position_error_mm": 1.5,
+        "execution_time_s": 0.96,
+        "grasped_object": "purple_cyl",
+        "events": [
+          {
+            "event": "grasp_candidates",
+            "object_pose": {
+              "xyz": [
+                0.2618,
+                -0.0279,
+                0.02
+              ],
+              "yaw_deg": 0.0
+            },
+            "grasp_pose": {
+              "xyz": [
+                0.2618,
+                -0.0279,
+                0.014
+              ],
+              "approach": "top-down (-z)",
+              "symmetry": "round",
+              "closing_yaw_deg": 128.9
+            },
+            "attempts": [
+              {
+                "grasp_yaw_deg": 83.9,
+                "place_yaw_deg": 118.3,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 83.9,
+                "place_yaw_deg": 73.3,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 83.9,
+                "place_yaw_deg": 163.3,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 83.9,
+                "place_yaw_deg": -151.7,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 83.9,
+                "place_yaw_deg": 28.3,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 83.9,
+                "place_yaw_deg": -16.7,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 83.9,
+                "place_yaw_deg": -106.7,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 83.9,
+                "place_yaw_deg": -61.7,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "approach",
+                "reason": "collision predicted: [('moving_jaw_so101_v1', 'orange_ball'), ('orange_ball', 'moving_jaw_so101_v1')]"
+              },
+              {
+                "grasp_yaw_deg": 128.9,
+                "place_yaw_deg": 118.3,
+                "travel_cap_m": 0.075,
+                "ok": false,
+                "stage": "transport",
+                "reason": "collision predicted: [('shoulder', 'camera_mount')]"
+              },
+              {
+                "grasp_yaw_deg": 128.9,
+                "place_yaw_deg": 73.3,
+                "travel_cap_m": 0.075,
+                "ok": true
+              }
+            ]
+          },
+          {
+            "stage": "approach",
+            "event": "pose_check",
+            "ee_error_mm": 0.9
+          },
+          {
+            "stage": "grasp",
+            "event": "identity_check",
+            "held": [
+              "purple_cyl"
+            ],
+            "expected": "purple_cyl"
+          },
+          {
+            "stage": "lift",
+            "event": "lift_check",
+            "object_dz": 0.0592,
+            "fixed_jaw_contact": true,
+            "moving_jaw_contact": true,
+            "gripper_qpos": 0.157,
+            "is_grasping": true
+          },
+          {
+            "stage": "transport",
+            "event": "hold_check",
+            "fixed_jaw_contact": true,
+            "moving_jaw_contact": true,
+            "gripper_qpos": 0.157,
+            "is_grasping": true
+          },
+          {
+            "stage": "place",
+            "event": "pose_check",
+            "ee_error_mm": 0.3
+          }
+        ]
+      },
+      {
+        "success": false,
+        "object_id": "gray_1",
+        "target_cell": "C3",
+        "failed_stage": "approach",
+        "failure_reason": "end-effector blocked: 20 mm from target (unexpected contact?)",
+        "final_position": [
+          0.2084,
+          -0.0204,
+          0.0112
+        ],
+        "final_cell": "B2",
+        "position_error_mm": 92.8,
+        "execution_time_s": 0.28,
+        "grasped_object": null,
+        "events": [
+          {
+            "event": "grasp_candidates",
+            "object_pose": {
+              "xyz": [
+                0.2092,
+                -0.0225,
+                0.0069
+              ],
+              "yaw_deg": -76.8
+            },
+            "grasp_pose": {
+              "xyz": [
+                0.2092,
+                -0.0225,
+                0.0069
+              ],
+              "approach": "top-down (-z)",
+              "symmetry": "elongated",
+              "closing_yaw_deg": 13.2
+            },
+            "attempts": [
+              {
+                "grasp_yaw_deg": 13.2,
+                "place_yaw_deg": 103.2,
+                "travel_cap_m": 0.075,
+                "ok": true
+              }
+            ]
+          },
+          {
+            "stage": "approach",
+            "event": "pose_check",
+            "ee_error_mm": 20.2
+          }
+        ]
+      },
+      {
+        "success": false,
+        "object_id": "gray_1",
+        "target_cell": "C3",
+        "failed_stage": "approach",
+        "failure_reason": "end-effector blocked: 20 mm from target (unexpected contact?)",
+        "final_position": [
+          0.2118,
+          -0.0207,
+          0.0112
+        ],
+        "final_cell": "B2",
+        "position_error_mm": 95.5,
+        "execution_time_s": 0.28,
+        "grasped_object": null,
+        "events": [
+          {
+            "event": "grasp_candidates",
+            "object_pose": {
+              "xyz": [
+                0.2126,
+                -0.0228,
+                0.0068
+              ],
+              "yaw_deg": -75.4
+            },
+            "grasp_pose": {
+              "xyz": [
+                0.2126,
+                -0.0228,
+                0.0068
+              ],
+              "approach": "top-down (-z)",
+              "symmetry": "elongated",
+              "closing_yaw_deg": 14.6
+            },
+            "attempts": [
+              {
+                "grasp_yaw_deg": 14.6,
+                "place_yaw_deg": 104.6,
+                "travel_cap_m": 0.075,
+                "ok": true
+              }
+            ]
+          },
+          {
+            "stage": "approach",
+            "event": "pose_check",
+            "ee_error_mm": 20.3
+          }
+        ]
+      }
+    ],
+    "verification": null,
+    "final_position": [
+      0.2118,
+      -0.0207,
+      0.0112
+    ],
+    "failures": [
+      {
+        "stage": "planning",
+        "reason": "[pre_place] no feasible plan over 24 grasp/place orientations; causes: [approach] collision predicted: [('moving_jaw_so101_v1', 'purple_cyl'), ('purple_cyl', 'moving_jaw_so101_v1')] x6 | [approach] collision predicted: [('purple_cyl', 'moving_jaw_so101_v1')] x3 | [pre_grasp] IK failed x12 | [pre_place] IK failed x3",
+        "attempt": 1
+      },
+      {
+        "stage": "approach",
+        "reason": "end-effector blocked: 20 mm from target (unexpected contact?)",
+        "attempt": 2
+      },
+      {
+        "stage": "approach",
+        "reason": "end-effector blocked: 20 mm from target (unexpected contact?)",
+        "attempt": 3
+      }
+    ],
+    "timings": {
+      "perception_s": 13.36,
+      "execution_s": 9.89,
+      "total_s": 26.36
+    },
+    "artifacts": {
+      "perception1_raw": "C:\\Users\\user\\Desktop\\so101\\so101-week3\\outputs\\images\\gemini_depth_ms_crowded5_3_perception1_raw.png",
+      "perception1_detection": "C:\\Users\\user\\Desktop\\so101\\so101-week3\\outputs\\images\\gemini_depth_ms_crowded5_3_perception1_detection.png",
+      "perception1_coords": "C:\\Users\\user\\Desktop\\so101\\so101-week3\\outputs\\images\\gemini_depth_ms_crowded5_3_perception1_coords.json",
+      "perception2_raw": "C:\\Users\\user\\Desktop\\so101\\so101-week3\\outputs\\images\\gemini_depth_ms_crowded5_3_perception2_raw.png",
+      "perception2_detection": "C:\\Users\\user\\Desktop\\so101\\so101-week3\\outputs\\images\\gemini_depth_ms_crowded5_3_perception2_detection.png",
+      "perception2_coords": "C:\\Users\\user\\Desktop\\so101\\so101-week3\\outputs\\images\\gemini_depth_ms_crowded5_3_perception2_coords.json",
+      "perception3_raw": "C:\\Users\\user\\Desktop\\so101\\so101-week3\\outputs\\images\\gemini_depth_ms_crowded5_3_perception3_raw.png",
+      "perception3_detection": "C:\\Users\\user\\Desktop\\so101\\so101-week3\\outputs\\images\\gemini_depth_ms_crowded5_3_perception3_detection.png",
+      "perception3_coords": "C:\\Users\\user\\Desktop\\so101\\so101-week3\\outputs\\images\\gemini_depth_ms_crowded5_3_perception3_coords.json",
+      "final": "C:\\Users\\user\\Desktop\\so101\\so101-week3\\outputs\\images\\gemini_depth_ms_crowded5_3_final.png"
+    },
+    "tool_calls": [],
+    "error": null,
+    "user": {
+      "kind": "failed",
+      "icon": "✖",
+      "title": "작업 실패",
+      "message": "굿즈를 집는 데 실패했습니다. 로봇을 안전 위치로 복귀시켰습니다.",
+      "candidates": [],
+      "failed_stage": "approach",
+      "failed_stage_ko": "접근",
+      "attempts": 4,
+      "retry_after_s": null,
+      "hint": null
+    },
+    "relocations": [
+      {
+        "object": "purple_cyl",
+        "color": "purple",
+        "shape": "cylinder",
+        "from_cell": "B1",
+        "to_cell": "A3",
+        "success": true,
+        "failed_stage": null,
+        "reason": null,
+        "cells_tried": []
+      }
+    ]
+  }
+}

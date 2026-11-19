@@ -1,0 +1,50 @@
+[
+  {
+    "id": "gemini_depth_ms_crowded5_3",
+    "scene": "crowded5",
+    "instruction": "회색 인형 뽑아줘.",
+    "target": "gray_shark",
+    "outcome": "failed",
+    "pass": false,
+    "user_message": "굿즈를 집는 데 실패했습니다. 로봇을 안전 위치로 복귀시켰습니다.",
+    "attempts": 4,
+    "diagnosis": "robot_control",
+    "outlet_error_mm": 95.5,
+    "others_unmoved": true,
+    "relocated": [
+      "purple_cyl"
+    ]
+  },
+  {
+    "id": "gemini_depth_ms_stacked5_1",
+    "scene": "stacked5",
+    "instruction": "빨간 굿즈 뽑아줘.",
+    "target": "red_cube",
+    "outcome": "completed",
+    "pass": true,
+    "user_message": "빨간 굿즈를 배출구로 옮겼습니다. (가로막던 파란 굿즈를 B3로 먼저 옮겼습니다)",
+    "attempts": 3,
+    "diagnosis": null,
+    "outlet_error_mm": 0.4,
+    "others_unmoved": true,
+    "relocated": [
+      "blue_cube"
+    ]
+  },
+  {
+    "id": "gemini_depth_ms_occluded_0",
+    "scene": "occluded",
+    "instruction": "초록 굿즈 뽑아줘.",
+    "target": "green_cube",
+    "outcome": "completed",
+    "pass": true,
+    "user_message": "초록 굿즈를 배출구로 옮겼습니다. (가로막던 보라 굿즈를 A3로 먼저 옮겼습니다)",
+    "attempts": 3,
+    "diagnosis": null,
+    "outlet_error_mm": 0.8,
+    "others_unmoved": true,
+    "relocated": [
+      "pink_capsule"
+    ]
+  }
+]

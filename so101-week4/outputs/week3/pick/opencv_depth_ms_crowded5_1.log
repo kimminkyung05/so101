@@ -1,0 +1,20 @@
+[USER] 주황 공 줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=orange/ok  objects=red@A2(0.215,0.045), orange@B1(0.262,0.022), purple@B1(0.262,-0.028), pink@B2(0.165,0.035)
+[STATE] PLANNING  decide target
+[DECISION] ok: 주황 공 굿즈(B1)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  orange_1 B1 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC]  -> release
+[EXEC]  -> retreat
+[EXEC]  -> home
+[EXEC] ok  final=C3 err=1.9 mm  (0.84s)
+[STATE] VERIFYING  measure object + re-check image
+[VERIFY] success=True observed=C3 dist=1.9 mm failed=-
+[STATE] COMPLETED  orange_ball verified in C3
+[RESULT] COMPLETED: 완료: 주황 굿즈를 B1에서 배출구(C3)로 옮겼습니다 (중심 오차 1.9 mm).

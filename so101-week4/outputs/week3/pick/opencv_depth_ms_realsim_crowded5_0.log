@@ -1,0 +1,20 @@
+[USER] 보라색 원통 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=purple/ok  objects=red@A2(0.215,0.045), orange@B1(0.262,0.022), purple@B1(0.262,-0.028), pink@B2(0.165,0.035)
+[STATE] PLANNING  decide target
+[DECISION] ok: 보라 원통 굿즈(B1)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  purple_1 B1 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC] FAILED at transport: object dropped during transport (gripper 0.03 rad)
+[STATE] REPLANNING  transport: object dropped during transport (gripper 0.03 rad)
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=purple/ok  objects=red@A2(0.215,0.045), orange@B1(0.258,0.004), purple@C3(0.111,-0.053), pink@B2(0.165,0.035)
+[STATE] PLANNING  decide target
+[DECISION] already_in_outlet: 요청하신 보라 원통 굿즈는 이미 배출구에 있습니다.
+[STATE] FAILED  replan rejected: already_in_outlet
+[RESULT] FAILED: 재계획 불가: 요청하신 보라 원통 굿즈는 이미 배출구에 있습니다.

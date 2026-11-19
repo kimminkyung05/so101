@@ -1,0 +1,35 @@
+[USER] 파란 굿즈 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=blue/ok  objects=red@A2(0.200,0.040), green@C2(0.200,-0.040), blue@B2(0.200,-0.000)
+[STATE] PLANNING  decide target
+[DECISION] ok: 파란 굿즈(B2)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  blue_1 B2 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC] FAILED at lift: lift failed: object slipped (gripper -0.10 rad)
+[STATE] REPLANNING  lift: lift failed: object slipped (gripper -0.10 rad)
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=blue/ok  objects=red@B2(0.202,0.006), green@C2(0.194,-0.091), blue@B2(0.194,-0.032)
+[STATE] PLANNING  decide target
+[DECISION] ok: 파란 굿즈(B2)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  blue_1 B2 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC] FAILED at lift: lift failed: object slipped (gripper -0.10 rad)
+[STATE] REPLANNING  lift: lift failed: object slipped (gripper -0.10 rad)
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=blue/ok  objects=red@B2(0.198,-0.028), green@C2(0.195,-0.091), blue@C2(0.180,-0.061)
+[STATE] PLANNING  decide target
+[DECISION] ok: 파란 굿즈(C2)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  blue_1 C2 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC] FAILED at hardware: approach: tracking error 8.6 deg on shoulder_lift (stall / collision?)
+[STATE] FAILED  hardware: not retried
+[RESULT] FAILED: 안전 중단 (hardware): approach: tracking error 8.6 deg on shoulder_lift (stall / collision?) - 자동 재시도하지 않습니다. 로봇 상태를 확인해 주세요.

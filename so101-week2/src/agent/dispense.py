@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from src import config
+from src.agent.location import describe as loc_describe
+from src.agent.location import matches as loc_matches
 from src.robot.task_interface import TaskRequest
 from src.vision.request_perception import PerceptionResult
 
@@ -33,6 +35,25 @@ class DispenseDecision:
                 "request": self.request.to_dict() if self.request else None, "candidates": self.candidates}
 
 
+# Korean particle 과/와 after a grid label: depends on how the last character is read
+_GWA_DIGITS = {"0": "과", "1": "과", "2": "와", "3": "과", "4": "와", "5": "와", "6": "과", "7": "과",
+               "8": "과", "9": "와"}
+
+
+def sorted_cells(cells) -> list[str]:
+    """Grid reading order A1, B1, C1, A2 ... ; cells outside the grid last."""
+    from src.simulation.grid_mapping import ALL_CELLS
+    return [c or "격자 밖" for c in sorted(cells, key=lambda c: ALL_CELLS.index(c) if c in ALL_CELLS else 99)]
+
+
+def join_korean(items: list[str]) -> str:
+    """["A1", "C1"] -> "A1과 C1", ["A1", "B2", "C1"] -> "A1, B2, C1"."""
+    if len(items) == 2:
+        last = items[0][-1]
+        return f"{items[0]}{_GWA_DIGITS.get(last, '과')} {items[1]}"
+    return ", ".join(items)
+
+
 def assign_ids(perc: PerceptionResult) -> list[str]:
     """Stable ids per detection: blue_1, blue_2, red_1 ... (order of the detections)."""
     counts, ids = {}, []
@@ -46,36 +67,54 @@ def decide(perc: PerceptionResult, reachable, outlet: str = config.OUTLET_CELL) 
     r = perc.request
     ids = assign_ids(perc)
     if r.action != "dispense" or r.status == "unsupported" or not r.color:
-        return DispenseDecision(False, "unsupported", "어떤 색의 굿즈를 드릴까요? (예: 파란 굿즈 뽑아줘)")
+        return DispenseDecision(False, "unsupported",
+                                "어떤 색의 굿즈를 원하시는지 알려 주세요. (예: 파란 굿즈 뽑아줘)")
     ko = COLOR_KO.get(r.color, r.color)
     cands = [(i, d) for i, d in enumerate(perc.detections) if d.color == r.color]
     cand_info = [{"object_id": ids[i], "grid_cell": d.grid_cell,
                   "world_xy": [round(v, 4) for v in d.world_xy]} for i, d in cands]
     # not found: the model or Python sees no cube of that colour
     if not cands:
-        return DispenseDecision(False, "not_found", f"{ko} 굿즈가 작업대에 없습니다. 실행하지 않습니다.", None, [])
-    if r.status == "not_found":
         return DispenseDecision(False, "not_found",
-                                f"모델이 {ko} 굿즈를 찾지 못했다고 판단해 실행하지 않습니다.", None, cand_info)
+                                f"요청하신 {ko} 굿즈를 찾을 수 없습니다. 다른 굿즈를 선택해 주세요.", None, [])
+    # the user named a location ("A1의 파란 굿즈", "왼쪽 위 ..."): keep only candidates there
+    loc = getattr(r, "location", None)
+    if loc:
+        at = [(i, d) for i, d in cands if loc_matches(loc, d.grid_cell)]
+        if not at:
+            return DispenseDecision(False, "not_found",
+                                    f"{loc_describe(loc)}에서 {ko} 굿즈를 찾을 수 없습니다. "
+                                    f"다른 위치나 굿즈를 선택해 주세요.", None, cand_info)
+        cands = at
+        cand_info = [c for c in cand_info if loc_matches(loc, c["grid_cell"])]
+    if r.status == "not_found":
+        # the model judged it absent: stay conservative, same user wording
+        return DispenseDecision(False, "not_found",
+                                f"요청하신 {ko} 굿즈를 찾을 수 없습니다. 다른 굿즈를 선택해 주세요.", None, cand_info)
     # ambiguous: more than one candidate -> ask, never guess
-    if len(cands) > 1 or r.status == "ambiguous":
-        where = ", ".join(f"{c['object_id']}({c['grid_cell'] or '격자 밖'})" for c in cand_info)
+    # the model's "ambiguous" is overruled only when the user's location leaves exactly one cube
+    if len(cands) > 1 or (r.status == "ambiguous" and not loc):
+        cells = join_korean(sorted_cells([c["grid_cell"] for c in cand_info]))
         return DispenseDecision(False, "ambiguous",
-                                f"{ko} 굿즈가 {len(cands)}개 있습니다: {where}. 어느 것을 드릴까요?", None, cand_info)
+                                f"{ko} 굿즈가 {len(cands)}개 발견되었습니다. {cells} 중 어떤 굿즈를 원하시나요?",
+                                None, cand_info)
     i, d = cands[0]
     if d.grid_cell is None:
         return DispenseDecision(False, "out_of_workspace",
-                                f"{ko} 굿즈가 작업 범위(3×3 격자) 밖에 있어 실행하지 않습니다 "
-                                f"(x={d.world_xy[0]:.3f}, y={d.world_xy[1]:.3f} m).", None, cand_info)
+                                "요청하신 굿즈가 로봇의 작업 범위 밖에 있어 이동할 수 없습니다.", None, cand_info)
     if d.grid_cell == outlet:
-        return DispenseDecision(False, "already_in_outlet", f"{ko} 굿즈는 이미 배출구에 있습니다.", None, cand_info)
+        return DispenseDecision(False, "already_in_outlet", f"요청하신 {ko} 굿즈는 이미 배출구에 있습니다.",
+                                None, cand_info)
     occupied = [ids[j] for j, o in enumerate(perc.detections) if o.grid_cell == outlet]
     if occupied:
         return DispenseDecision(False, "outlet_occupied",
-                                f"배출구가 {occupied[0]}로 막혀 있어 실행하지 않습니다.", None, cand_info)
+                                "배출구에 다른 굿즈가 있어 지금은 옮길 수 없습니다. 배출구를 비운 뒤 다시 요청해 주세요.",
+                                None, cand_info)
     for cell in (d.grid_cell, outlet):
         ok, why = reachable(cell)
         if not ok:
-            return DispenseDecision(False, "unreachable", f"{cell} 칸에 도달할 수 없습니다: {why}", None, cand_info)
+            return DispenseDecision(False, "unreachable",
+                                    f"{cell} 칸은 로봇이 닿을 수 없는 위치라 이동할 수 없습니다.", None,
+                                    cand_info + [{"reachability": why}])
     req = TaskRequest("pick_and_place", ids[i], d.color, tuple(d.world_xy), d.grid_cell, outlet, d.yaw)
     return DispenseDecision(True, "ok", f"{ko} 굿즈({d.grid_cell})를 배출구({outlet})로 옮깁니다.", req, cand_info)

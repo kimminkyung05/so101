@@ -1,0 +1,212 @@
+{
+  "scene": "stacked5",
+  "backend": "opencv",
+  "n_truth": 5,
+  "n_detections": 3,
+  "matched": 3,
+  "missed": [
+    "red_cube",
+    "green_cube"
+  ],
+  "missed_visibility": {
+    "red_cube": 0.28,
+    "green_cube": 0.22
+  },
+  "duplicates": [],
+  "false_positives": [],
+  "wrong_color": 0,
+  "wrong_shape": 0,
+  "latency_s": 0.02,
+  "rows": [
+    {
+      "object": "blue_cube",
+      "gt_color": "blue",
+      "gt_shape": "cube",
+      "det_color": "blue",
+      "det_shape": "cube",
+      "color_ok": true,
+      "shape_ok": true,
+      "xy_err_plane_mm": 2.8,
+      "xy_err_depth_mm": 0.1,
+      "z_err_mm": 0.0,
+      "stacked_true": true,
+      "stacked_est": true,
+      "yaw_err_deg": 0.0,
+      "visible_fraction": 1.0
+    },
+    {
+      "object": "purple_cyl",
+      "gt_color": "purple",
+      "gt_shape": "cylinder",
+      "det_color": "purple",
+      "det_shape": "cylinder",
+      "color_ok": true,
+      "shape_ok": true,
+      "xy_err_plane_mm": 5.2,
+      "xy_err_depth_mm": 0.1,
+      "z_err_mm": 0.0,
+      "stacked_true": true,
+      "stacked_est": true,
+      "yaw_err_deg": null,
+      "visible_fraction": 1.0
+    },
+    {
+      "object": "orange_ball",
+      "gt_color": "orange",
+      "gt_shape": "sphere",
+      "det_color": "orange",
+      "det_shape": "sphere",
+      "color_ok": true,
+      "shape_ok": true,
+      "xy_err_plane_mm": 1.0,
+      "xy_err_depth_mm": 0.2,
+      "z_err_mm": 0.1,
+      "stacked_true": false,
+      "stacked_est": false,
+      "yaw_err_deg": null,
+      "visible_fraction": 0.94
+    }
+  ],
+  "pose_notes": [
+    {
+      "ok": true,
+      "points": 1154,
+      "flat_fraction": 0.41,
+      "height": 0.032
+    },
+    {
+      "ok": true,
+      "points": 2440,
+      "flat_fraction": 0.92,
+      "height": 0.03
+    },
+    {
+      "ok": true,
+      "points": 1863,
+      "flat_fraction": 1.0,
+      "height": 0.04
+    }
+  ],
+  "detections": [
+    {
+      "label": "orange round",
+      "color": "orange",
+      "shape": "sphere",
+      "grid_cell": "C2",
+      "world_xy": [
+        0.2,
+        -0.0698
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        460,
+        634,
+        539,
+        695
+      ],
+      "pixel_center": [
+        424.9,
+        239.5
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": [
+        0.2003,
+        -0.0691
+      ],
+      "xyz": [
+        0.2,
+        -0.0698,
+        0.016
+      ],
+      "top_z": 0.0316,
+      "support_z": 0.0,
+      "tilt_deg": null,
+      "pose_source": "depth",
+      "refined": false,
+      "source": "opencv",
+      "object_id": null
+    },
+    {
+      "label": "blue box",
+      "color": "blue",
+      "shape": "cube",
+      "grid_cell": "A2",
+      "world_xy": [
+        0.2041,
+        0.0719
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        437,
+        282,
+        535,
+        364
+      ],
+      "pixel_center": [
+        206.5,
+        233.0
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": [
+        0.2046,
+        0.0748
+      ],
+      "xyz": [
+        0.2041,
+        0.0719,
+        0.0449
+      ],
+      "top_z": 0.0599,
+      "support_z": 0.0299,
+      "tilt_deg": 0.1,
+      "pose_source": "depth",
+      "refined": false,
+      "source": "opencv",
+      "object_id": null
+    },
+    {
+      "label": "purple round",
+      "color": "purple",
+      "shape": "cylinder",
+      "grid_cell": "B1",
+      "world_xy": [
+        0.2699,
+        0.0
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        212,
+        462,
+        314,
+        537
+      ],
+      "pixel_center": [
+        319.5,
+        125.8
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": [
+        0.2752,
+        0.0003
+      ],
+      "xyz": [
+        0.2699,
+        0.0,
+        0.0499
+      ],
+      "top_z": 0.0699,
+      "support_z": 0.0299,
+      "tilt_deg": 0.1,
+      "pose_source": "depth",
+      "refined": false,
+      "source": "opencv",
+      "object_id": null
+    }
+  ],
+  "raw_model_output": null,
+  "mean_xy_err_plane_mm": 3.0,
+  "max_xy_err_plane_mm": 5.2,
+  "mean_xy_err_depth_mm": 0.1,
+  "max_xy_err_depth_mm": 0.2,
+  "max_z_err_mm": 0.1
+}

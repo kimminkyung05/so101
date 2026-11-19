@@ -1,0 +1,249 @@
+{
+  "camera": {
+    "name": "top_cam",
+    "width": 640,
+    "height": 480,
+    "focal_px": 895.692,
+    "position_m": [
+      0.2,
+      0.0,
+      0.62
+    ],
+    "rotation_world_from_cam": [
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      [
+        -0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "projection": "pixel ray intersected with the plane z = 0.03 m (cube top face)",
+  "box_format": "box_2d = [ymin, xmin, ymax, xmax] normalised 0..1000",
+  "detections": [
+    {
+      "label": "purple cylinder",
+      "color": "purple",
+      "shape": "cylinder",
+      "grid_cell": "B1",
+      "world_xy": [
+        0.2699,
+        0.0
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        213,
+        462,
+        326,
+        539
+      ],
+      "pixel_center": [
+        319.5,
+        125.8
+      ],
+      "bbox_center_xy": [
+        0.2729,
+        -0.0002
+      ],
+      "plane_xy": [
+        0.2752,
+        0.0003
+      ],
+      "xyz": [
+        0.2699,
+        0.0,
+        0.0499
+      ],
+      "top_z": 0.0699,
+      "support_z": 0.0299,
+      "tilt_deg": 0.1,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "gemini",
+      "object_id": null
+    },
+    {
+      "label": "green cube",
+      "color": "green",
+      "shape": "cube",
+      "grid_cell": "B1",
+      "world_xy": [
+        0.2578,
+        0.0
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        228,
+        463,
+        335,
+        537
+      ],
+      "pixel_center": [
+        320.0,
+        135.1
+      ],
+      "bbox_center_xy": [
+        0.2691,
+        0.0
+      ],
+      "plane_xy": [
+        0.2691,
+        0.0
+      ],
+      "xyz": [
+        0.2578,
+        0.0,
+        0.015
+      ],
+      "top_z": 0.0299,
+      "support_z": 0.0,
+      "tilt_deg": 0.9,
+      "pose_source": "depth",
+      "refined": false,
+      "source": "gemini",
+      "object_id": null
+    },
+    {
+      "label": "blue cube",
+      "color": "blue",
+      "shape": "cube",
+      "grid_cell": "A2",
+      "world_xy": [
+        0.2041,
+        0.0719
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        436,
+        281,
+        538,
+        362
+      ],
+      "pixel_center": [
+        206.5,
+        233.0
+      ],
+      "bbox_center_xy": [
+        0.2041,
+        0.0753
+      ],
+      "plane_xy": [
+        0.2046,
+        0.0748
+      ],
+      "xyz": [
+        0.2041,
+        0.0719,
+        0.0449
+      ],
+      "top_z": 0.0599,
+      "support_z": 0.0299,
+      "tilt_deg": 0.1,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "gemini",
+      "object_id": null
+    },
+    {
+      "label": "red cube",
+      "color": "red",
+      "shape": "cube",
+      "grid_cell": "A2",
+      "world_xy": [
+        0.1917,
+        0.0648
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        442,
+        298,
+        549,
+        376
+      ],
+      "pixel_center": [
+        215.7,
+        237.8
+      ],
+      "bbox_center_xy": [
+        0.2014,
+        0.0687
+      ],
+      "plane_xy": [
+        0.2014,
+        0.0687
+      ],
+      "xyz": [
+        0.1917,
+        0.0648,
+        0.015
+      ],
+      "top_z": 0.03,
+      "support_z": 0.0,
+      "tilt_deg": 0.0,
+      "pose_source": "depth",
+      "refined": false,
+      "source": "gemini",
+      "object_id": null
+    },
+    {
+      "label": "orange sphere",
+      "color": "orange",
+      "shape": "sphere",
+      "grid_cell": "C2",
+      "world_xy": [
+        0.2,
+        -0.0698
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        451,
+        623,
+        551,
+        701
+      ],
+      "pixel_center": [
+        424.9,
+        239.5
+      ],
+      "bbox_center_xy": [
+        0.1997,
+        -0.0683
+      ],
+      "plane_xy": [
+        0.2003,
+        -0.0691
+      ],
+      "xyz": [
+        0.2,
+        -0.0698,
+        0.016
+      ],
+      "top_z": 0.0316,
+      "support_z": 0.0,
+      "tilt_deg": null,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "gemini",
+      "object_id": null
+    }
+  ],
+  "request": {
+    "action": "dispense",
+    "color": "red",
+    "status": "ok",
+    "reason": "rule-based",
+    "matching_indices": [],
+    "source": "rule",
+    "location": null,
+    "shape": null
+  }
+}

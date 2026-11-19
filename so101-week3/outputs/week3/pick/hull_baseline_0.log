@@ -1,0 +1,20 @@
+[USER] 파란 굿즈 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] gemini_replay (0.0s) request=blue/ok  objects=blue@B1(0.270,0.000), red@A2(0.200,0.070), green@C2(0.200,-0.070)
+[STATE] PLANNING  decide target
+[DECISION] ok: 파란 굿즈(B1)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  blue_1 B1 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC]  -> release
+[EXEC]  -> retreat
+[EXEC]  -> home
+[EXEC] ok  final=C3 err=0.5 mm  (0.55s)
+[STATE] VERIFYING  measure object + re-check image
+[VERIFY] success=True observed=C3 dist=0.5 mm failed=-
+[STATE] COMPLETED  blue_cube verified in C3
+[RESULT] COMPLETED: 완료: 파란 굿즈를 B1에서 배출구(C3)로 옮겼습니다 (중심 오차 0.5 mm).

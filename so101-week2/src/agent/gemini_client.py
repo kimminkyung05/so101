@@ -12,7 +12,24 @@ from src import config
 
 
 class GeminiUnavailable(RuntimeError):
-    pass
+    """kind: "rate_limit" (429 RESOURCE_EXHAUSTED) | "unavailable" (anything else: network, 5xx, auth...)
+    scope: "daily" | "minute" | None (rate limits only)
+    retry_after_s: seconds the SERVER said to wait (RetryInfo.retryDelay); None if it gave none."""
+
+    def __init__(self, message: str, *, kind: str = "unavailable", scope: str | None = None,
+                 retry_after_s: float | None = None):
+        super().__init__(message)
+        self.kind, self.scope, self.retry_after_s = kind, scope, retry_after_s
+
+
+def classify_error(exc) -> GeminiUnavailable:
+    msg = str(exc)
+    if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+        m = _RETRY_DELAY.search(msg)
+        scope = "daily" if "PerDay" in msg else ("minute" if "PerMinute" in msg else None)
+        return GeminiUnavailable(f"Gemini call failed: {msg}", kind="rate_limit", scope=scope,
+                                 retry_after_s=float(m.group(1)) if m else None)
+    return GeminiUnavailable(f"Gemini call failed: {msg}")
 
 
 def make_client():
@@ -60,7 +77,7 @@ def generate(client, contents, *, config_kwargs: dict | None = None, retries: in
                 time.sleep(2 * (attempt + 1))
                 continue
             break
-    raise GeminiUnavailable(f"Gemini call failed: {last}") from last
+    raise classify_error(last) from last
 
 
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S)

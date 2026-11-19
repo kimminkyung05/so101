@@ -1,0 +1,1206 @@
+{
+  "baseline": {
+    "description": "3 cubes in separate cells (week-2 layout A)",
+    "n_objects": 3,
+    "extension": false,
+    "stability": {
+      "stable": true,
+      "settle_s": 2.0,
+      "max_penetration_mm": 0.25,
+      "objects": {
+        "red_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "blue_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "green_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        }
+      }
+    },
+    "registry": [
+      {
+        "id": "red_cube",
+        "shape": "cube",
+        "color": "red",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "빨간 상자",
+        "position": [
+          0.2,
+          0.07,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "blue_cube",
+        "shape": "cube",
+        "color": "blue",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "파란 상자",
+        "position": [
+          0.27,
+          0.0,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "green_cube",
+        "shape": "cube",
+        "color": "green",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "초록 상자",
+        "position": [
+          0.2,
+          -0.07,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "crowded3": {
+    "description": "3 cubes in a row along y with 1 cm gaps",
+    "n_objects": 3,
+    "extension": false,
+    "stability": {
+      "stable": true,
+      "settle_s": 2.0,
+      "max_penetration_mm": 0.25,
+      "objects": {
+        "red_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "blue_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "green_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        }
+      }
+    },
+    "registry": [
+      {
+        "id": "red_cube",
+        "shape": "cube",
+        "color": "red",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "빨간 상자",
+        "position": [
+          0.2,
+          0.04,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "blue_cube",
+        "shape": "cube",
+        "color": "blue",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "파란 상자",
+        "position": [
+          0.2,
+          0.0,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "green_cube",
+        "shape": "cube",
+        "color": "green",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "초록 상자",
+        "position": [
+          0.2,
+          -0.04,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "crowded5": {
+    "description": "5 different shapes packed around B1/B2 (incl. scanned toy mesh)",
+    "n_objects": 5,
+    "extension": false,
+    "stability": {
+      "stable": true,
+      "settle_s": 2.0,
+      "max_penetration_mm": 0.81,
+      "objects": {
+        "red_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "orange_ball": {
+          "shift_mm": 0.11,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.9
+        },
+        "purple_cyl": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.01,
+          "speed": 0.0001,
+          "z_mm": 20.0
+        },
+        "pink_capsule": {
+          "shift_mm": 0.05,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 11.9
+        },
+        "gray_shark": {
+          "shift_mm": 1.1,
+          "tilt_change_deg": 2.35,
+          "speed": 0.0,
+          "z_mm": 10.2
+        }
+      }
+    },
+    "registry": [
+      {
+        "id": "red_cube",
+        "shape": "cube",
+        "color": "red",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "빨간 상자",
+        "position": [
+          0.215,
+          0.045,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "orange_ball",
+        "shape": "sphere",
+        "color": "orange",
+        "size": [
+          0.016,
+          0.0,
+          0.0
+        ],
+        "label_ko": "주황 공",
+        "position": [
+          0.262,
+          0.022,
+          0.0159
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "purple_cyl",
+        "shape": "cylinder",
+        "color": "purple",
+        "size": [
+          0.015,
+          0.02,
+          0.0
+        ],
+        "label_ko": "보라 원통",
+        "position": [
+          0.262,
+          -0.028,
+          0.02
+        ],
+        "quat": [
+          1.0,
+          0.0001,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "pink_capsule",
+        "shape": "capsule",
+        "color": "pink",
+        "size": [
+          0.012,
+          0.016,
+          0.0
+        ],
+        "label_ko": "분홍 캡슐",
+        "position": [
+          0.165,
+          0.035,
+          0.0119
+        ],
+        "quat": [
+          0.5,
+          -0.5,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "gray_shark",
+        "shape": "mesh",
+        "color": "gray",
+        "size": [
+          0.0216,
+          0.0251,
+          0.0112
+        ],
+        "label_ko": "회색 인형",
+        "position": [
+          0.2054,
+          -0.0203,
+          0.0102
+        ],
+        "quat": [
+          0.9998,
+          0.0099,
+          0.0179,
+          -0.0006
+        ]
+      }
+    ]
+  },
+  "occluded": {
+    "description": "green target cube with a pink capsule lying across its top",
+    "n_objects": 4,
+    "extension": false,
+    "stability": {
+      "stable": true,
+      "settle_s": 2.0,
+      "max_penetration_mm": 1.01,
+      "objects": {
+        "green_cube": {
+          "shift_mm": 0.05,
+          "tilt_change_deg": 0.03,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "pink_capsule": {
+          "shift_mm": 0.26,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 41.8
+        },
+        "red_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "blue_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        }
+      }
+    },
+    "registry": [
+      {
+        "id": "green_cube",
+        "shape": "cube",
+        "color": "green",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "초록 상자",
+        "position": [
+          0.2,
+          0.0,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          -0.0003,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "pink_capsule",
+        "shape": "capsule",
+        "color": "pink",
+        "size": [
+          0.012,
+          0.016,
+          0.0
+        ],
+        "label_ko": "분홍 캡슐",
+        "position": [
+          0.2,
+          0.0061,
+          0.0418
+        ],
+        "quat": [
+          0.7071,
+          -0.0014,
+          0.7071,
+          -0.0014
+        ]
+      },
+      {
+        "id": "red_cube",
+        "shape": "cube",
+        "color": "red",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "빨간 상자",
+        "position": [
+          0.27,
+          0.07,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "blue_cube",
+        "shape": "cube",
+        "color": "blue",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "파란 상자",
+        "position": [
+          0.27,
+          -0.07,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "stacked5": {
+    "description": "cube on cube, cylinder on cube, sphere and cube beside",
+    "n_objects": 5,
+    "extension": false,
+    "stability": {
+      "stable": true,
+      "settle_s": 2.0,
+      "max_penetration_mm": 0.77,
+      "objects": {
+        "red_cube": {
+          "shift_mm": 0.06,
+          "tilt_change_deg": 0.03,
+          "speed": 0.0,
+          "z_mm": 14.9
+        },
+        "blue_cube": {
+          "shift_mm": 0.22,
+          "tilt_change_deg": 0.07,
+          "speed": 0.0,
+          "z_mm": 44.9
+        },
+        "green_cube": {
+          "shift_mm": 0.05,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 14.9
+        },
+        "purple_cyl": {
+          "shift_mm": 0.21,
+          "tilt_change_deg": 0.01,
+          "speed": 0.0002,
+          "z_mm": 49.9
+        },
+        "orange_ball": {
+          "shift_mm": 0.11,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.9
+        }
+      }
+    },
+    "registry": [
+      {
+        "id": "red_cube",
+        "shape": "cube",
+        "color": "red",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "빨간 상자",
+        "position": [
+          0.2,
+          0.07,
+          0.0149
+        ],
+        "quat": [
+          1.0,
+          -0.0001,
+          0.0002,
+          0.0
+        ]
+      },
+      {
+        "id": "blue_cube",
+        "shape": "cube",
+        "color": "blue",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "파란 상자",
+        "position": [
+          0.204,
+          0.072,
+          0.0449
+        ],
+        "quat": [
+          1.0,
+          -0.0003,
+          0.0006,
+          -0.0
+        ]
+      },
+      {
+        "id": "green_cube",
+        "shape": "cube",
+        "color": "green",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "초록 상자",
+        "position": [
+          0.27,
+          -0.0,
+          0.0149
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "purple_cyl",
+        "shape": "cylinder",
+        "color": "purple",
+        "size": [
+          0.015,
+          0.02,
+          0.0
+        ],
+        "label_ko": "보라 원통",
+        "position": [
+          0.27,
+          -0.0,
+          0.0499
+        ],
+        "quat": [
+          1.0,
+          -0.0001,
+          0.0001,
+          -0.0
+        ]
+      },
+      {
+        "id": "orange_ball",
+        "shape": "sphere",
+        "color": "orange",
+        "size": [
+          0.016,
+          0.0,
+          0.0
+        ],
+        "label_ko": "주황 공",
+        "position": [
+          0.2,
+          -0.07,
+          0.0159
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "crowded20": {
+    "description": "20 goods on a 4x5 lattice (extension)",
+    "n_objects": 20,
+    "extension": true,
+    "stability": {
+      "stable": true,
+      "settle_s": 2.0,
+      "max_penetration_mm": 0.25,
+      "objects": {
+        "g00_red_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "g01_blue_sphere": {
+          "shift_mm": 0.11,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.9
+        },
+        "g02_green_cylinder": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.01,
+          "speed": 0.0002,
+          "z_mm": 20.0
+        },
+        "g03_orange_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "g04_purple_sphere": {
+          "shift_mm": 0.11,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.9
+        },
+        "g05_pink_cylinder": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.01,
+          "speed": 0.0002,
+          "z_mm": 20.0
+        },
+        "g06_red_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "g07_blue_sphere": {
+          "shift_mm": 0.11,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.9
+        },
+        "g08_green_cylinder": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.01,
+          "speed": 0.0002,
+          "z_mm": 20.0
+        },
+        "g09_orange_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "g10_purple_sphere": {
+          "shift_mm": 0.11,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.9
+        },
+        "g11_pink_cylinder": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.01,
+          "speed": 0.0001,
+          "z_mm": 20.0
+        },
+        "g12_red_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "g13_blue_sphere": {
+          "shift_mm": 0.11,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.9
+        },
+        "g14_green_cylinder": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.01,
+          "speed": 0.0002,
+          "z_mm": 20.0
+        },
+        "g15_orange_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "g16_purple_sphere": {
+          "shift_mm": 0.11,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.9
+        },
+        "g17_pink_cylinder": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0001,
+          "z_mm": 20.0
+        },
+        "g18_red_cube": {
+          "shift_mm": 0.03,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.0
+        },
+        "g19_blue_sphere": {
+          "shift_mm": 0.11,
+          "tilt_change_deg": 0.0,
+          "speed": 0.0,
+          "z_mm": 15.9
+        }
+      }
+    },
+    "registry": [
+      {
+        "id": "g00_red_cube",
+        "shape": "cube",
+        "color": "red",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "빨간 상자",
+        "position": [
+          0.29,
+          0.084,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          -0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "g01_blue_sphere",
+        "shape": "sphere",
+        "color": "blue",
+        "size": [
+          0.016,
+          0.0,
+          0.0
+        ],
+        "label_ko": "파란 공",
+        "position": [
+          0.29,
+          0.042,
+          0.0159
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g02_green_cylinder",
+        "shape": "cylinder",
+        "color": "green",
+        "size": [
+          0.015,
+          0.02,
+          0.0
+        ],
+        "label_ko": "초록 원통",
+        "position": [
+          0.29,
+          -0.0,
+          0.02
+        ],
+        "quat": [
+          1.0,
+          0.0001,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g03_orange_cube",
+        "shape": "cube",
+        "color": "orange",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "주황 상자",
+        "position": [
+          0.29,
+          -0.042,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          -0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "g04_purple_sphere",
+        "shape": "sphere",
+        "color": "purple",
+        "size": [
+          0.016,
+          0.0,
+          0.0
+        ],
+        "label_ko": "보라 공",
+        "position": [
+          0.29,
+          -0.084,
+          0.0159
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g05_pink_cylinder",
+        "shape": "cylinder",
+        "color": "pink",
+        "size": [
+          0.015,
+          0.02,
+          0.0
+        ],
+        "label_ko": "분홍 원통",
+        "position": [
+          0.25,
+          0.084,
+          0.02
+        ],
+        "quat": [
+          1.0,
+          0.0001,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g06_red_cube",
+        "shape": "cube",
+        "color": "red",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "빨간 상자",
+        "position": [
+          0.25,
+          0.042,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g07_blue_sphere",
+        "shape": "sphere",
+        "color": "blue",
+        "size": [
+          0.016,
+          0.0,
+          0.0
+        ],
+        "label_ko": "파란 공",
+        "position": [
+          0.25,
+          0.0,
+          0.0159
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g08_green_cylinder",
+        "shape": "cylinder",
+        "color": "green",
+        "size": [
+          0.015,
+          0.02,
+          0.0
+        ],
+        "label_ko": "초록 원통",
+        "position": [
+          0.25,
+          -0.042,
+          0.02
+        ],
+        "quat": [
+          1.0,
+          0.0001,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g09_orange_cube",
+        "shape": "cube",
+        "color": "orange",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "주황 상자",
+        "position": [
+          0.25,
+          -0.084,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g10_purple_sphere",
+        "shape": "sphere",
+        "color": "purple",
+        "size": [
+          0.016,
+          0.0,
+          0.0
+        ],
+        "label_ko": "보라 공",
+        "position": [
+          0.21,
+          0.084,
+          0.0159
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g11_pink_cylinder",
+        "shape": "cylinder",
+        "color": "pink",
+        "size": [
+          0.015,
+          0.02,
+          0.0
+        ],
+        "label_ko": "분홍 원통",
+        "position": [
+          0.21,
+          0.042,
+          0.02
+        ],
+        "quat": [
+          1.0,
+          0.0001,
+          -0.0001,
+          0.0
+        ]
+      },
+      {
+        "id": "g12_red_cube",
+        "shape": "cube",
+        "color": "red",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "빨간 상자",
+        "position": [
+          0.21,
+          0.0,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g13_blue_sphere",
+        "shape": "sphere",
+        "color": "blue",
+        "size": [
+          0.016,
+          0.0,
+          0.0
+        ],
+        "label_ko": "파란 공",
+        "position": [
+          0.21,
+          -0.042,
+          0.0159
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g14_green_cylinder",
+        "shape": "cylinder",
+        "color": "green",
+        "size": [
+          0.015,
+          0.02,
+          0.0
+        ],
+        "label_ko": "초록 원통",
+        "position": [
+          0.21,
+          -0.084,
+          0.02
+        ],
+        "quat": [
+          1.0,
+          0.0001,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g15_orange_cube",
+        "shape": "cube",
+        "color": "orange",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "주황 상자",
+        "position": [
+          0.17,
+          0.084,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g16_purple_sphere",
+        "shape": "sphere",
+        "color": "purple",
+        "size": [
+          0.016,
+          0.0,
+          0.0
+        ],
+        "label_ko": "보라 공",
+        "position": [
+          0.17,
+          0.042,
+          0.0159
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g17_pink_cylinder",
+        "shape": "cylinder",
+        "color": "pink",
+        "size": [
+          0.015,
+          0.02,
+          0.0
+        ],
+        "label_ko": "분홍 원통",
+        "position": [
+          0.17,
+          -0.0,
+          0.02
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g18_red_cube",
+        "shape": "cube",
+        "color": "red",
+        "size": [
+          0.015,
+          0.015,
+          0.015
+        ],
+        "label_ko": "빨간 상자",
+        "position": [
+          0.17,
+          -0.042,
+          0.015
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "g19_blue_sphere",
+        "shape": "sphere",
+        "color": "blue",
+        "size": [
+          0.016,
+          0.0,
+          0.0
+        ],
+        "label_ko": "파란 공",
+        "position": [
+          0.17,
+          -0.084,
+          0.0159
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

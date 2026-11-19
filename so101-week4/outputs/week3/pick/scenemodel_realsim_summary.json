@@ -1,0 +1,132 @@
+[
+  {
+    "id": "scenemodel_realsim_baseline_0",
+    "scene": "baseline",
+    "instruction": "파란 굿즈 뽑아줘.",
+    "target": "blue_cube",
+    "outcome": "completed",
+    "pass": true,
+    "user_message": "파란 굿즈를 배출구로 옮겼습니다.",
+    "attempts": 1,
+    "diagnosis": null,
+    "outlet_error_mm": 0.6,
+    "others_unmoved": true,
+    "relocated": []
+  },
+  {
+    "id": "scenemodel_realsim_crowded3_0",
+    "scene": "crowded3",
+    "instruction": "파란 굿즈 뽑아줘.",
+    "target": "blue_cube",
+    "outcome": "completed",
+    "pass": true,
+    "user_message": "파란 굿즈를 배출구로 옮겼습니다.",
+    "attempts": 1,
+    "diagnosis": null,
+    "outlet_error_mm": 0.4,
+    "others_unmoved": true,
+    "relocated": []
+  },
+  {
+    "id": "scenemodel_realsim_crowded5_0",
+    "scene": "crowded5",
+    "instruction": "보라색 원통 뽑아줘.",
+    "target": "purple_cyl",
+    "outcome": "completed",
+    "pass": true,
+    "user_message": "보라 굿즈를 배출구로 옮겼습니다.",
+    "attempts": 1,
+    "diagnosis": null,
+    "outlet_error_mm": 1.3,
+    "others_unmoved": true,
+    "relocated": []
+  },
+  {
+    "id": "scenemodel_realsim_crowded5_1",
+    "scene": "crowded5",
+    "instruction": "주황 공 줘.",
+    "target": "orange_ball",
+    "outcome": "completed",
+    "pass": true,
+    "user_message": "주황 굿즈를 배출구로 옮겼습니다.",
+    "attempts": 1,
+    "diagnosis": null,
+    "outlet_error_mm": 0.8,
+    "others_unmoved": true,
+    "relocated": []
+  },
+  {
+    "id": "scenemodel_realsim_crowded5_2",
+    "scene": "crowded5",
+    "instruction": "분홍 캡슐 가져다줘.",
+    "target": "pink_capsule",
+    "outcome": "completed",
+    "pass": true,
+    "user_message": "분홍 굿즈를 배출구로 옮겼습니다. (가로막던 빨간 굿즈를 C1로 먼저 옮겼습니다)",
+    "attempts": 3,
+    "diagnosis": null,
+    "outlet_error_mm": 2.5,
+    "others_unmoved": true,
+    "relocated": [
+      "red_cube"
+    ]
+  },
+  {
+    "id": "scenemodel_realsim_crowded5_3",
+    "scene": "crowded5",
+    "instruction": "회색 인형 뽑아줘.",
+    "target": "gray_shark",
+    "outcome": "rejected",
+    "pass": false,
+    "user_message": "요청하신 회색 인형 굿즈를 찾을 수 없습니다. 다른 굿즈를 선택해 주세요.",
+    "attempts": 0,
+    "diagnosis": null,
+    "outlet_error_mm": 90.1,
+    "others_unmoved": true,
+    "relocated": []
+  },
+  {
+    "id": "scenemodel_realsim_occluded_0",
+    "scene": "occluded",
+    "instruction": "초록 굿즈 뽑아줘.",
+    "target": "green_cube",
+    "outcome": "completed",
+    "pass": true,
+    "user_message": "초록 굿즈를 배출구로 옮겼습니다. (가로막던 분홍 굿즈를 A3로 먼저 옮겼습니다)",
+    "attempts": 3,
+    "diagnosis": null,
+    "outlet_error_mm": 1.0,
+    "others_unmoved": true,
+    "relocated": [
+      "pink_capsule"
+    ]
+  },
+  {
+    "id": "scenemodel_realsim_stacked5_0",
+    "scene": "stacked5",
+    "instruction": "파란 굿즈 뽑아줘.",
+    "target": "blue_cube",
+    "outcome": "completed",
+    "pass": true,
+    "user_message": "파란 굿즈를 배출구로 옮겼습니다.",
+    "attempts": 1,
+    "diagnosis": null,
+    "outlet_error_mm": 0.3,
+    "others_unmoved": true,
+    "relocated": []
+  },
+  {
+    "id": "scenemodel_realsim_stacked5_1",
+    "scene": "stacked5",
+    "instruction": "빨간 굿즈 뽑아줘.",
+    "target": "red_cube",
+    "outcome": "rejected",
+    "pass": false,
+    "user_message": "요청하신 빨간 굿즈를 찾을 수 없습니다. 다른 굿즈를 선택해 주세요.",
+    "attempts": 0,
+    "diagnosis": null,
+    "outlet_error_mm": 156.5,
+    "others_unmoved": true,
+    "relocated": []
+  }
+]

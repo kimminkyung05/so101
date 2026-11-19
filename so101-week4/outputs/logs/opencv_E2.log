@@ -1,0 +1,7 @@
+[USER] 파란 굿즈 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=blue/ok  objects=red@B2(0.200,-0.000), blue@C1(0.270,-0.070), blue@A1(0.270,0.070)
+[STATE] PLANNING  decide target
+[DECISION] ambiguous: 파란 굿즈가 2개 발견되었습니다. A1과 C1 중 어떤 굿즈를 원하시나요?
+[STATE] AWAITING_USER  ambiguous request
+[RESULT] CLARIFICATION_NEEDED: 파란 굿즈가 2개 발견되었습니다. A1과 C1 중 어떤 굿즈를 원하시나요?

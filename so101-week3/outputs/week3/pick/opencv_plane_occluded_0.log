@@ -1,0 +1,9 @@
+[USER] 초록 굿즈 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=green/ok  objects=red@A1(0.269,0.069), green@B2(0.200,-0.010), blue@C1(0.269,-0.069), pink@B2(0.200,0.007)
+[STATE] PLANNING  decide target
+[DECISION] ok: 초록 굿즈(B2)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  green_1 B2 -> C3
+[EXEC] FAILED at planning: [pre_place] no feasible plan over 24 grasp/place orientations; causes: [lift] collision predicted: [('pink_capsule', 'moving_jaw_so101_v1')] x9 | [approach] collision predicted: [('gripper', 'pink_capsule'), ('pink_capsule', 'gripper')] x6 | [pre_grasp] collision predicted on joint-space path: [('gripper', 'pink_capsule'), ('pink_capsule', 'gripper')] x3 | [pre_place] IK failed x6
+[STATE] FAILED  no collision-free grasp
+[RESULT] FAILED: 파지 계획 실패: [pre_place] no feasible plan over 24 grasp/place orientations; causes: [lift] collision predicted: [('pink_capsule', 'moving_jaw_so101_v1')] x9 | [approach] collision predicted: [('gripper', 'pink_capsule'), ('pink_capsule', 'gripper')] x6 | [pre_grasp] collision predicted on joint-space path: [('gripper', 'pink_capsule'), ('pink_capsule', 'gripper')] x3 | [pre_place] IK failed x6

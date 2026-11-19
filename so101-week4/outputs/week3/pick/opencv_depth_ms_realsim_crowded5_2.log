@@ -1,0 +1,12 @@
+[USER] 분홍 캡슐 가져다줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=pink/ok  objects=red@A2(0.215,0.045), orange@B1(0.262,0.022), purple@B1(0.262,-0.028), pink@B2(0.165,0.035)
+[STATE] PLANNING  decide target
+[DECISION] ok: 분홍 캡슐 굿즈(B2)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  pink_1 B2 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC] FAILED at hardware: grasp: tracking error 11.2 deg on elbow_flex (stall / collision?)
+[STATE] FAILED  hardware: not retried
+[RESULT] FAILED: 안전 중단 (hardware): grasp: tracking error 11.2 deg on elbow_flex (stall / collision?) - 자동 재시도하지 않습니다. 로봇 상태를 확인해 주세요.

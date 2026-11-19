@@ -1,0 +1,189 @@
+{
+  "run_id": "20261119_163106_E2",
+  "instruction": "파란 굿즈 뽑아줘.",
+  "outcome": "clarification_needed",
+  "success": false,
+  "message": "파란 굿즈가 테이블 위에 2개(A1, C1) 있습니다. 어떤 위치의 굿즈를 원하시나요?",
+  "executed": false,
+  "attempts": 0,
+  "state_path": [
+    "IDLE",
+    "PERCEPTION",
+    "PLANNING",
+    "AWAITING_USER"
+  ],
+  "perception": [
+    {
+      "backend": "gemini",
+      "mode": "json",
+      "latency_s": 3.72,
+      "request": {
+        "action": "dispense",
+        "color": "blue",
+        "status": "ambiguous",
+        "reason": "There are multiple blue cubes on the table. Please specify which one you want.",
+        "matching_indices": [
+          0,
+          1
+        ],
+        "source": "gemini",
+        "location": null
+      },
+      "detections": [
+        {
+          "label": "blue cube",
+          "color": "blue",
+          "grid_cell": "A1",
+          "world_xy": [
+            0.2692,
+            0.0692
+          ],
+          "yaw_deg": 0.0,
+          "box_2d": [
+            230,
+            298,
+            335,
+            376
+          ],
+          "pixel_center": [
+            215.0,
+            135.0
+          ],
+          "bbox_center_xy": [
+            0.2688,
+            0.0687
+          ],
+          "refined": true,
+          "source": "gemini",
+          "object_id": null
+        },
+        {
+          "label": "blue cube",
+          "color": "blue",
+          "grid_cell": "C1",
+          "world_xy": [
+            0.2692,
+            -0.0685
+          ],
+          "yaw_deg": 0.0,
+          "box_2d": [
+            230,
+            624,
+            335,
+            702
+          ],
+          "pixel_center": [
+            424.0,
+            135.0
+          ],
+          "bbox_center_xy": [
+            0.2688,
+            -0.0687
+          ],
+          "refined": true,
+          "source": "gemini",
+          "object_id": null
+        },
+        {
+          "label": "red cube",
+          "color": "red",
+          "grid_cell": "B2",
+          "world_xy": [
+            0.2003,
+            0.0003
+          ],
+          "yaw_deg": 0.0,
+          "box_2d": [
+            452,
+            464,
+            548,
+            536
+          ],
+          "pixel_center": [
+            319.5,
+            239.5
+          ],
+          "bbox_center_xy": [
+            0.2,
+            0.0
+          ],
+          "refined": true,
+          "source": "gemini",
+          "object_id": null
+        }
+      ],
+      "rejected_boxes": [],
+      "raw_model_output": "{\n  \"objects\": [\n    {\"box_2d\": [230, 298, 335, 376], \"label\": \"blue cube\", \"color\": \"blue\"},\n    {\"box_2d\": [230, 624, 335, 702], \"label\": \"blue cube\", \"color\": \"blue\"},\n    {\"box_2d\": [452, 464, 548, 536], \"label\": \"red cube\", \"color\": \"red\"}\n  ],\n  \"request\": {\n    \"action\": \"dispense\",\n    \"color\": \"blue\",\n    \"status\": \"ambiguous\",\n    \"matching_indices\": [0, 1],\n    \"reason\": \"There are multiple blue cubes on the table. Please specify which one you want.\"\n  }\n}"
+    }
+  ],
+  "decision": {
+    "ok": false,
+    "code": "ambiguous",
+    "message": "파란 굿즈가 2개 발견되었습니다. A1과 C1 중 어떤 굿즈를 원하시나요?",
+    "request": null,
+    "candidates": [
+      {
+        "object_id": "blue_1",
+        "grid_cell": "A1",
+        "world_xy": [
+          0.2692,
+          0.0692
+        ]
+      },
+      {
+        "object_id": "blue_2",
+        "grid_cell": "C1",
+        "world_xy": [
+          0.2692,
+          -0.0685
+        ]
+      }
+    ]
+  },
+  "task_requests": [],
+  "task_responses": [],
+  "verification": null,
+  "final_position": null,
+  "failures": [],
+  "timings": {
+    "llm_s": 52.76,
+    "perception_s": 3.72,
+    "total_s": 58.08
+  },
+  "artifacts": {
+    "perception1_raw": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\20261119_163106_E2_perception1_raw.png",
+    "perception1_detection": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\20261119_163106_E2_perception1_detection.png",
+    "perception1_coords": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\20261119_163106_E2_perception1_coords.json",
+    "final": "C:\\Users\\user\\Desktop\\so101\\so101-week4\\outputs\\images\\20261119_163106_E2_final.png"
+  },
+  "tool_calls": [
+    {
+      "tool": "perceive_scene",
+      "args": {},
+      "ok": true
+    },
+    {
+      "tool": "plan_dispense",
+      "args": {},
+      "ok": false
+    }
+  ],
+  "error": null,
+  "user": {
+    "kind": "clarify",
+    "icon": "?",
+    "title": "어떤 굿즈인가요?",
+    "message": "파란 굿즈가 2개 발견되었습니다. A1과 C1 중 어떤 굿즈를 원하시나요?",
+    "candidates": [
+      "A1",
+      "C1"
+    ],
+    "failed_stage": null,
+    "failed_stage_ko": null,
+    "attempts": null,
+    "retry_after_s": null,
+    "hint": "아래 후보를 누르거나 'A1의 파란 굿즈 뽑아줘'처럼 위치를 함께 말씀해 주세요.",
+    "color": "blue",
+    "color_ko": "파란"
+  }
+}

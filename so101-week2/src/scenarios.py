@@ -139,6 +139,7 @@ def run(backend: str, ids=None, client=None, tag: str | None = None, perception_
                         "outlet_error_mm": (res.verification or {}).get("distance_to_center_mm"),
                         "perception_s": res.timings.get("perception_s"), "total_s": res.timings.get("total_s"),
                         "diagnosis": diag["stage"],
+                        "user_kind": (res.user or {}).get("kind"), "user_message": (res.user or {}).get("message"),
                         "message": res.message})
     (config.OUTPUT_RESULTS / f"{tag}_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2, default=_default), encoding="utf-8")

@@ -1,0 +1,40 @@
+[USER] 빨간 굿즈 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] gemini (6.3s) request=red/ok  objects=purple@B1(0.270,0.000), green@B1(0.258,0.000), blue@A2(0.204,0.072), red@A2(0.192,0.065), orange@C2(0.200,-0.070)
+[STATE] PLANNING  decide target
+[DECISION] ok: 빨간 굿즈(A2)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  red_1 A2 -> C3
+[EXEC] FAILED at planning: [pre_place] no feasible plan over 48 grasp/place orientations; causes: [lift] collision predicted: [('blue_cube', 'moving_jaw_so101_v1'), ('moving_jaw_so101_v1', 'blue_cube')] x9 | [approach] collision predicted: [('blue_cube', 'gripper'), ('gripper', 'blue_cube')] x9 | [approach] collision predicted: [('blue_cube', 'moving_jaw_so101_v1')] x9 | [pre_grasp] collision predicted on joint-space path: [('blue_cube', 'gripper'), ('gripper', 'blue_cube')] x9
+[MULTISTEP] red_1 is blocked by blue cube -> try moving it to C1 first
+[MULTISTEP]   C1: no safe plan ([transport] no feasible plan over 48 grasp/place orientations; causes: [transport] collisi)
+[MULTISTEP] red_1 is blocked by blue cube -> try moving it to B3 first
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC]  -> release
+[EXEC]  -> retreat
+[EXEC]  -> home
+[MULTISTEP] relocation ok: blue_cube -> B3
+[STATE] REPLANNING  blocker blue_cube moved to B3
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] gemini (5.1s) request=red/ok  objects=red@A2(0.200,0.070), orange@C2(0.200,-0.070), blue@B3(0.130,-0.000), purple@B1(0.270,0.000), green@B1(0.258,0.000)
+[STATE] PLANNING  decide target
+[DECISION] ok: 빨간 굿즈(A2)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  red_1 A2 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC]  -> release
+[EXEC]  -> retreat
+[EXEC]  -> home
+[EXEC] ok  final=C3 err=0.4 mm  (1.58s)
+[STATE] VERIFYING  measure object + re-check image
+[VERIFY] success=True observed=C3 dist=0.4 mm failed=-
+[STATE] COMPLETED  red_cube verified in C3
+[RESULT] COMPLETED: 완료: 빨간 굿즈를 A2에서 배출구(C3)로 옮겼습니다 (중심 오차 0.4 mm).

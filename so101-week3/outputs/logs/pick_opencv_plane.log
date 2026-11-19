@@ -1,0 +1,150 @@
+
+===== baseline:0 파란 굿즈 뽑아줘. [opencv_plane] =====
+[USER] 파란 굿즈 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=blue/ok  objects=red@A2(0.200,0.069), green@C2(0.200,-0.069), blue@B1(0.269,0.000)
+[STATE] PLANNING  decide target
+[DECISION] ok: 파란 굿즈(B1)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  blue_1 B1 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC]  -> release
+[EXEC]  -> retreat
+[EXEC]  -> home
+[EXEC] ok  final=C3 err=0.6 mm  (0.49s)
+[STATE] VERIFYING  measure object + re-check image
+[VERIFY] success=True observed=C3 dist=0.6 mm failed=-
+[STATE] COMPLETED  blue_cube verified in C3
+[RESULT] COMPLETED: 완료: 파란 굿즈를 B1에서 배출구(C3)로 옮겼습니다 (중심 오차 0.6 mm).
+----- opencv_plane_baseline_0: PASS outcome=completed diag=None
+
+===== crowded3:0 파란 굿즈 뽑아줘. [opencv_plane] =====
+[USER] 파란 굿즈 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=blue/ok  objects=red@A2(0.200,0.040), green@C2(0.200,-0.039), blue@B2(0.200,0.000)
+[STATE] PLANNING  decide target
+[DECISION] ok: 파란 굿즈(B2)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  blue_1 B2 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC]  -> release
+[EXEC]  -> retreat
+[EXEC]  -> home
+[EXEC] ok  final=C3 err=0.3 mm  (5.54s)
+[STATE] VERIFYING  measure object + re-check image
+[VERIFY] success=True observed=C3 dist=0.3 mm failed=-
+[STATE] COMPLETED  blue_cube verified in C3
+[RESULT] COMPLETED: 완료: 파란 굿즈를 B2에서 배출구(C3)로 옮겼습니다 (중심 오차 0.3 mm).
+----- opencv_plane_crowded3_0: PASS outcome=completed diag=None
+
+===== crowded5:0 보라색 원통 뽑아줘. [opencv_plane] =====
+[USER] 보라색 원통 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=purple/ok  objects=red@A2(0.215,0.044), orange@B1(0.262,0.022), purple@B1(0.263,-0.028), pink@B2(0.166,0.034)
+[STATE] PLANNING  decide target
+[DECISION] ok: 보라 원통 굿즈(B1)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  purple_1 B1 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC]  -> release
+[EXEC]  -> retreat
+[EXEC]  -> home
+[EXEC] ok  final=C3 err=5.0 mm  (2.93s)
+[STATE] VERIFYING  measure object + re-check image
+[VERIFY] success=True observed=C3 dist=5.0 mm failed=-
+[STATE] COMPLETED  purple_cyl verified in C3
+[RESULT] COMPLETED: 완료: 보라 굿즈를 B1에서 배출구(C3)로 옮겼습니다 (중심 오차 5.0 mm).
+----- opencv_plane_crowded5_0: PASS outcome=completed diag=None
+
+===== crowded5:1 주황 공 줘. [opencv_plane] =====
+[USER] 주황 공 줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=orange/ok  objects=red@A2(0.215,0.044), orange@B1(0.262,0.022), purple@B1(0.263,-0.028), pink@B2(0.166,0.034)
+[STATE] PLANNING  decide target
+[DECISION] ok: 주황 공 굿즈(B1)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  orange_1 B1 -> C3
+[EXEC]  -> pre_grasp
+[EXEC]  -> approach
+[EXEC]  -> grasp
+[EXEC]  -> lift
+[EXEC]  -> transport
+[EXEC]  -> place
+[EXEC]  -> release
+[EXEC]  -> retreat
+[EXEC]  -> home
+[EXEC] ok  final=C3 err=3.0 mm  (0.72s)
+[STATE] VERIFYING  measure object + re-check image
+[VERIFY] success=True observed=C3 dist=3.0 mm failed=-
+[STATE] COMPLETED  orange_ball verified in C3
+[RESULT] COMPLETED: 완료: 주황 굿즈를 B1에서 배출구(C3)로 옮겼습니다 (중심 오차 3.0 mm).
+----- opencv_plane_crowded5_1: PASS outcome=completed diag=None
+
+===== crowded5:2 분홍 캡슐 가져다줘. [opencv_plane] =====
+[USER] 분홍 캡슐 가져다줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=pink/ok  objects=red@A2(0.215,0.044), orange@B1(0.262,0.022), purple@B1(0.263,-0.028), pink@B2(0.166,0.034)
+[STATE] PLANNING  decide target
+[DECISION] ok: 분홍 캡슐 굿즈(B2)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  pink_1 B2 -> C3
+[EXEC] FAILED at planning: [pre_place] no feasible plan over 24 grasp/place orientations; causes: [approach] collision predicted: [('moving_jaw_so101_v1', 'red_cube'), ('red_cube', 'moving_jaw_so101_v1')] x9 | [approach] IK failed x9 | [pre_place] IK failed x6
+[STATE] FAILED  no collision-free grasp
+[RESULT] FAILED: 파지 계획 실패: [pre_place] no feasible plan over 24 grasp/place orientations; causes: [approach] collision predicted: [('moving_jaw_so101_v1', 'red_cube'), ('red_cube', 'moving_jaw_so101_v1')] x9 | [approach] IK failed x9 | [pre_place] IK failed x6
+----- opencv_plane_crowded5_2: FAIL outcome=failed diag=None
+
+===== crowded5:3 회색 인형 뽑아줘. [opencv_plane] =====
+[USER] 회색 인형 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=gray/ok  objects=red@A2(0.215,0.044), orange@B1(0.262,0.022), purple@B1(0.263,-0.028), pink@B2(0.166,0.034)
+[STATE] PLANNING  decide target
+[DECISION] not_found: 요청하신 회색 인형 굿즈를 찾을 수 없습니다. 다른 굿즈를 선택해 주세요.
+[STATE] FAILED  rejected: not_found
+[RESULT] REJECTED: 요청하신 회색 인형 굿즈를 찾을 수 없습니다. 다른 굿즈를 선택해 주세요.
+----- opencv_plane_crowded5_3: FAIL outcome=rejected diag=None
+
+===== occluded:0 초록 굿즈 뽑아줘. [opencv_plane] =====
+[USER] 초록 굿즈 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=green/ok  objects=red@A1(0.269,0.069), green@B2(0.200,-0.010), blue@C1(0.269,-0.069), pink@B2(0.200,0.007)
+[STATE] PLANNING  decide target
+[DECISION] ok: 초록 굿즈(B2)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  green_1 B2 -> C3
+[EXEC] FAILED at planning: [pre_place] no feasible plan over 24 grasp/place orientations; causes: [lift] collision predicted: [('pink_capsule', 'moving_jaw_so101_v1')] x9 | [approach] collision predicted: [('gripper', 'pink_capsule'), ('pink_capsule', 'gripper')] x6 | [pre_grasp] collision predicted on joint-space path: [('gripper', 'pink_capsule'), ('pink_capsule', 'gripper')] x3 | [pre_place] IK failed x6
+[STATE] FAILED  no collision-free grasp
+[RESULT] FAILED: 파지 계획 실패: [pre_place] no feasible plan over 24 grasp/place orientations; causes: [lift] collision predicted: [('pink_capsule', 'moving_jaw_so101_v1')] x9 | [approach] collision predicted: [('gripper', 'pink_capsule'), ('pink_capsule', 'gripper')] x6 | [pre_grasp] collision predicted on joint-space path: [('gripper', 'pink_capsule'), ('pink_capsule', 'gripper')] x3 | [pre_place] IK failed x6
+----- opencv_plane_occluded_0: FAIL outcome=failed diag=None
+
+===== stacked5:0 파란 굿즈 뽑아줘. [opencv_plane] =====
+[USER] 파란 굿즈 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=blue/ok  objects=orange@C2(0.200,-0.069), blue@A2(0.205,0.075), purple@B1(0.275,0.000)
+[STATE] PLANNING  decide target
+[DECISION] ok: 파란 굿즈(A2)를 배출구(C3)로 옮깁니다.
+[STATE] EXECUTING  blue_1 A2 -> C3
+[EXEC] FAILED at planning: [pre_place] no feasible plan over 48 grasp/place orientations; causes: [approach] collision predicted: [('gripper', 'red_cube'), ('red_cube', 'gripper')] x18 | [lift] collision predicted: [('moving_jaw_so101_v1', 'red_cube'), ('red_cube', 'moving_jaw_so101_v1')] x18 | [pre_place] IK failed x12
+[STATE] FAILED  no collision-free grasp
+[RESULT] FAILED: 파지 계획 실패: [pre_place] no feasible plan over 48 grasp/place orientations; causes: [approach] collision predicted: [('gripper', 'red_cube'), ('red_cube', 'gripper')] x18 | [lift] collision predicted: [('moving_jaw_so101_v1', 'red_cube'), ('red_cube', 'moving_jaw_so101_v1')] x18 | [pre_place] IK failed x12
+----- opencv_plane_stacked5_0: FAIL outcome=failed diag=None
+
+===== stacked5:1 빨간 굿즈 뽑아줘. [opencv_plane] =====
+[USER] 빨간 굿즈 뽑아줘.
+[STATE] PERCEPTION  capture top camera
+[PERCEPTION] opencv (0.0s) request=red/ok  objects=orange@C2(0.200,-0.069), blue@A2(0.205,0.075), purple@B1(0.275,0.000)
+[STATE] PLANNING  decide target
+[DECISION] not_found: 요청하신 빨간 굿즈를 찾을 수 없습니다. 다른 굿즈를 선택해 주세요.
+[STATE] FAILED  rejected: not_found
+[RESULT] REJECTED: 요청하신 빨간 굿즈를 찾을 수 없습니다. 다른 굿즈를 선택해 주세요.
+----- opencv_plane_stacked5_1: FAIL outcome=rejected diag=None
+
+===== opencv_plane: 4/9 PASS =====

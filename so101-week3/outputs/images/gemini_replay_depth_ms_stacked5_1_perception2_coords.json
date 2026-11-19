@@ -1,0 +1,198 @@
+{
+  "camera": {
+    "name": "top_cam",
+    "width": 640,
+    "height": 480,
+    "focal_px": 895.692,
+    "position_m": [
+      0.2,
+      0.0,
+      0.62
+    ],
+    "rotation_world_from_cam": [
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      [
+        -0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "projection": "pixel ray intersected with the plane z = 0.03 m (cube top face)",
+  "box_format": "box_2d = [ymin, xmin, ymax, xmax] normalised 0..1000",
+  "detections": [
+    {
+      "label": "red box",
+      "color": "red",
+      "shape": "cube",
+      "grid_cell": "A2",
+      "world_xy": [
+        0.1997,
+        0.0698
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        454,
+        298,
+        547,
+        375
+      ],
+      "pixel_center": [
+        215.0,
+        240.0
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": [
+        0.2,
+        0.0692
+      ],
+      "xyz": [
+        0.1997,
+        0.0698,
+        0.015
+      ],
+      "top_z": 0.03,
+      "support_z": 0.0,
+      "tilt_deg": 0.0,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "opencv",
+      "object_id": null
+    },
+    {
+      "label": "orange round",
+      "color": "orange",
+      "shape": "sphere",
+      "grid_cell": "C2",
+      "world_xy": [
+        0.2,
+        -0.0698
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        460,
+        634,
+        539,
+        695
+      ],
+      "pixel_center": [
+        424.9,
+        239.5
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": [
+        0.2003,
+        -0.0691
+      ],
+      "xyz": [
+        0.2,
+        -0.0698,
+        0.016
+      ],
+      "top_z": 0.0316,
+      "support_z": 0.0,
+      "tilt_deg": null,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "opencv",
+      "object_id": null
+    },
+    {
+      "label": "blue box",
+      "color": "blue",
+      "shape": "cube",
+      "grid_cell": "B3",
+      "world_xy": [
+        0.1302,
+        -0.0003
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        666,
+        465,
+        768,
+        535
+      ],
+      "pixel_center": [
+        320.0,
+        344.0
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": [
+        0.1315,
+        -0.0
+      ],
+      "xyz": [
+        0.1302,
+        -0.0003,
+        0.015
+      ],
+      "top_z": 0.03,
+      "support_z": 0.0,
+      "tilt_deg": 0.3,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "opencv",
+      "object_id": null
+    },
+    {
+      "label": "purple round",
+      "color": "purple",
+      "shape": "cylinder",
+      "grid_cell": "B1",
+      "world_xy": [
+        0.2698,
+        0.0
+      ],
+      "yaw_deg": 0.0,
+      "box_2d": [
+        212,
+        462,
+        314,
+        537
+      ],
+      "pixel_center": [
+        319.5,
+        125.8
+      ],
+      "bbox_center_xy": null,
+      "plane_xy": [
+        0.2752,
+        0.0003
+      ],
+      "xyz": [
+        0.2698,
+        0.0,
+        0.0499
+      ],
+      "top_z": 0.0699,
+      "support_z": 0.0299,
+      "tilt_deg": 0.1,
+      "pose_source": "depth",
+      "refined": true,
+      "source": "opencv",
+      "object_id": null
+    }
+  ],
+  "request": {
+    "action": "dispense",
+    "color": "red",
+    "status": "ok",
+    "reason": "rule-based",
+    "matching_indices": [
+      0
+    ],
+    "source": "rule",
+    "location": null,
+    "shape": null
+  }
+}
