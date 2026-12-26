@@ -1,7 +1,0 @@
-[USER] 노란 굿즈 뽑아줘.
-[STATE] PERCEPTION  capture top camera
-[PERCEPTION] opencv (0.0s) request=yellow/ok  objects=red@A2(0.200,0.069), green@C2(0.200,-0.069), blue@B1(0.269,0.000)
-[STATE] PLANNING  decide target
-[DECISION] not_found: 노란 굿즈가 작업대에 없습니다. 실행하지 않습니다.
-[STATE] FAILED  rejected: not_found
-[RESULT] REJECTED: 노란 굿즈가 작업대에 없습니다. 실행하지 않습니다.

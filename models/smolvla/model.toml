@@ -1,0 +1,27 @@
+# SmolVLA only. Read by scripts/pipeline.py and models/smolvla/train.py.
+python = "3.12"
+torch_backend = "auto"          # PyTorch build that matches the NVIDIA driver
+imports = ["torch", "transformers", "lerobot.datasets.lerobot_dataset", "lerobot.policies.smolvla.modeling_smolvla"]
+real_ram_gb = 4                 # to run the real weights on a CPU
+
+[weights]                       # downloaded from the official Hugging Face repository into the HF cache
+repo = "lerobot/smolvla_base"
+revision = "5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6"
+# LeRobot itself also loads the tokenizer and configuration of this repository, always the newest version: recorded in every run
+also = ["HuggingFaceTB/SmolVLM2-500M-Video-Instruct"]
+
+[train]                         # LeRobot guide: 10-16 GB at batch 8; 5-10 epochs (about 2,000 steps each here)
+steps = 20000
+batch_size = 8
+save_every = 1000
+seed = 1000
+num_workers = 2
+
+[smoke]                         # replaces [train] values with --smoke: checks the path, not the quality
+steps = 2
+batch_size = 1
+save_every = 2
+num_workers = 0
+
+[server]
+execute = 25                    # actions executed per prediction (20 Hz: 1.25 s); the model predicts 50

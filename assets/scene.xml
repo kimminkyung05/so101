@@ -1,0 +1,30 @@
+<!--
+  Robot, table, lights. World frame: robot base at the origin, robot faces +x, table top z = 0.
+  Tray, bin, dolls and the external camera are added in src/plushbench/scene.py. The robot model is an unmodified
+  copy from mujoco_menagerie (see robotstudio_so101/LICENSE).
+-->
+<mujoco model="plushbench">
+  <include file="robotstudio_so101/so101.xml"/>
+  <compiler meshdir="robotstudio_so101/assets"/>
+  <option noslip_iterations="10"/>  <!-- without it a held object slowly creeps out of the jaws -->
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.35 0.35 0.35" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="180" elevation="-35" offwidth="1280" offheight="960"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
+      markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+    <material name="table" rgba="0.85 0.82 0.76 1"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.2 0 1.5" dir="0 0 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.05" pos="0 0 -0.75" type="plane" material="groundplane"/>
+    <geom name="table" type="box" pos="0.15 0 -0.02" size="0.30 0.30 0.02" material="table" friction="1 0.005 0.0001"/>
+  </worldbody>
+</mujoco>

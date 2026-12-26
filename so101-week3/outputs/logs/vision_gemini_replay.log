@@ -1,6 +1,0 @@
-baseline   truth= 3 det= 3 matched= 3 missed=[] dup=0 fp=0 wrongC=0 wrongS=0 xy plane mean/max 1.1/1.5 mm, depth 0.2/0.2 mm, z max 0.0 mm
-crowded3   truth= 3 det= 3 matched= 3 missed=[] dup=0 fp=0 wrongC=0 wrongS=0 xy plane mean/max 0.8/1.2 mm, depth 0.1/0.1 mm, z max 0.0 mm
-crowded5   truth= 5 det= 5 matched= 5 missed=[] dup=0 fp=0 wrongC=0 wrongS=0 xy plane mean/max 0.9/1.5 mm, depth 1.2/4.9 mm, z max 4.3 mm
-occluded   truth= 4 det= 4 matched= 4 missed=[] dup=0 fp=0 wrongC=1 wrongS=1 xy plane mean/max 3.3/10.2 mm, depth 2.7/10.5 mm, z max 5.0 mm
-stacked5   truth= 5 det= 5 matched= 5 missed=[] dup=0 fp=0 wrongC=0 wrongS=0 xy plane mean/max 2.4/5.2 mm, depth 4.5/12.2 mm, z max 0.1 mm
-crowded20  truth=20 det=20 matched=20 missed=[] dup=0 fp=0 wrongC=0 wrongS=0 xy plane mean/max 1.2/2.6 mm, depth 0.2/0.5 mm, z max 0.1 mm

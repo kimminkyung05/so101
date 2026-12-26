@@ -1,0 +1,34 @@
+# pi0.5 only. Read by scripts/pipeline.py, scripts/stages.py and this folder.
+python = "3.11"
+imports = ["jax", "flax", "torch", "lerobot.common.datasets.lerobot_dataset", "openpi.training.config", "openpi.policies.policy_config"]
+real_ram_gb = 24                # to restore the 12.4 GB float32 checkpoint on a CPU
+
+[source]
+repo = "https://github.com/Physical-Intelligence/openpi.git"
+commit = "215abfb217dbac7d5f1273282331b9b1866c0479"
+editable = [".repo", ".repo/packages/openpi-client"]
+no_deps = true                  # requirements.txt is openpi's complete lock file
+
+[weights]                       # public bucket, no login needed; 12.4 GB
+checkpoint = "gs://openpi-assets/checkpoints/pi05_base"
+revision = "656eabf1e0ffe77be2808fbaf22f985b7ccbb21bcbbc88c6b852756fd798fdbf"      # the bucket has no versions: sha256 of its 29 object names and checksums (2025-09-08), see scripts/stages.py
+
+[action]
+chunk = 50                      # value the base model was trained with; 2.5 s at 20 Hz
+
+[train]                         # official: LoRA needs more than 22.5 GB. NOT TESTED on a GPU yet
+steps = 20000
+batch_size = 8
+learning_rate = 5e-5
+save_every = 1000
+num_workers = 2
+seed = 42
+
+[smoke]
+steps = 2
+batch_size = 1
+save_every = 2
+num_workers = 0
+
+[server]
+execute = 25

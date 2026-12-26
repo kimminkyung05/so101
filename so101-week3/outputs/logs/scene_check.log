@@ -1,6 +1,0 @@
-baseline   objects= 3 stable=True max_pen=0.25 mm max_shift=0.03 mm unstable=[]
-crowded3   objects= 3 stable=True max_pen=0.25 mm max_shift=0.03 mm unstable=[]
-crowded5   objects= 5 stable=True max_pen=0.25 mm max_shift=0.11 mm unstable=[]
-occluded   objects= 4 stable=True max_pen=1.01 mm max_shift=0.26 mm unstable=[]
-stacked5   objects= 5 stable=True max_pen=0.77 mm max_shift=0.22 mm unstable=[]
-crowded20  objects=20 stable=True max_pen=0.25 mm max_shift=0.11 mm unstable=[]

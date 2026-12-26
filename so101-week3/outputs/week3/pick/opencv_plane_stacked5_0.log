@@ -1,9 +1,0 @@
-[USER] 파란 굿즈 뽑아줘.
-[STATE] PERCEPTION  capture top camera
-[PERCEPTION] opencv (0.0s) request=blue/ok  objects=orange@C2(0.200,-0.069), blue@A2(0.205,0.075), purple@B1(0.275,0.000)
-[STATE] PLANNING  decide target
-[DECISION] ok: 파란 굿즈(A2)를 배출구(C3)로 옮깁니다.
-[STATE] EXECUTING  blue_1 A2 -> C3
-[EXEC] FAILED at planning: [pre_place] no feasible plan over 48 grasp/place orientations; causes: [approach] collision predicted: [('gripper', 'red_cube'), ('red_cube', 'gripper')] x18 | [lift] collision predicted: [('moving_jaw_so101_v1', 'red_cube'), ('red_cube', 'moving_jaw_so101_v1')] x18 | [pre_place] IK failed x12
-[STATE] FAILED  no collision-free grasp
-[RESULT] FAILED: 파지 계획 실패: [pre_place] no feasible plan over 48 grasp/place orientations; causes: [approach] collision predicted: [('gripper', 'red_cube'), ('red_cube', 'gripper')] x18 | [lift] collision predicted: [('moving_jaw_so101_v1', 'red_cube'), ('red_cube', 'moving_jaw_so101_v1')] x18 | [pre_place] IK failed x12

@@ -1,0 +1,43 @@
+# OpenVLA-OFT only. Read by scripts/pipeline.py, scripts/stages.py and this folder.
+python = "3.10"
+imports = ["torch", "tensorflow", "transformers", "peft", "timm", "diffusers", "dlimp", "prismatic.vla.datasets", "prismatic.models.action_heads"]
+real_ram_gb = 20
+
+[source]
+repo = "https://github.com/moojink/openvla-oft.git"
+commit = "e4287e94541f459edc4feabc4e181f537cd569a8"
+editable = [".repo"]
+
+[weights]                       # OFT starts from the OpenVLA weights; kept in its own folder because the official code edits files there
+repo = "openvla/openvla-7b"
+revision = "47a0ec7fc4ec123775a391911046cf33cf9ed83f"
+
+[action]
+chunk = 25                      # official ALOHA value (25 Hz); 1.25 s at our 20 Hz
+
+[train]                         # official: about 25 GB at batch 1, 62 GB at batch 8 (LIBERO). NOT TESTED on a GPU yet
+steps = 20000
+batch_size = 2
+grad_accumulation = 4
+learning_rate = 5e-4
+decay_after = 12000
+save_every = 2500
+shuffle_buffer = 5000
+
+[smoke]
+steps = 2
+batch_size = 1
+grad_accumulation = 2          # the official scripts behave differently with accumulation: check that case
+save_every = 1
+shuffle_buffer = 50
+
+[resume_check]                  # scripts/check_resume.py: killed after the first save, resumed, compared with an uninterrupted run
+steps = 6
+batch_size = 1
+grad_accumulation = 2
+save_every = 2
+shuffle_buffer = 50
+decay_after = 4                 # after the interruption: the restored schedule must reach it
+
+[server]
+execute = 25

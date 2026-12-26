@@ -1,7 +1,0 @@
-[USER] 빨간 굿즈 뽑아줘.
-[STATE] PERCEPTION  capture top camera
-[PERCEPTION] opencv (0.0s) request=red/ok  objects=orange@C2(0.200,-0.069), blue@A2(0.205,0.075), purple@B1(0.275,0.000)
-[STATE] PLANNING  decide target
-[DECISION] not_found: 요청하신 빨간 굿즈를 찾을 수 없습니다. 다른 굿즈를 선택해 주세요.
-[STATE] FAILED  rejected: not_found
-[RESULT] REJECTED: 요청하신 빨간 굿즈를 찾을 수 없습니다. 다른 굿즈를 선택해 주세요.

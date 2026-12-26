@@ -1,7 +1,0 @@
-[USER] 파란 굿즈 뽑아줘.
-[STATE] PERCEPTION  capture top camera
-[PERCEPTION] gemini (61.5s) request=blue/ambiguous  objects=blue@A1(0.269,0.069), blue@C1(0.269,-0.069), red@B2(0.200,0.000)
-[STATE] PLANNING  decide target
-[DECISION] ambiguous: 파란 굿즈가 2개 있습니다: blue_1(A1), blue_2(C1). 어느 것을 드릴까요?
-[STATE] AWAITING_USER  ambiguous request
-[RESULT] CLARIFICATION_NEEDED: 파란 굿즈가 2개 있습니다: blue_1(A1), blue_2(C1). 어느 것을 드릴까요?

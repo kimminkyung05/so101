@@ -1,0 +1,71 @@
+"""Generate configs/scenes/{train,val,test}.json: settled object poses + (scene, target) episodes. Seeds never overlap.
+
+Every episode also gets the target's ground-truth visibility per camera and an occlusion level (docs/metrics.md).
+--annotate keeps the stored poses and only measures these two again.
+"""
+import argparse
+import json
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from plushbench.config import CONFIG, ROOT
+from plushbench.env import CAMERAS
+from plushbench.metrics import OCCLUSION, occlusion_level
+from plushbench.scene import build_env, generate_scene, set_objects
+
+SPLITS = {"train": (0, 10), "val": (10_000, 3), "test": (20_000, 5)}      # first seed, scenes per level
+MAX_TARGETS = 3                                                           # same scene, different instruction
+OUT = ROOT / "configs" / "scenes"
+
+
+def generate(pool) -> dict:
+    out = {}
+    for split, (seed0, n) in SPLITS.items():
+        jobs = [(int(lv), seed0 + 1000 * int(lv) + i) for lv in CONFIG["levels"] for i in range(n)]
+        scenes = {s["scene_id"]: s for s in pool.map(generate_scene, *zip(*jobs))}
+        episodes = [{"scene_id": k, "target": t} for k, s in scenes.items() for t in list(s["objects"])[:MAX_TARGETS]]
+        out[split] = {"split": split, "scenes": scenes, "episodes": episodes}
+    return out
+
+
+def measure(objects: dict, targets: list[str]) -> list[dict]:
+    sim = build_env(list(objects))
+    set_objects(sim, objects)
+    out = [{k: sim.visibility(cam, t) for k, cam in CAMERAS.items()} for t in targets]
+    sim.close()
+    return out
+
+
+def annotate(pool, manifests: dict) -> None:
+    for m in manifests.values():
+        by_scene = {k: [e for e in m["episodes"] if e["scene_id"] == k] for k in m["scenes"]}
+        jobs = [(m["scenes"][k]["objects"], [e["target"] for e in es]) for k, es in by_scene.items()]
+        for es, measured in zip(by_scene.values(), pool.map(measure, *zip(*jobs))):
+            for e, v in zip(es, measured):
+                e["visibility"] = v
+    # Bounds: quartiles of the occluded train episodes. No model result is involved, and val/test only use them.
+    seen = [e["visibility"]["external"] for e in manifests["train"]["episodes"]]
+    s = [1 - v["visibility"] for v in seen if v["status"] == "ok" and v["visibility"] < 1]
+    q1, q3 = np.percentile(s, [25, 75])
+    bounds = {"q1": round(float(q1), 4), "q3": round(float(q3), 4), "camera": "external", "reference": "occluded train episodes", "n": len(s)}
+    print(bounds)
+    for split, m in manifests.items():
+        m["occlusion_bounds"] = bounds
+        for e in m["episodes"]:
+            e["occlusion"] = occlusion_level(e["visibility"]["external"], bounds)
+        (OUT / f"{split}.json").write_text(json.dumps(m), encoding="utf-8")
+        print(split, len(m["episodes"]), {k: sum(e["occlusion"] == k for e in m["episodes"]) for k in OCCLUSION},
+              {c: {st: sum(e["visibility"][c]["status"] == st for e in m["episodes"]) for st in ("ok", "cut_by_image_border", "not_in_view")} for c in CAMERAS})
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--annotate", action="store_true", help="keep the stored poses")
+    a = ap.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    with ProcessPoolExecutor(4) as pool:
+        annotate(pool, {s: json.loads((OUT / f"{s}.json").read_text(encoding="utf-8")) for s in SPLITS} if a.annotate else generate(pool))

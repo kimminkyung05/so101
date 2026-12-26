@@ -1,0 +1,4 @@
+# SmolVLA only. Install into models/smolvla/.venv (Python 3.12), never into the common .venv.
+# lerobot v0.7.1 = 059f344f98de95cbe221819b7d62683f9a4a43c6 (latest PyPI release on 2026-12-26)
+lerobot[smolvla,training]==0.7.1
+opencv-python-headless

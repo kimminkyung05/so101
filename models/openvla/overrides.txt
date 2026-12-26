@@ -1,0 +1,4 @@
+# The two dependencies the official pyproject takes from a moving branch, fixed to what was installed and checked
+dlimp @ git+https://github.com/moojink/dlimp_openvla@040105d256bd28866cc6620621a3d5f7b6b91b46
+tensorflow-datasets==4.9.3 ; sys_platform != 'win32'
+tensorflow-datasets==4.9.4 ; sys_platform == 'win32'   # 4.9.3 imports a Unix-only module

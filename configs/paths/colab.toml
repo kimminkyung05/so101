@@ -1,0 +1,6 @@
+# Google Colab. The VM disk is erased when the session ends, so datasets, checkpoints and results also go to Drive.
+data = "/content/work/data"
+runs = "/content/work/runs"
+weights = "/content/work/weights" # official base weights, one folder per model
+results = "/content/drive/MyDrive/plushbench/results"
+backup = "/content/drive/MyDrive/plushbench/backup"

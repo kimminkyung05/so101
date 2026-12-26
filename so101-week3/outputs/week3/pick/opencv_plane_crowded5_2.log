@@ -1,9 +1,0 @@
-[USER] 분홍 캡슐 가져다줘.
-[STATE] PERCEPTION  capture top camera
-[PERCEPTION] opencv (0.0s) request=pink/ok  objects=red@A2(0.215,0.044), orange@B1(0.262,0.022), purple@B1(0.263,-0.028), pink@B2(0.166,0.034)
-[STATE] PLANNING  decide target
-[DECISION] ok: 분홍 캡슐 굿즈(B2)를 배출구(C3)로 옮깁니다.
-[STATE] EXECUTING  pink_1 B2 -> C3
-[EXEC] FAILED at planning: [pre_place] no feasible plan over 24 grasp/place orientations; causes: [approach] collision predicted: [('moving_jaw_so101_v1', 'red_cube'), ('red_cube', 'moving_jaw_so101_v1')] x9 | [approach] IK failed x9 | [pre_place] IK failed x6
-[STATE] FAILED  no collision-free grasp
-[RESULT] FAILED: 파지 계획 실패: [pre_place] no feasible plan over 24 grasp/place orientations; causes: [approach] collision predicted: [('moving_jaw_so101_v1', 'red_cube'), ('red_cube', 'moving_jaw_so101_v1')] x9 | [approach] IK failed x9 | [pre_place] IK failed x6

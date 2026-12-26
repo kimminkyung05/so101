@@ -1,0 +1,7 @@
+# Local GPU machine. Relative paths start at the repository root.
+# For your own machine, copy this file to configs/paths/<name>.local.toml (ignored by Git) and pass it with --paths.
+data = "data"            # demonstrations and converted datasets
+runs = "runs"            # training runs and checkpoints (needs symlink support: not Google Drive)
+weights = "weights"       # official base weights, one folder per model
+results = "results"      # evaluation results
+backup = ""              # optional second copy of datasets and the newest checkpoints, used to resume elsewhere

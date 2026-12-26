@@ -1,0 +1,19 @@
+# Official requirements, read on 2026-12-26. Used by scripts/check.py; sources are in models/README.md.
+# GB of NVIDIA VRAM. A missing number means the official documents give none.
+[smolvla]
+os = ["linux", "win32", "darwin"]
+train_gb = 10            # LeRobot guide: about 10-16 at batch 8
+
+[pi05]
+os = ["linux"]           # openpi: tested on Ubuntu 22.04, no other system supported
+infer_gb = 8
+train_gb = 22.5          # LoRA; full fine-tuning needs more than 70
+
+[openvla]
+os = []                  # not stated
+train_gb = 27            # LoRA, smallest documented setting
+
+[openvla_oft]
+os = []                  # not stated
+infer_gb = 16
+train_gb = 25            # batch 1, LIBERO setting

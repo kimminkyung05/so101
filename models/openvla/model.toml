@@ -1,0 +1,38 @@
+# OpenVLA only. Read by scripts/pipeline.py, scripts/stages.py and this folder.
+python = "3.10"
+imports = ["torch", "tensorflow", "transformers", "peft", "timm", "dlimp", "prismatic.vla.datasets", "prismatic.extern.hf.modeling_prismatic"]
+real_ram_gb = 20                # to load the 15.1 GB weights on a CPU
+
+[source]
+repo = "https://github.com/openvla/openvla.git"
+commit = "c8f03f48af692657d3060c19588038c7220e9af9"
+editable = [".repo"]
+
+[weights]                       # public, no login needed; 15.1 GB
+repo = "openvla/openvla-7b"
+revision = "47a0ec7fc4ec123775a391911046cf33cf9ed83f"
+
+[train]                         # official: LoRA from about 27 GB (batch 1), 72 GB at batch 16. NOT TESTED on a GPU yet
+steps = 5000
+batch_size = 4
+grad_accumulation = 4
+learning_rate = 5e-4
+save_every = 1000
+shuffle_buffer = 5000
+
+[smoke]
+steps = 2
+batch_size = 1
+grad_accumulation = 2          # the official scripts behave differently with accumulation: check that case
+save_every = 1
+shuffle_buffer = 50
+
+[resume_check]                  # scripts/check_resume.py: killed after the first save, resumed, compared with an uninterrupted run
+steps = 6
+batch_size = 1
+grad_accumulation = 2
+save_every = 2
+shuffle_buffer = 50
+
+[server]
+execute = 4                     # one action at 5 Hz = 4 control steps

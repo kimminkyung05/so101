@@ -1,0 +1,8 @@
+# OpenVLA only. Install into models/openvla/.venv (Python 3.10), never into the common .venv.
+# The official repository (commit in model.toml) is installed too; its pyproject pins torch 2.2.0, transformers 4.40.1,
+# tokenizers 0.19.1, timm 0.9.10, peft 0.11.1, tensorflow 2.15.0. Below: what it leaves open and newer releases break.
+numpy<2
+setuptools<81
+opencv-python-headless<4.12
+tomli
+tensorflow-metadata==1.17.0   # newer releases need protobuf 5, TensorFlow 2.15 needs protobuf 4
