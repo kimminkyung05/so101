@@ -351,9 +351,11 @@ evaluate.py → PlushEnv → RemotePolicy  ── TCP ──  server.py → 전�
 proposal.md
 README.md                # 실행 방법, 확정·임시 선택, 단계별 상태
 docs/metrics.md          # 메트릭 정의와 출처, 로그 형식
+docs/oracle.md           # 정답 정보를 쓰는 기준 제어기와 버전 비교
+docs/demonstrations.md   # 시범 저장 형식, 선별 기준, 분포
 requirements.txt         # 공통 환경 의존성 (.venv)
 configs/env.toml         # 환경·판정·제한 조건 (모든 모델 공통)
-configs/scenes/          # train / val / test 장면과 평가 목록
+configs/scenes/          # train / val / test 장면과 평가 목록, oracle 비교용 fresh
 configs/paths/           # 로컬·Colab 저장 경로
 assets/                  # 로봇 모델(라이선스 포함)과 기본 장면
 src/plushbench/          # 공통 패키지: 장면, 환경, 판정, 평가, 통신 규약, oracle

@@ -1,4 +1,4 @@
-"""Run a policy on a scene list. Demonstrations are the same thing: --policy oracle --split train --video success --out data/demos/train"""
+"""Run a policy on a scene list. Demonstrations are recorded by scripts/collect.py."""
 import argparse
 import re
 import sys
@@ -7,20 +7,23 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from plushbench.config import CONFIG, ROOT
-from plushbench.evaluate import evaluate
+from plushbench.evaluate import ORACLES, evaluate
 from plushbench.protocol import RemotePolicy
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--policy", required=True, help="oracle, hold, or host:port of a model server")
-    ap.add_argument("--split", default="val", choices=["train", "val", "test"])
+    ap.add_argument("--policy", required=True, help="oracle, oracle_v2, oracle_v2_no_lookahead, hold, or host:port of a model server")
+    ap.add_argument("--split", default="val", choices=["train", "val", "test", "fresh"])
     ap.add_argument("--out", type=Path)
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--limit", type=int, help="only the first N episodes")
     ap.add_argument("--check-seconds", type=float, help="connection check: one episode cut after this many simulated seconds, no success rate")
     ap.add_argument("--video", choices=["all", "success"])
     ap.add_argument("--note", default="", help="stored with the results")
+    ap.add_argument("--final", action="store_true", help="allow an oracle on the test split: once, after all settings are fixed")
     a = ap.parse_args()
+    if a.split == "test" and a.policy in ORACLES and not a.final:
+        raise SystemExit("test is the untouched final list: no oracle may be tuned on it. Use train, or --final for the one reference run.")
     name = a.policy
     if ":" in name:                                        # one model, one client: episodes run one after another
         a.workers = 1

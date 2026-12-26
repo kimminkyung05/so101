@@ -47,11 +47,11 @@ class Sim:
         for _ in range(n):
             mujoco.mj_step(self.model, self.data)
 
-    def grasp_state(self, name: str) -> GraspState:
+    def grasp_state(self, name: str, data: mujoco.MjData | None = None) -> GraspState:
         """A grasp needs physical contact with BOTH jaws."""
-        bid, touching = self.model.body(name).id, set()
-        for i in range(self.data.ncon):
-            c = self.data.contact[i]
+        bid, touching, data = self.model.body(name).id, set(), data or self.data
+        for i in range(data.ncon):
+            c = data.contact[i]
             b1, b2 = int(self.model.geom_bodyid[c.geom1]), int(self.model.geom_bodyid[c.geom2])
             if bid in (b1, b2):
                 touching.add(self.model.body(b2 if b1 == bid else b1).name)

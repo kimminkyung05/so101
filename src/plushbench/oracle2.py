@@ -1,0 +1,315 @@
+"""Scripted ORACLE, version 2: retrieves the target directly or first moves dolls that are in the way to the safe area.
+
+It reads ground truth (docs/oracle.md lists what) and moves dolls by friction only: nothing is attached or teleported.
+Its results are those of a reference controller with privileged information, never comparable with a VLA.
+
+observe (arm at rest, exact poses) -> can the target be grasped directly? -> if not, choose one doll in the way ->
+pick it, put it in the safe area, return, let the scene settle -> observe again -> ... -> target into the bin
+
+lookahead=True : a plan is first tried on a COPY of the simulator state and executed only if it works there, also with small arm
+                 errors. Without the errors nearly every scene had some lucky grasp, even under another doll: useless as a demonstration.
+lookahead=False: plans come from geometry alone, so grasps really fail. Source of failure and recovery recordings.
+"""
+from __future__ import annotations
+
+from collections import Counter
+
+import mujoco
+import numpy as np
+
+from plushbench.config import CONFIG
+from plushbench.evaluate import PolicyStop
+from plushbench.ik import SO101IK, top_down_rotation
+from plushbench.oracle import CLOSED, GRASP_OFFSET, GRASP_Z, HOVER_Z, RELAXED, STRICT, OraclePolicy, wrap_pi
+from plushbench.scene import describe, inside, instruction
+from plushbench.sim import HOME, ROBOT_BODIES
+
+OPEN = 0.7
+REST = np.array([*HOME[:5], OPEN])         # arm folded back so the cameras see the tray. Gripper open: closing it would use up an attempt
+YAWS = np.linspace(-np.pi, np.pi, 12, endpoint=False)
+SHIFTS = (0.0, -0.008, 0.010, -0.016)      # along the doll's long axis (m)
+OPENINGS = (0.7, 0.5)
+CHECKED = 40                               # plans tried on the copy before a doll counts as "no working grasp found"
+MAX_CLEARED = 3                            # dolls moved aside per episode, each at most once
+MAX_TRIES = 2                              # picks of the same doll
+SECONDS = {"hover": 1.5, "down": 1.0, "close": 0.6, "hold": 0.2, "up": 1.0, "carry": 1.8, "lower": 0.5, "open": 0.5, "leave": 0.5, "rest": 1.2, "settle": 0.4}
+# Constant joint errors (rad) every accepted plan must survive: about 3 mm sideways and in height, 3 degrees of wrist turn. Our own choice.
+ERRORS = np.array([[0, 0, 0, 0, 0, 0], [0.015, 0, 0, 0, 0.05, 0], [-0.015, 0, 0, 0, -0.05, 0], [0, 0.012, 0, 0, 0, 0], [0, -0.012, 0, 0, 0, 0]])
+MAX_PUSH = 0.03                            # a plan that shifts another doll farther than this (m) is not a direct grasp
+CO_LIFT = 0.015                            # another doll raised this much together with the grasped one: not a clean grasp
+
+
+def clear_instruction(obj: str) -> dict:
+    en, ko = describe(obj)
+    return {"en": f"Pick up the {en} and put it in the marked area next to the tray.", "ko": f"{ko} 인형을 집어서 트레이 옆 표시된 곳에 놓아줘."}
+
+
+class RetrievalOracle(OraclePolicy):
+    privileged = True
+
+    def __init__(self, env, lookahead: bool = True):
+        super().__init__(env)
+        self.lookahead, self.name = lookahead, "oracle_v2" if lookahead else "oracle_v2_no_lookahead"
+        self.settings = {"lookahead": lookahead, "max_cleared": MAX_CLEARED, "max_tries_per_doll": MAX_TRIES, "plans_checked": CHECKED if lookahead else 0}
+
+    def reset(self):
+        self._gen, self.segments, self.stop_reason, self._step = None, [], None, 0
+
+    def finish(self, info: dict) -> None:
+        """The judge ends an episode while the last segment is still running."""
+        if self.segments and self.segments[-1]["outcome"] == "interrupted":
+            self.segments[-1].update(outcome="success" if info["success"] else f"episode_ended:{info['termination']}", end=self._step, after=self._scene(self.env.judge.target))
+
+    def predict(self, observation, instruction):
+        if self._gen is None:
+            self._gen = self._run()
+        try:
+            action = next(self._gen)
+        except StopIteration:
+            raise PolicyStop(self.stop_reason or "finished_without_success") from None
+        self._step += 1
+        return action
+
+    # ------------------------------------------------------------------ the episode
+    def _run(self):
+        env, sim, target = self.env, self.env.sim, self.env.judge.target
+        self.ik, self._scratch, self._robot_ids = SO101IK(sim.model), mujoco.MjData(sim.model), {sim.model.body(n).id for n in ROBOT_BODIES}
+        self._adr = {n: sim.model.jnt_qposadr[sim.model.body(n).jntadr[0]] for n in sim.object_names}
+        self.cmd, moved, tries = HOME.copy(), [], Counter()
+        while True:
+            choice, observed = self._decide(target, moved, tries)
+            if choice is None:
+                self.stop_reason = observed["conclusion"]
+                self.segments.append({"kind": "give_up", "object": None, "start": self._step, "end": self._step, "outcome": self.stop_reason, "decision": observed})
+                return
+            kind, obj, plan = choice
+            seg = {"kind": kind, "object": obj, "instruction": instruction(obj) if kind == "retrieve" else clear_instruction(obj), "start": self._step,
+                   "after_failure": bool(self.segments) and self.segments[-1]["outcome"] != "success", "decision": observed, "before": self._scene(target, obj)}
+            self.segments.append(seg)
+            seg["outcome"] = "interrupted"                 # stays if the episode ends inside this segment
+            tries[obj] += 1
+            seg["outcome"] = yield from self._execute(kind, obj, plan)
+            if kind == "clear" and seg["outcome"] == "success":
+                moved.append(obj)
+            seg["end"], seg["after"] = self._step, self._scene(target)
+            if kind == "retrieve" and seg["outcome"] == "success":
+                for _ in range(3 * CONFIG["control_hz"]):  # the judge needs the doll at rest for a while and then ends the episode
+                    yield self.cmd.copy()
+                self.stop_reason = "judge_did_not_confirm"
+                return
+
+    def _execute(self, kind, obj, plan):
+        """One pick and place on the real simulator state. Returns success or what went wrong, always with the arm back at rest."""
+        sim, start = self.env.sim, self._heights(self.env.sim.data)
+        for goal, seconds in plan["pick"]:
+            yield from self._move(goal, seconds)
+        problem = self._lift_problem(sim.data, obj, start)
+        if problem is None:
+            for goal, seconds in plan["place"]:
+                yield from self._move(goal, seconds)
+        elif problem.startswith("lifted_together"):         # do not carry two dolls: put them back where they were
+            for goal, seconds in plan["put_back"]:
+                yield from self._move(goal, seconds)
+        yield from self._move([*self.cmd[:5], OPEN], 0.3)
+        yield from self._move(REST, SECONDS["rest"])
+        yield from self._move(REST, SECONDS["settle"])
+        return problem or self._place_problem(sim.data, kind, obj) or "success"
+
+    # ------------------------------------------------------------------ decisions, made with the arm at rest
+    def _decide(self, target, moved, tries):
+        """((kind, object, plan) or None, what was considered)."""
+        time_left = CONFIG["time_limit"] - self._step / CONFIG["control_hz"]
+        picks_left = CONFIG["max_grasp_attempts"] - self.env.judge.attempts
+        need = sum(SECONDS.values()) + 0.3
+        seen = {"step": self._step, "time_left_s": round(time_left, 2), "picks_left": picks_left, "moved_before": list(moved)}
+        if picks_left < 1 or time_left < need:
+            return None, {**seen, "conclusion": "budget_used_up"}
+        above = self._resting_on(target)
+        plan, direct = self._best(target, "retrieve", tries[target], limit=8 if above else CHECKED)      # with a doll on top the result is only recorded
+        seen.update(direct=direct, direct_plan_found=bool(plan), resting_on_target=above)
+        in_the_way = Counter(direct["in_the_way"])
+        for n in above:
+            in_the_way[n] += 1000                          # must go first
+        seen["moved_doll_in_the_way"] = [n for n in moved if n in direct["in_the_way"]]
+        free = [n for n in sorted(in_the_way, key=lambda n: (-in_the_way[n], n)) if n not in moved and tries[n] < MAX_TRIES]
+        can_clear = len(moved) < MAX_CLEARED and picks_left >= 2 and time_left >= 2 * need
+        wait = can_clear and (set(above) & set(free) or not self.lookahead and free and direct["best_cost"] >= 20)      # something must go first
+        if plan and tries[target] < MAX_TRIES and not wait:
+            return ("retrieve", target, plan), {**seen, "conclusion": "direct_grasp"}
+        seen["candidates_to_clear"] = []
+        if can_clear:
+            for n in free[:4]:
+                other, info = self._best(n, "clear", tries[n])
+                why = {"object": n, "rests_on_target": n in above, "plans_blocked": direct["in_the_way"].get(n, 0), "plan_found": bool(other)}
+                seen["candidates_to_clear"].append(why)
+                if other:
+                    return ("clear", n, other), {**seen, "conclusion": "clear_first", "chosen_because": why, "clear_plans": info}
+        if plan and tries[target] < MAX_TRIES:             # nothing can be moved away, but a direct plan exists
+            return ("retrieve", target, plan), {**seen, "conclusion": "direct_grasp_as_last_resort"}
+        return None, {**seen, "conclusion": "no_working_grasp_of_target" if not free else "nothing_in_the_way_can_be_moved" if can_clear else "clearing_budget_used_up"}
+
+    def _resting_on(self, target) -> list[str]:
+        """Dolls that touch the target and lie higher."""
+        m, d, t, out = self.env.sim.model, self.env.sim.data, self.env.sim.model.body(target).id, set()
+        for c in d.contact[:d.ncon]:
+            pair = {int(m.geom_bodyid[c.geom1]), int(m.geom_bodyid[c.geom2])}
+            if t in pair and len(pair) == 2:
+                n = m.body((pair - {t}).pop()).name
+                if n in self.env.sim.object_names and d.body(n).xpos[2] > d.body(target).xpos[2] + 0.008:
+                    out.add(n)
+        return sorted(out)
+
+    def _best(self, obj, kind, failed_before, limit=CHECKED):
+        """First plan, in order of predicted contacts, that passes. `in_the_way`: how many plans each other doll spoiled."""
+        found, blockers, reasons, checked = self._grasps(obj), Counter(), Counter(), 0
+        info = {"grasps_found": len(found), "best_cost": round(found[0][0], 1) if found else None}
+        found = found[3 * failed_before:] or found[-1:]    # after a failure: a clearly different grasp
+        chosen = None
+        for cost, _, grasp, near in found[:limit]:
+            plan = self._plan(obj, kind, grasp)
+            if plan is None:
+                reasons["place_not_reachable"] += 1
+                continue
+            checked += 1
+            if not self.lookahead:
+                chosen = {**plan, "cost": round(cost, 1)}
+                blockers.update(near)
+                break
+            for error in ERRORS:
+                problem, culprits = self._try_on_copy(kind, obj, plan, error)
+                if problem:
+                    break
+            if problem is None:
+                chosen = {**plan, "cost": round(cost, 1)}
+                break
+            reasons[problem.split(":")[0]] += 1
+            blockers.update(sorted(set(near) | set(culprits)))       # sorted: the order of a set differs between processes
+        return chosen, {**info, "plans_checked": checked, "rejected": dict(reasons), "in_the_way": dict(blockers)}
+
+    # ------------------------------------------------------------------ geometry
+    def _grasps(self, obj):
+        """Reachable vertical grasps in every direction: [(cost, n, grasp, dolls near the jaws)], fewest predicted contacts first."""
+        sim, found = self.env.sim, []
+        body = sim.data.body(obj)
+        pos, axis = body.xpos.copy(), body.xmat.reshape(3, 3)[:, 0]
+        natural, lying = self._azimuth(pos[:2]) + np.pi / 2, np.hypot(axis[0], axis[1]) > 0.5
+        across = np.arctan2(axis[1], axis[0]) + np.pi / 2 if lying else natural
+        for turn in YAWS:
+            yaw = wrap_pi(across + turn)
+            off = abs(np.sin(turn)) if lying else 0.0      # 0: across the narrow side, 1: along the doll
+            if off > 0.9:
+                continue
+            for shift in SHIFTS if lying else (0.0,):
+                p = pos + shift * axis
+                xy = p[:2] + GRASP_OFFSET * np.array([np.cos(yaw), np.sin(yaw)])
+                z, rot = max(GRASP_Z, p[2] - 0.004), top_down_rotation(yaw)
+                low = self.ik.solve([*xy, z], rot, restarts=0, max_iters=80, **STRICT)
+                if not low.success:
+                    continue
+                path = [low.qpos]
+                for h in np.linspace(z, z + 0.045, 4)[1:]:
+                    path.append(self.ik.solve([*xy, h], rot, path[-1], restarts=0, max_iters=80, **RELAXED).qpos)
+                hover = next((r.qpos for h in HOVER_Z if (r := self.ik.solve([*xy, h], rot, path[-1], restarts=0, max_iters=80, **RELAXED)).success), None)
+                if hover is None:
+                    continue
+                for opening in OPENINGS:
+                    hits = [h for q in path for h in self._collisions(q, opening)]
+                    hits += [h for g in np.arange(opening - 0.1, 0.2, -0.1) for h in self._collisions(path[0], g, (obj,))]
+                    names = set(sim.object_names)
+                    rigid = sum(not (set(h) & names) for h in hits)
+                    near = sorted({n for h in hits for n in h if n in names and n != obj})
+                    cost = 100 * rigid + 5 * sum(obj in h for h in hits) + 4 * len(near) + len(hits) + 12 * off + abs(wrap_pi(yaw - natural)) + 30 * abs(shift) + (opening < 0.6) * 0.2
+                    found.append((cost, len(found), {"opening": opening, "yaw": yaw, "hover": hover, "path": path[::-1], "z": z}, near))
+        return sorted(found, key=lambda f: f[:2])
+
+    def _plan(self, obj, kind, g):
+        """Waypoints [(joint goal, seconds)] or None when the place is out of reach."""
+        path, opening, s = g["path"], g["opening"], SECONDS
+        spot, z = (np.array(CONFIG["bin"]["center"]), 0.065) if kind == "retrieve" else (self._free_spot(), 0.028)
+        if spot is None:
+            return None
+        turn = self._azimuth(spot) - self._azimuth(self.ik.forward(g["hover"])[0][:2])
+        q = np.array(g["hover"])
+        q[0] = -self._azimuth(spot)                        # turn only the base, so the doll is not swung around
+        for yaw in (g["yaw"] + turn, g["yaw"] + turn + 0.6, g["yaw"] + turn - 0.6):
+            over = self.ik.solve([*spot, 0.085], top_down_rotation(yaw), q, **RELAXED)
+            down = self.ik.solve([*spot, z], top_down_rotation(yaw), over.qpos, **RELAXED)
+            if over.success and down.success:
+                break
+        else:
+            return None
+        pick = [([*g["hover"], opening], s["hover"]), *(([*p, opening], s["down"] / len(path)) for p in path), ([*path[-1], CLOSED], s["close"]), ([*path[-1], CLOSED], s["hold"]),
+                *(([*p, CLOSED], s["up"] / len(path)) for p in [*path[-2::-1], g["hover"]])]
+        place = [([*over.qpos, CLOSED], s["carry"]), ([*down.qpos, CLOSED], s["lower"]), ([*down.qpos, OPEN], s["open"]), ([*over.qpos, OPEN], s["leave"])]
+        back = [*(([*p, CLOSED], s["down"] / len(path)) for p in path), ([*path[-1], opening], s["open"]), ([*g["hover"], opening], s["up"])]
+        return {"pick": pick, "place": place, "put_back": back, "grasp": {"yaw": round(float(g["yaw"]), 3), "z": round(float(g["z"]), 4), "opening": opening}}
+
+    def _free_spot(self):
+        """Place in the safe area farthest from other dolls, or None when it is full."""
+        area, dolls = CONFIG["safe_area"], [self.env.sim.data.body(n).xpos[:2] for n in self.env.sim.object_names]
+        spots = [np.array([area["center"][0] + x * (area["half"][0] - 0.02), area["center"][1]]) for x in np.linspace(-1, 1, 7)]
+        room = [min(np.linalg.norm(s - p) for p in dolls) for s in spots]
+        return spots[int(np.argmax(room))] if max(room) > 0.045 else None
+
+    # ------------------------------------------------------------------ checks, the same on the copy and in reality
+    def _heights(self, d):
+        return {n: float(d.body(n).xpos[2]) for n in self.env.sim.object_names}
+
+    def _lift_problem(self, d, obj, start):
+        rise = {n: float(d.body(n).xpos[2]) - z for n, z in start.items()}
+        if not self.env.sim.grasp_state(obj, d).is_grasping or rise[obj] < 0.03:
+            return "missed_or_slipped"
+        along = [n for n in rise if n != obj and rise[n] > CO_LIFT]
+        return "lifted_together:" + ",".join(along) if along else None
+
+    def _place_problem(self, d, kind, obj):
+        at = {n: d.body(n).xpos for n in self.env.sim.object_names}
+        if not inside(CONFIG["bin" if kind == "retrieve" else "safe_area"], at[obj]) or at[obj][2] > 0.04 or any(vars(self.env.sim.grasp_state(obj, d)).values()):
+            return "placed_outside"
+        if any(inside(CONFIG["bin"], p) for n, p in at.items() if n != obj):
+            return "another_doll_in_bin"
+        lost = [n for n, p in at.items() if n != obj and not (inside(CONFIG["tray"], p, -0.005) or inside(CONFIG["safe_area"], p, -0.01))]
+        return "pushed_out_of_tray:" + ",".join(lost) if lost else None
+
+    def _try_on_copy(self, kind, obj, plan, error):
+        """Runs the plan on a copy of the simulator state, with the common controller's rate limit. (problem or None, other dolls involved)"""
+        m, d, start, hz = self.env.sim.model, self._scratch, self._heights(self.env.sim.data), CONFIG["control_hz"]
+        mujoco.mj_copyData(d, m, self.env.sim.data)
+        cmd, dmax, touched, n_sub = self.cmd.copy(), CONFIG["max_joint_speed"] / hz, set(), round(1 / hz / m.opt.timestep)
+        names, low, high = {m.body(n).id: n for n in start if n != obj}, self.env.limits[:, 0], self.env.limits[:, 1]
+
+        def go(goals):
+            nonlocal cmd
+            for goal, seconds in goals:
+                a, b, n = cmd.copy(), np.asarray(goal, float), max(1, round(seconds * hz))
+                for i in range(1, n + 1):
+                    s = i / n
+                    want, prev = a + (b - a) * s * s * (3 - 2 * s), d.ctrl[self.env.sim.act].copy()
+                    want = np.clip(np.clip(want + error, prev - dmax, prev + dmax), low, high)
+                    for k in range(1, n_sub + 1):
+                        d.ctrl[self.env.sim.act] = prev + (want - prev) * k / n_sub
+                        mujoco.mj_step(m, d)
+                    for c in d.contact[:d.ncon]:
+                        pair = {int(m.geom_bodyid[c.geom1]), int(m.geom_bodyid[c.geom2])}
+                        if pair & self._robot_ids:
+                            touched.update(names[p] for p in pair if p in names)
+                cmd = b.copy()
+            mujoco.mj_kinematics(m, d)
+
+        before = {n: d.body(n).xpos[:2].copy() for n in start}
+        go(plan["pick"])
+        problem = self._lift_problem(d, obj, start)
+        pushed = [n for n in start if n != obj and np.linalg.norm(d.body(n).xpos[:2] - before[n]) > MAX_PUSH]
+        if problem is None and pushed:
+            problem = "pushes_neighbours:" + ",".join(pushed)
+        if problem is None:
+            go([*plan["place"], (REST, SECONDS["rest"]), (REST, SECONDS["settle"])])
+            problem = self._place_problem(d, kind, obj)
+        along = problem.split(":")[1].split(",") if problem and ":" in problem else []
+        return problem, sorted(touched | set(along))
+
+    # ------------------------------------------------------------------ analysis only, never given to a policy that learns
+    def _scene(self, target, obj=None) -> dict:
+        sim = self.env.sim
+        return {"step": self._step, "object_pos": {n: sim.data.body(n).xpos.round(4).tolist() for n in sim.object_names}, "target_visibility": sim.visibility("external", target),
+                "object_visible_px": sim.visibility("external", obj)["visible_px"] if obj else None}

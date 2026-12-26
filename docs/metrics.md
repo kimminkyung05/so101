@@ -243,6 +243,8 @@ VLA는 관절 목표를 초당 20번 내보냅니다. "잡기"나 "밀기"를 �
 | `object_pos`, `object_speed`, `jaw_contact`, `gripper_command` | T + 1 | 판정에 쓴 신호. 0행은 리셋 직후 |
 | `object_names` | 물체 수 | 물체 축의 순서 |
 
+oracle 버전 2의 결과에는 `segments`(집어 놓기 구간별 이유, 전후 배치, 결과)와 `give_up_reason`이 더 있습니다. 정답 정보가 들어 있으므로 분석에만 씁니다. 포기한 에피소드(`gave_up`)는 실패로 셉니다. 자세한 내용은 [oracle.md](oracle.md)에 있습니다.
+
 `model_error`로 끝나면 오류 문장을 `model_error`에 저장합니다. `control_failure`로 끝나면 마지막 행동을 실행하지 않으므로 판정 신호도 T행입니다.
 
 ### 다시 계산하기

@@ -18,6 +18,13 @@ from plushbench.protocol import InfrastructureError, ModelError, RemotePolicy
 from plushbench.runtime import runtime_info
 
 
+ORACLES = ("oracle", "oracle_v2", "oracle_v2_no_lookahead")
+
+
+class PolicyStop(Exception):
+    """A scripted policy gives up; the message is its reason. A scored failure."""
+
+
 class HoldPolicy:
     """Never moves. Lower bound that checks the timeout and failure path."""
     name, privileged = "hold", False
@@ -37,12 +44,15 @@ def policy_kind(policy) -> str:
 
 
 def make_policy(name: str, env: PlushEnv):
-    """`name`: hold, oracle, or host:port of a model server (models/<model>/server.py)."""
+    """`name`: hold, oracle (version 1, frozen as the baseline), oracle_v2, oracle_v2_no_lookahead, or host:port of a model server (models/<model>/server.py)."""
     if name == "hold":
         return HoldPolicy()
     if name == "oracle":
         from plushbench.oracle import OraclePolicy
         return OraclePolicy(env)
+    if name in ORACLES:
+        from plushbench.oracle2 import RetrievalOracle
+        return RetrievalOracle(env, lookahead=name == "oracle_v2")
     return RemotePolicy(name)
 
 
@@ -82,6 +92,10 @@ def rollout(env: PlushEnv, policy, scene: dict, target: str, on_images=lambda im
     while done is None:
         try:
             action = np.asarray(policy.predict(obs, meta["instruction"]["en"]), float)
+        except PolicyStop as e:
+            done, info = "gave_up", {**env.abort("gave_up"), "give_up_reason": str(e)}
+            traj["gave_up"] = str(e)
+            break
         except ModelError as e:                             # a scored failure, never dropped from the denominator
             done, info = "model_error", {**env.abort("model_error"), "model_error": str(e)}
             traj["model_error"] = str(e)
@@ -95,15 +109,18 @@ def rollout(env: PlushEnv, policy, scene: dict, target: str, on_images=lambda im
             for k, v in env.signals.items():
                 traj[k].append(v)
     traj["object_names"] = env.sim.object_names
+    if hasattr(policy, "finish"):
+        policy.finish(info)
     return {**meta, "level": scene["level"], "seed": scene["seed"], "policy": policy.name, "policy_kind": policy_kind(policy), "checkpoint": getattr(policy, "checkpoint", None),
             "settings": getattr(policy, "settings", None), "privileged_input": policy.privileged, **info,
-            "wall_time": round(time.perf_counter() - wall, 2), "inference": getattr(policy, "inference", [])}, traj
+            "wall_time": round(time.perf_counter() - wall, 2), "inference": getattr(policy, "inference", []),
+            **({"segments": policy.segments} if hasattr(policy, "segments") else {})}, traj
 
 
 def _episode(job) -> dict:
     policy_name, scene, episode, out, video = job
     target = episode["target"]
-    blind = policy_name in ("oracle", "hold")           # ignores images, so they are rendered from qpos afterwards
+    blind = policy_name in (*ORACLES, "hold")           # ignores images, so they are rendered from qpos afterwards
     env = PlushEnv(render=not blind)
     stem = out / f"{scene['scene_id']}_{target}"
     writer, policy = VideoWriter(stem), None
@@ -126,13 +143,13 @@ def _episode(job) -> dict:
 
 
 def evaluate(policy_name: str, split: str, out: Path, workers: int = 1, video: str | None = None, limit: int | None = None, note: str = "",
-             check: bool = False) -> list[dict]:
-    """`check`: the time limit was cut to test the connection, so success rates stay null. `limit`: a partial list, marked as such.
+             check: bool = False, episodes: list[dict] | None = None) -> list[dict]:
+    """`check`: the time limit was cut to test the connection, so success rates stay null. `limit`, `episodes`: a partial list, marked as such.
     Raises InfrastructureError when the server is lost: finished episodes are kept in a file marked incomplete."""
     manifest = load_manifest(split)
     out.mkdir(parents=True, exist_ok=True)
-    jobs = [(policy_name, manifest["scenes"][e["scene_id"]], e, out, video) for e in manifest["episodes"][:limit]]
-    if policy_name == "oracle":
+    jobs = [(policy_name, manifest["scenes"][e["scene_id"]], e, out, video) for e in (episodes or manifest["episodes"])[:limit]]
+    if policy_name in ORACLES:
         note = f"Privileged oracle: reads exact poses. Not comparable with sensor-based policies. {note}"
     elif policy_name == "hold":
         note = f"Dummy policy: environment check only, not a VLA result. {note}"

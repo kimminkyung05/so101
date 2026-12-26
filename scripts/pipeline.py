@@ -67,7 +67,7 @@ def setup(env: Path, version: str, requirements: Path, cfg: dict | None = None) 
 
 def make_data(a, p, common: Path, model_py: Path, dataset: Path) -> None:
     name = "smoke" if a.smoke else "train"
-    archive = p["backup"] / f"{a.model}_{name}.tar" if p["backup"] and not a.smoke else None
+    archive = p["backup"] / f"{a.model}_{dataset.name}.tar" if p["backup"] and not a.smoke else None
     if dataset.exists():
         return
     dataset.parent.mkdir(parents=True, exist_ok=True)
@@ -77,10 +77,9 @@ def make_data(a, p, common: Path, model_py: Path, dataset: Path) -> None:
             t.extractall(dataset.parent, filter="data")
         return
     demos = p["data"] / "demos" / name                       # shared by all models
-    if not (demos / "verified").exists():
+    if not (demos / "verified").exists() or not (demos / "training.json").exists():      # without the list: recorded by the old oracle
         shutil.rmtree(demos, ignore_errors=True)
-        run(common, "scripts/evaluate.py", "--policy", "oracle", "--split", "train", "--video", "success", "--workers", a.workers,
-            "--out", demos, *(["--limit", 2] if a.smoke else []))
+        run(common, "scripts/collect.py", "--workers", a.workers, "--out", demos, *(["--limit", 2] if a.smoke else []))
         run(common, "scripts/replay.py", demos, "--workers", a.workers)
         (demos / "verified").touch()
     tmp = dataset.with_name(dataset.name + ".partial")
@@ -139,6 +138,7 @@ def main() -> None:
     ap.add_argument("--device", default="cuda", choices=["cuda", "cpu"], help="cpu is only useful with --smoke")
     ap.add_argument("--tiny", action="store_true", help="random small network instead of the real weights: code path only (with --smoke)")
     ap.add_argument("--out", type=Path, help="evaluation output folder (default: <results>/<time>_<split>/<model>)")
+    ap.add_argument("--demo-view", choices=["task", "subtask"], default="task", help="convert whole episodes, or single pick-and-place segments with their own instruction")
     ap.add_argument("--workers", type=int, default=2, help="simulator processes")
     a = ap.parse_args()
 
@@ -150,7 +150,8 @@ def main() -> None:
     if a.tiny and not a.smoke:
         raise SystemExit("--tiny needs --smoke")
     name = a.run or ("tiny" if a.tiny else "smoke" if a.smoke else "default")
-    run_dir, dataset = p["runs"] / a.model / name, p["data"] / a.model / ("smoke" if a.smoke else "train")
+    run_dir, dataset = p["runs"] / a.model / name, p["data"] / a.model / (("smoke" if a.smoke else "train") + ("_subtask" if a.demo_view == "subtask" else ""))
+    os.environ["PLUSHBENCH_DEMO_VIEW"] = a.demo_view           # read by plushbench.demos in the model's convert.py
     stages = [a.stage] if a.stage else ["setup", "data", "train", "eval"]
     if "setup" in stages:
         setup(ROOT / ".venv", "3.12", ROOT / "requirements.txt")

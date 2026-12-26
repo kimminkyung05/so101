@@ -24,7 +24,12 @@ def check(job) -> list[str]:
             errors.append("instruction differs")
         done, worst, caps = None, 0.0, {c: cv2.VideoCapture(str(folder / f"{stem}_{c}.mp4")) for c in CAMERAS}
         has_video = all(c.isOpened() for c in caps.values())
+        starts = {s["start"]: s["before"] for s in r.get("segments", []) if "before" in s}
         for k, action in enumerate(d["action"]):
+            if k in starts:                                 # the subtask boundary must belong to this very step
+                worst_mm = max(np.abs(env.sim.data.body(n).xpos - p).max() for n, p in starts.pop(k)["object_pos"].items()) * 1000
+                if worst_mm > 0.1:
+                    errors.append(f"segment at step {k}: stored scene is off by {worst_mm:.2f} mm")
             if done:
                 errors.append(f"ended early at step {k}")
                 break
@@ -43,7 +48,9 @@ def check(job) -> list[str]:
             errors.append("video longer than the action list")
         if worst > 1e-9:
             errors.append(f"state error {worst:.2e}")
-        if done != r["termination"] and r["termination"] != "model_error":
+        if starts:
+            errors.append(f"segments start after the end: {list(starts)}")
+        if done != r["termination"] and r["termination"] not in ("model_error", "gave_up"):
             errors.append(f"ended with {done}, recorded {r['termination']}")
     finally:
         env.close()

@@ -2,6 +2,7 @@
 
 Every episode also gets the target's ground-truth visibility per camera and an occlusion level (docs/metrics.md).
 --annotate keeps the stored poses and only measures these two again.
+--fresh only writes fresh.json: scenes for a single unbiased comparison of oracle versions. The other lists stay untouched.
 """
 import argparse
 import json
@@ -22,9 +23,12 @@ MAX_TARGETS = 3                                                           # same
 OUT = ROOT / "configs" / "scenes"
 
 
-def generate(pool) -> dict:
+FRESH = {"fresh": (30_000, 3)}
+
+
+def generate(pool, splits: dict = SPLITS) -> dict:
     out = {}
-    for split, (seed0, n) in SPLITS.items():
+    for split, (seed0, n) in splits.items():
         jobs = [(int(lv), seed0 + 1000 * int(lv) + i) for lv in CONFIG["levels"] for i in range(n)]
         scenes = {s["scene_id"]: s for s in pool.map(generate_scene, *zip(*jobs))}
         episodes = [{"scene_id": k, "target": t} for k, s in scenes.items() for t in list(s["objects"])[:MAX_TARGETS]]
@@ -40,18 +44,19 @@ def measure(objects: dict, targets: list[str]) -> list[dict]:
     return out
 
 
-def annotate(pool, manifests: dict) -> None:
+def annotate(pool, manifests: dict, bounds: dict | None = None) -> None:
     for m in manifests.values():
         by_scene = {k: [e for e in m["episodes"] if e["scene_id"] == k] for k in m["scenes"]}
         jobs = [(m["scenes"][k]["objects"], [e["target"] for e in es]) for k, es in by_scene.items()]
         for es, measured in zip(by_scene.values(), pool.map(measure, *zip(*jobs))):
             for e, v in zip(es, measured):
                 e["visibility"] = v
-    # Bounds: quartiles of the occluded train episodes. No model result is involved, and val/test only use them.
-    seen = [e["visibility"]["external"] for e in manifests["train"]["episodes"]]
-    s = [1 - v["visibility"] for v in seen if v["status"] == "ok" and v["visibility"] < 1]
-    q1, q3 = np.percentile(s, [25, 75])
-    bounds = {"q1": round(float(q1), 4), "q3": round(float(q3), 4), "camera": "external", "reference": "occluded train episodes", "n": len(s)}
+    if bounds is None:
+        # Quartiles of the occluded train episodes. No model result is involved, and the other lists only use them.
+        seen = [e["visibility"]["external"] for e in manifests["train"]["episodes"]]
+        s = [1 - v["visibility"] for v in seen if v["status"] == "ok" and v["visibility"] < 1]
+        q1, q3 = np.percentile(s, [25, 75])
+        bounds = {"q1": round(float(q1), 4), "q3": round(float(q3), 4), "camera": "external", "reference": "occluded train episodes", "n": len(s)}
     print(bounds)
     for split, m in manifests.items():
         m["occlusion_bounds"] = bounds
@@ -65,7 +70,11 @@ def annotate(pool, manifests: dict) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--annotate", action="store_true", help="keep the stored poses")
+    ap.add_argument("--fresh", action="store_true")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(4) as pool:
-        annotate(pool, {s: json.loads((OUT / f"{s}.json").read_text(encoding="utf-8")) for s in SPLITS} if a.annotate else generate(pool))
+        if a.fresh:
+            annotate(pool, generate(pool, FRESH), json.loads((OUT / "train.json").read_text(encoding="utf-8"))["occlusion_bounds"])
+        else:
+            annotate(pool, {s: json.loads((OUT / f"{s}.json").read_text(encoding="utf-8")) for s in SPLITS} if a.annotate else generate(pool))

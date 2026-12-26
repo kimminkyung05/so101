@@ -66,6 +66,8 @@ def build_env(object_ids: list[str]) -> Sim:
     spec = mujoco.MjSpec.from_file(str(ROOT / "assets" / "scene.xml"))
     _add_box(spec, "tray", CONFIG["tray"])
     _add_box(spec, "bin", CONFIG["bin"])
+    area = CONFIG["safe_area"]                             # painted mark, so an instruction can refer to it
+    spec.worldbody.add_geom(name="safe_area", type=_BOX, pos=[*area["center"], 0.0003], size=[*area["half"], 0.0003], rgba=[0.10, 0.28, 0.30, 1], contype=0, conaffinity=0)
     # fixed external camera: opposite the robot, sees tray and bin
     spec.worldbody.add_camera(name="external", pos=[0.46, -0.06, 0.44], xyaxes=[0, 1, 0, -0.804, 0, 0.594], fovy=40)
     for i, oid in enumerate(object_ids):

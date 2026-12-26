@@ -18,7 +18,7 @@ uv venv .venv --python 3.12
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python scripts/check.py                   # 장면·제어·렌더링·저장 점검 + 가능한 VLA 작업 안내
 .venv\Scripts\python scripts/view.py                    # 대화형 뷰어: 슬라이더로 관절 조작
-.venv\Scripts\python scripts/view.py --policy oracle    # 대화형 뷰어: 자동 집기 보기
+.venv\Scripts\python scripts/view.py --policy oracle_v2 # 대화형 뷰어: 자동 집기 보기
 .venv\Scripts\python scripts/evaluate.py --policy hold --split val    # 더미 정책으로 평가 경로만 확인
 .venv\Scripts\python -m pytest -q
 
@@ -77,7 +77,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 | M0 의존성·로봇·제어 방식 | 임시 선택으로 완료 | 아래 표. 장비·일정은 팀 확인 필요 |
 | M1–M3 장면, 집기·배출, 리셋·판정·로그 | 완료 | `tests/test_env.py` |
 | M4 복수 인형·배치 목록 | 완료 (강체 근사) | `configs/scenes/`: 인형 12종, 4개 수준 |
-| M5 시범 수집·재생 | 완료 | `scripts/evaluate.py`, `scripts/replay.py` |
+| M5 시범 수집·재생 | **파일럿 23건 완료, 대규모 수집 전** | `scripts/collect.py`, `scripts/replay.py`, [docs/demonstrations.md](docs/demonstrations.md) |
 | M6–M7 네 VLA 연결 | **연결 코드 완료, 본 학습 전** | 아래 검증 표 |
 | M8 비교·데모 | 미착수 | 학습된 모델이 필요 |
 
@@ -88,9 +88,9 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 | 항목 | 로컬 | 실제 Colab |
 |---|---|---|
 | 장면 로드·리셋·제어·카메라·영상 저장 (`check.py`) | 확인 | **미확인** |
-| 자동 테스트 26건 | 통과 | **미확인** |
-| 시범 수집 → 재생 일치 | 확인 (영상 포함 2건) | **미확인** |
-| oracle, val 30건 (정답 좌표 사용) | 21/30. 실패 9건은 [모두 제어 실패](docs/oracle_failures.md) | **미확인** |
+| 자동 테스트 32건 | 통과 | **미확인** |
+| 시범 수집 → 재생 일치 | 확인 (영상 포함 31건). [파일럿 결과](docs/demonstrations.md) | **미확인** |
+| oracle, fresh 30건 (**정답 정보 사용, VLA 성능 아님**) | 버전 1 24/30 → 버전 2 30/30. [자세한 결과](docs/oracle.md) | **미확인** |
 | 원시 로그에서 메트릭 재계산 (`metrics.py`) | oracle 30건 일치 | **미확인** |
 | 대화형 뷰어 (`view.py`) | **미확인** | 해당 없음 |
 | Drive 백업·복원 | 임시 폴더 테스트만 통과 | **미확인** |
@@ -145,13 +145,13 @@ git show 15deaad:so101-week4/src/robot/real_so101.py
 모든 수치는 [configs/env.toml](configs/env.toml)에 있습니다.
 
 - **장면:** 수준 1(1개), 2(떨어진 3개), 3(밀집 6개), 4(쌓인 11개). 한 장면에서 목표만 바꾼 지시를 최대 3개 씁니다.
-- **분할:** train 100, val 30, test 50 에피소드. seed와 배치가 겹치지 않으며, 안정화된 물체 자세를 그대로 저장해 복원합니다.
+- **분할:** train 100, val 30, test 50 에피소드. 여기에 oracle 버전 비교용 fresh 30건이 따로 있습니다. test는 최종 평가 전까지 쓰지 않습니다. seed와 배치가 겹치지 않으며, 안정화된 물체 자세를 그대로 저장해 복원합니다.
 - **주 메트릭:** Task Success Rate. 목표만 배출구 안에 있고, 그리퍼에서 떨어진 상태로 1초 동안 멈춰 있어야 성공입니다. 판정 수치는 확정 전 개발용 기본값입니다.
 - **메트릭 정의와 출처:** [docs/metrics.md](docs/metrics.md). Grasping SR, Action Steps, Retrieval Action Steps는 이벤트 판정을 검증할 때까지 `null`입니다.
-- **종료 사유:** `success`, `timeout`(40초), `attempt_limit`(그리퍼 닫기 5회 초과), `wrong_object_delivered`, `target_out_of_workspace`, `control_failure`, `model_error`.
-- **제한:** 다른 인형을 옆으로 치우는 것은 허용합니다. 다른 인형을 배출구에 넣으면 실패입니다.
+- **종료 사유:** `success`, `timeout`(40초), `attempt_limit`(그리퍼 닫기 5회 초과), `wrong_object_delivered`, `target_out_of_workspace`, `control_failure`, `model_error`, `gave_up`(oracle만).
+- **제한:** 다른 인형을 옆으로 치우는 것은 허용합니다. 트레이 오른쪽의 청록색 표시 구역이 치울 자리입니다(색칠만 한 것이라 물리에는 영향이 없음). 다른 인형을 배출구에 넣으면 실패입니다.
 
-`oracle`은 시뮬레이터의 정답 좌표를 읽는 디버깅·시범용 스크립트입니다. 센서만 쓰는 정책과 성공률을 비교하면 안 됩니다.
+`oracle`과 `oracle_v2`는 시뮬레이터의 정답 좌표를 읽는 디버깅·시범용 스크립트입니다. 센서만 쓰는 정책과 성공률을 비교하면 안 됩니다.
 
 ## 저장 형식
 

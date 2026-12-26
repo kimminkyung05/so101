@@ -36,8 +36,8 @@ def rejudge(log, target: str, cfg: dict) -> dict:
     for row in rows[1:]:
         if reason := judge.update(row):
             break
-    if reason is None and "model_error" in log:
-        reason = "model_error"
+    if reason is None:
+        reason = next((k for k in ("model_error", "gave_up") if k in log), None)      # ended by the policy, not by the judge
     if reason is None and len(log["action"]) == len(rows) and not np.isfinite(log["action"][-1]).all():
         reason = "control_failure"
     return {**judge.report(reason or "running"), "sim_time": round(judge.steps / cfg["control_hz"], 3)}
@@ -92,7 +92,7 @@ def compute(record: dict) -> dict:
             "action_steps": no_push, "retrieval_action_steps": {**no_push, "successful_episodes": None if invalid else sr["all"]["successes"]},
             "diagnostics": {"wrong_object_delivered": sum(r["termination"] == "wrong_object_delivered" for r in results),
                             "target_dropped": sum(r["target_dropped"] for r in results),
-                            **{k: sum(r["termination"] == k for r in results) for k in ("timeout", "model_error", "control_failure")}},
+                            **{k: sum(r["termination"] == k for r in results) for k in ("timeout", "model_error", "control_failure", "gave_up")}},
             "time": {"wall_s_total": round(sum(r["wall_time"] for r in results), 1),
                      "sim_s_total": round(sum(r["sim_time"] for r in results), 1),
                      "inference_requests": len(calls), "inference_round_trip_ms_median": median_ms("round_trip_s"),
