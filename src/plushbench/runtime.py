@@ -6,7 +6,6 @@ from importlib.metadata import version
 
 from plushbench.config import ROOT
 
-SOURCE = ROOT / "SOURCE.txt"                               # written by scripts/make_zip.py, absent in a Git checkout
 
 
 def _out(*cmd) -> str:
@@ -25,5 +24,4 @@ def runtime_info() -> dict:
     return {"platform": "colab" if "COLAB_RELEASE_TAG" in os.environ else "local", "os": platform.platform(),
             "python": platform.python_version(), "packages": {p: version(p) for p in ("mujoco", "numpy", "opencv-python")},
             "mujoco_gl": os.environ.get("MUJOCO_GL", "default"), "nvidia_gpus": nvidia_gpus(),
-            "commit": _out("git", "rev-parse", "HEAD"), "uncommitted_changes": bool(_out("git", "status", "--porcelain")),
-            "zip_source": SOURCE.read_text(encoding="utf-8").strip() if SOURCE.exists() else None}
+            "commit": _out("git", "rev-parse", "HEAD"), "uncommitted_changes": bool(_out("git", "status", "--porcelain"))}

@@ -203,6 +203,9 @@ def measured(records: dict) -> list[str]:
 
 def table(folder: Path) -> str:
     lines = [f"# 단계별 검증 상태: {folder.name}", "", "설치·추론·학습 smoke의 성공은 태스크 성공이 아닙니다. D는 모델과 시뮬레이터의 **연결 검증**입니다. 제한 시간을 3초로 줄인 실행이라 유효한 평가 에피소드가 아니며, 그래서 Task SR이 없습니다.", ""]
+    commits = sorted({r["runtime"]["commit"] + (" + 커밋하지 않은 변경" if r["runtime"]["uncommitted_changes"] else "")
+                      for f in folder.glob("*/*/?.json") if "runtime" in (r := json.loads(f.read_text(encoding="utf-8")))})
+    lines += [f"실행한 코드의 commit: {', '.join(commits)}", ""] if commits else []
     for kind, title in (("real", "실제 모델"), ("dummy", "더미: 작은 무작위 신경망으로 코드 경로만 확인")):
         records = {(m, s): json.loads(f.read_text(encoding="utf-8")) for m in MODELS for s in ORDER + "R" if (f := folder / m / kind / f"{s}.json").exists()}
         if not records:

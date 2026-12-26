@@ -1,7 +1,6 @@
-# Repository-wide safety net (each week folder has its own .gitignore as well)
-
 # Secrets
 .env
+.env.*
 
 # Python
 .venv/
@@ -26,4 +25,9 @@ MUJOCO_LOG.TXT
 .repo/
 /weights/
 /dist/
-/SOURCE.txt
+
+# Weights and checkpoints, wherever they end up
+*.safetensors
+*.pt
+*.pth
+*.ckpt

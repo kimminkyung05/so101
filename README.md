@@ -47,7 +47,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 | 항목 | 내용 |
 |---|---|
 | 실행 설정 | 명령, `model.toml` 전체, 공식 학습 스크립트가 실제로 쓴 설정 원본(`E_official_config.*`, `E_train_config.json`) |
-| 코드 | 공식 저장소와 커밋, ZIP을 만든 시각과 기준 커밋 |
+| 코드 | 이 저장소의 commit SHA와 커밋하지 않은 변경 여부, 공식 저장소의 커밋 |
 | 장치 | GPU 이름, VRAM, 드라이버, OS |
 | 패키지 | 모델 환경에 설치된 전체 패키지와 버전(`packages_<sha>.txt`) |
 | 가중치 | 출처와 revision. π0.5의 저장소에는 버전이 없어 파일 목록과 체크섬의 해시로 대신함 |
@@ -58,12 +58,13 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 
 `pipeline.py`는 `--stage setup|data|train|eval`로 한 단계만 실행할 수 있습니다. 경로를 바꾸려면 `configs/paths/local.toml`을 `<이름>.local.toml`로 복사해 `--paths`로 넘기세요. Windows에서 SmolVLA를 학습하려면 LeRobot이 심볼릭 링크를 만들 수 있도록 개발자 모드를 켜야 할 수 있습니다. π0.5의 공식 지원 OS는 Ubuntu 22.04뿐입니다.
 
-### Colab (GitHub push 불필요)
+### Colab
 
-1. PC에서 `.venv\Scripts\python scripts/make_zip.py`를 실행합니다. 현재 작업 폴더의 코드가 `dist/so101.zip`에 담깁니다(데이터, 결과, 가중치, 가상환경 제외).
-2. [colab.ipynb](colab.ipynb)를 Colab에 업로드하고 GPU를 고릅니다. 네 모델의 미세조정까지 확인하려면 A100이 필요합니다.
-3. `so101.zip`을 Drive의 `내 드라이브`에 올려 두거나, 첫 셀의 업로드 창에서 고릅니다.
-4. `MODEL`을 고르고(SmolVLA부터) 위에서부터 실행합니다. 로그와 결과는 Drive의 `plushbench/`에 저장됩니다.
+1. [노트북을 Colab에서 엽니다](https://colab.research.google.com/github/kimminkyung05/so101/blob/main/colab.ipynb). **런타임 → 런타임 유형 변경**에서 GPU를 고릅니다. SmolVLA는 L4 이상, 나머지 세 모델은 A100을 권합니다.
+2. 첫 셀에서 `REPO_URL`과 `REF`(브랜치 또는 commit SHA)를 정합니다. 기본값은 이 저장소의 `main`입니다. 모델끼리 비교하는 실험은 같은 commit SHA로 고정하세요.
+3. 다음 셀에서 `MODEL`을 고르고(SmolVLA부터) 위에서부터 차례로 실행합니다. 결과는 Drive의 `plushbench/`에 저장되고, 단계별 json과 `status.md`에 실제로 실행한 commit SHA가 남습니다.
+
+로컬에서 고친 코드는 푸시해야 Colab에 반영됩니다. 같은 런타임에서 첫 셀을 다시 실행하면 새 커밋을 받고, 설치한 환경은 그대로 씁니다.
 
 네 모델의 가중치는 모두 공개되어 있어 토큰이 필요 없습니다. 토큰이 필요해지면 Colab의 보안 비밀이나 환경 변수를 쓰고, 코드와 노트북에는 적지 않습니다.
 
@@ -89,10 +90,17 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 | 장면 로드·리셋·제어·카메라·영상 저장 (`check.py`) | 확인 | **미확인** |
 | 자동 테스트 26건 | 통과 | **미확인** |
 | 시범 수집 → 재생 일치 | 확인 (영상 포함 2건) | **미확인** |
-| oracle, val 30건 (정답 좌표 사용) | 21/30 | **미확인** |
+| oracle, val 30건 (정답 좌표 사용) | 21/30. 실패 9건은 [모두 제어 실패](docs/oracle_failures.md) | **미확인** |
 | 원시 로그에서 메트릭 재계산 (`metrics.py`) | oracle 30건 일치 | **미확인** |
 | 대화형 뷰어 (`view.py`) | **미확인** | 해당 없음 |
 | Drive 백업·복원 | 임시 폴더 테스트만 통과 | **미확인** |
+
+### Linux에서 미리 확인한 것
+
+Colab과 같은 Linux(WSL Ubuntu 22.04, **CPU만**)에서 노트북과 같은 명령으로 실행했습니다. 로그는 `results/20261226_linux_wsl/`에 있습니다. GPU와 Colab을 확인한 것은 아닙니다.
+
+- 설치, 화면 없는 렌더링(EGL), `check.py`가 성공했습니다. Windows와의 최종 상태 차이는 최대 3.7e-05입니다.
+- SmolVLA는 실제 가중치로 A, B, C, E, D가 모두 성공했습니다. 나머지 세 모델은 Linux에서 실행하지 않았습니다.
 
 ### 네 모델의 단계별 상태
 
@@ -105,6 +113,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 | OpenVLA | 실행 성공 | 실행 성공 | **미실행** | **미실행** (더미만 성공) | **미실행** (더미만 성공) |
 | OpenVLA-OFT | 실행 성공 | 실행 성공 | **미실행** | **미실행** (더미만 성공) | **미실행** (더미만 성공) |
 
+- **학습 재개 (OpenVLA, OFT):** 2스텝 저장 직후 프로세스를 강제 종료하고, 실행 폴더를 지운 뒤 백업에서 재개했습니다. 복원한 상태의 해시가 저장 때와 같았고, 6스텝까지 이어간 결과(가중치, 옵티마이저, 학습률, 스텝)가 중단 없는 학습과 차이 0으로 일치했습니다. **더미 신경망, CPU, 고정된 배치 하나로 확인한 것입니다.** 로그는 `results/20261226_resume/`에 있습니다. 실제 가중치, GPU, Drive 백업에서는 확인하지 않았고, 데이터에서 읽던 위치는 복원하지 않습니다. SmolVLA와 π0.5의 재개는 강제 종료 시험을 하지 않았습니다.
 - **더미:** 같은 모델 클래스의 작은 무작위 신경망으로 공식 학습·추론 코드의 경로만 확인한 것입니다. 실제 모델 결과가 아닙니다.
 - **미실행 이유:** 이 PC는 RAM 16GB이고 NVIDIA GPU가 없어 12–15GB 가중치를 열 수 없습니다. Colab에서 실행해야 합니다.
 - **Task SR:** 네 모델 모두 `null`입니다. 유효한 평가 에피소드를 아직 실행하지 않았기 때문입니다. D는 3초짜리 연결 검증이라 평가 에피소드가 아닙니다. [기준](docs/metrics.md#성공률을-내는-조건)

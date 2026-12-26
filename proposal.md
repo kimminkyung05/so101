@@ -185,7 +185,7 @@ evaluate.py → PlushEnv → RemotePolicy  ── TCP ──  server.py → 전�
 ### 로컬과 Colab 실행 지원
 
 1. **코드는 하나만 둔다.** 공통 환경과 모델별 코드를 로컬과 Colab에서 그대로 쓰고, 플랫폼별로 복사하지 않는다.
-2. **진입점만 나눈다.** 로컬은 `scripts/`의 장면 확인·조작·수집·학습·평가 명령을 쓴다. Colab은 노트북 하나(`colab.ipynb`)에서 모델을 고르고, 설치, 설정, 공통 스크립트 호출, 결과 표시만 맡는다. 코드는 ZIP으로 올리므로 GitHub push가 필요 없다.
+2. **진입점만 나눈다.** 로컬은 `scripts/`의 장면 확인·조작·수집·학습·평가 명령을 쓴다. Colab은 노트북 하나(`colab.ipynb`)에서 모델을 고르고, 설치, 설정, 공통 스크립트 호출, 결과 표시만 맡는다. 코드는 GitHub 저장소에서 받고, 저장소 URL과 브랜치 또는 commit SHA를 첫 셀에서 정한다. 실행 로그에 실제 commit SHA를 남긴다.
 3. **렌더링을 나눈다.** 로컬은 대화형 뷰어와 오프스크린을, Colab은 오프스크린만 쓴다. 백엔드(`MUJOCO_GL`)는 MuJoCo를 import하기 전에 정하고, 실제 런타임에서 이미지를 그려 확인한다.
 4. **모델별 의존성을 격리한다.** Colab에서도 모델마다 가상환경을 따로 두고 별도 프로세스로 실행한다.
 5. **경로는 설정 파일로 분리한다** (`configs/paths/`). Colab에서는 데이터셋, 체크포인트, 결과를 Drive에 저장하고 세션이 끊기면 복원한다. API 키와 토큰은 코드나 노트북에 저장하지 않는다.
@@ -362,7 +362,7 @@ tests/
 models/README.md         # 모델별 버전 조사와 폴더 규칙
 models/hardware.toml     # 모델별 공식 OS·GPU 요구량
 models/<모델>/           # model.toml, requirements, README, convert/train/server.py, .venv와 .repo(공식 저장소, 설치할 때 생성)
-colab.ipynb              # 네 모델 공용 Colab 노트북 (ZIP 업로드)
+colab.ipynb              # 네 모델 공용 Colab 노트북 (GitHub에서 코드를 받아 실행)
 weights/                 # 공식 가중치 (Git 제외)
 data/                    # 시범 (Git 제외, 스크립트로 재생성)
 results/<실행ID>/<모델명>/  # 설정, 결과, 로그, 영상 (Git 제외)
