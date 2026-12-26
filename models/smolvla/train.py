@@ -31,10 +31,11 @@ if __name__ == "__main__":
     ap.add_argument("--run", type=Path, required=True)
     ap.add_argument("--backup", type=Path)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--fit", action="store_true", help="[fit] settings: a few demonstrations")
     ap.add_argument("--device", default="cuda")
     a = ap.parse_args()
     cfg = tomllib.loads((Path(__file__).parent / "model.toml").read_text(encoding="utf-8"))
-    t = {**cfg["train"], **(cfg["smoke"] if a.smoke else {})}
+    t = {**cfg["train"], **(cfg["smoke"] if a.smoke else cfg["fit"] if a.fit else {})}
     ck = a.run / "checkpoints"
     restore(ck, a.backup)
     done = checkpoints(ck)
@@ -52,7 +53,7 @@ if __name__ == "__main__":
         # download first: on Windows LeRobot 0.7.1 turns the repository name into "lerobot\\smolvla_base" and fails
         weights = snapshot_download(w["repo"], revision=w["revision"])
         args = [f"--policy.path={weights}", "--policy.push_to_hub=false",
-                f"--policy.device={a.device}", f"--policy.scheduler_decay_steps={t['steps']}",
+                f"--policy.device={a.device}", f"--policy.scheduler_decay_steps={t['steps']}", f"--policy.scheduler_warmup_steps={t['warmup']}",
                 "--dataset.repo_id=local/plushbench", f"--dataset.root={a.data}", f"--rename_map={json.dumps(rename)}",
                 f"--batch_size={t['batch_size']}", f"--steps={t['steps']}", f"--save_freq={t['save_every']}",
                 f"--log_freq={min(100, t['steps'])}", f"--num_workers={t['num_workers']}", f"--seed={t['seed']}",

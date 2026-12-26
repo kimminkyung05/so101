@@ -84,6 +84,20 @@ def test_server_loss_is_not_scored(tmp_path):
     assert '"complete": false' in text and '"results": []' in text
 
 
+def test_a_stopped_model_evaluation_goes_on_with_the_same_checkpoint(address, tmp_path, monkeypatch):
+    monkeypatch.setitem(CONFIG, "time_limit", 0.5)
+
+    def run():
+        return [r["recording"] for r in evaluate(address, "val", tmp_path, video="all", limit=2, reuse=(tmp_path,))]
+
+    assert run() == ["generated"] * 2
+    first, second = sorted(f for f in tmp_path.glob("L*.json"))
+    second.unlink()                                          # stopped during the second episode
+    assert run() == ["reused", "generated"]
+    first.write_text(first.read_text(encoding="utf-8").replace('"checkpoint": "none"', '"checkpoint": "other"'), encoding="utf-8")
+    assert run() == ["generated", "reused"] and not list(tmp_path.glob("replaced_*"))
+
+
 def test_model_error_is_a_scored_failure(address):
     m = load_manifest("val")
     env, policy, e = PlushEnv(), RemotePolicy(address), m["episodes"][0]

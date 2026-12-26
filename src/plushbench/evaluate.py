@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import time
+import zipfile
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -12,7 +14,7 @@ import mujoco
 import numpy as np
 
 from plushbench.config import CONFIG, ROOT
-from plushbench.env import PlushEnv
+from plushbench.env import CAMERAS, PlushEnv
 from plushbench.metrics import SCHEMA_VERSION, summarize
 from plushbench.protocol import InfrastructureError, ModelError, RemotePolicy
 from plushbench.runtime import runtime_info
@@ -117,17 +119,92 @@ def rollout(env: PlushEnv, policy, scene: dict, target: str, on_images=lambda im
             **({"segments": policy.segments} if hasattr(policy, "segments") else {})}, traj
 
 
+def finished(stem: Path) -> dict | None:
+    """The trajectory of a completely written recording with video, else None. The npz is written after the videos."""
+    try:
+        with np.load(f"{stem}.npz") as d:
+            traj = dict(d)
+        n = len(traj["action"])
+        if not n or any(len(traj[k]) != n for k in ("state", "qpos")):
+            return None
+    except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile):
+        return None
+    for cam in CAMERAS:
+        cap, frames = cv2.VideoCapture(f"{stem}_{cam}.mp4"), 0
+        while cap.grab():
+            frames += 1
+        cap.release()
+        if frames != n:
+            return None
+    return traj
+
+
+def recording(stem: Path) -> list[Path]:
+    """The files of one episode; the npz after the videos, so that an interrupted copy does not count as finished."""
+    return [Path(f"{stem}{end}") for end in (*(f"_{c}.mp4" for c in CAMERAS), ".npz")]
+
+
+def _reuse(job, traj: dict | None = None) -> dict | None:
+    """The first finished recording of this episode in the `reuse` folders, copied to `out`; the source stays.
+    Without `traj` it needs the stored result beside it; with `traj` (the same rollout, just repeated) it must be equal to it."""
+    policy_name, scene, episode, out, _, reuse = job
+    name = f"{scene['scene_id']}_{episode['target']}"
+    for folder in reuse:
+        result = None
+        if traj is None:
+            try:
+                result = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if result["policy"] != policy_name:
+                continue
+        old = finished(folder / name)
+        if old is None or traj is not None and not all(np.array_equal(old[k], traj[k]) for k in ("state", "action", "qpos")):
+            continue
+        if folder.resolve() != out.resolve():
+            for f in recording(folder / name):
+                shutil.copy2(f, out / f.name)
+        return result or {}
+    return None
+
+
+def _resume(job, policy) -> dict | None:
+    """The stored result of the same checkpoint and settings in `reuse`. A model server cannot be checked by its trajectory like an oracle."""
+    _, scene, episode, _, video, reuse = job
+    for folder in reuse:
+        stem = folder / f"{scene['scene_id']}_{episode['target']}"
+        try:
+            result = json.loads(Path(f"{stem}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if all(result[k] == getattr(policy, a) for k, a in (("policy", "name"), ("checkpoint", "checkpoint"), ("settings", "settings"))) \
+                and (video != "all" or finished(stem) is not None):
+            return result
+    return None
+
+
 def _episode(job) -> dict:
-    policy_name, scene, episode, out, video = job
+    policy_name, scene, episode, out, video, reuse = job
     target = episode["target"]
+    if reuse and (result := _reuse(job)):
+        return _store(job, result, "reused")
     blind = policy_name in (*ORACLES, "hold")           # ignores images, so they are rendered from qpos afterwards
     env = PlushEnv(render=not blind)
     stem = out / f"{scene['scene_id']}_{target}"
     writer, policy = VideoWriter(stem), None
     try:
         policy = make_policy(policy_name, env)
+        if reuse and not blind and (result := _resume(job, policy)):
+            return _store(job, result, "reused")
         result, traj = rollout(env, policy, scene, target,
                                writer if video and not blind else lambda images: None)
+        if blind and reuse and _reuse(job, traj) is not None:         # recorded before results were stored per episode: the videos are kept
+            return _store(job, _listed(result, episode), "reused")
+        if blind and reuse and finished(stem) is not None:            # complete, but not what this policy does: keep it aside
+            aside = out / f"replaced_{time.strftime('%Y%m%d_%H%M%S')}"
+            aside.mkdir(exist_ok=True)
+            for f in recording(stem):
+                f.replace(aside / f.name)
         if blind and (video == "all" or video == "success" and result["success"]):
             for q in traj["qpos"]:
                 env.sim.data.qpos[:] = q
@@ -139,31 +216,53 @@ def _episode(job) -> dict:
         if isinstance(policy, RemotePolicy):
             policy.close()
     np.savez_compressed(f"{stem}.npz", **traj)
+    result = _listed(result, episode)
+    return _store(job, result, "generated") if reuse else result
+
+
+def _listed(result: dict, episode: dict) -> dict:
     return {**result, "visibility": episode.get("visibility"), "occlusion": episode.get("occlusion", "unmeasured")}
 
 
+def _store(job, result: dict, how: str) -> dict:
+    """Beside the recording and at once, so that a stopped run can go on without repeating this episode."""
+    result = {**result, "recording": how}
+    f = job[3] / f"{result['scene_id']}_{result['target']}.json"
+    part = f.with_suffix(".json.partial")
+    part.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+    part.replace(f)
+    return result
+
+
 def evaluate(policy_name: str, split: str, out: Path, workers: int = 1, video: str | None = None, limit: int | None = None, note: str = "",
-             check: bool = False, episodes: list[dict] | None = None) -> list[dict]:
+             check: bool = False, episodes: list[dict] | None = None, reuse: tuple[Path, ...] = ()) -> list[dict]:
     """`check`: the time limit was cut to test the connection, so success rates stay null. `limit`, `episodes`: a partial list, marked as such.
+    `reuse`: folders with recordings of the same oracle; episodes finished there are checked and taken over instead of recorded again.
+    For a model server only `out` itself: episodes finished there by the same checkpoint are kept.
     Raises InfrastructureError when the server is lost: finished episodes are kept in a file marked incomplete."""
     manifest = load_manifest(split)
     out.mkdir(parents=True, exist_ok=True)
-    jobs = [(policy_name, manifest["scenes"][e["scene_id"]], e, out, video) for e in (episodes or manifest["episodes"])[:limit]]
+    jobs = [(policy_name, manifest["scenes"][e["scene_id"]], e, out, video, reuse) for e in (episodes or manifest["episodes"])[:limit]]
     if policy_name in ORACLES:
         note = f"Privileged oracle: reads exact poses. Not comparable with sensor-based policies. {note}"
     elif policy_name == "hold":
         note = f"Dummy policy: environment check only, not a VLA result. {note}"
-    results, error = [], None
+    results, error, t0 = [], None, time.time()
+
+    def add(r: dict) -> None:
+        results.append(r)
+        print(f"[{len(results)}/{len(jobs)}] {r['scene_id']}_{r['target']}: {r.get('recording', 'finished')}, {time.time() - t0:.0f} s elapsed", flush=True)
+
     try:
         if workers > 1:
             # Workers are replaced to return renderer memory. Not ProcessPoolExecutor(max_tasks_per_child=...): on
             # Python 3.12 it stopped forever once every first-generation worker had retired.
             with get_context("spawn").Pool(workers, maxtasksperchild=8) as pool:
                 for r in pool.imap(_episode, jobs):
-                    results.append(r)
+                    add(r)
         else:
             for job in jobs:
-                results.append(_episode(job))
+                add(_episode(job))
     except InfrastructureError as e:
         error = str(e)
         raise

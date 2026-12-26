@@ -12,7 +12,7 @@ import pytest
 from plushbench.config import CONFIG, ROOT
 from plushbench.demos import read_demos, select
 from plushbench.env import PlushEnv
-from plushbench.evaluate import load_manifest, make_policy, rollout
+from plushbench.evaluate import evaluate, load_manifest, make_policy, rollout
 from plushbench.metrics import rejudge
 from plushbench.scene import inside
 
@@ -94,3 +94,28 @@ def test_final_scene_list_is_frozen_and_shares_no_scene():
     assert len(seeds) == len(set(seeds))
     text = (ROOT / "configs/scenes/test.json").read_text(encoding="utf-8")
     assert hashlib.sha256(text.encode()).hexdigest() == "b5345a4f416dee6e3ed25ef2a8a035876557603737b80a621c041493468e7d6e"
+
+
+def test_a_stopped_recording_goes_on_without_losing_finished_episodes(tmp_path):
+    old, new, stem = tmp_path / "old", tmp_path / "new", "L1_s1000_red_bear"
+
+    def record(out, *reuse):
+        return evaluate("oracle_v2", "train", out, 1, "all", 1, reuse=(out, *reuse))[0]
+
+    def files(folder):
+        return {f.name: f.read_bytes() for f in folder.glob(f"{stem}*") if f.suffix != ".json"}
+
+    assert record(old)["recording"] == "generated"
+    before = files(old)
+    assert record(old)["recording"] == "reused"
+    (old / f"{stem}.json").unlink()                          # as recorded before results were stored per episode
+    r = record(new, old)
+    assert r["recording"] == "reused" and r["success"] and r["segments"] and files(new) == before == files(old)
+
+    (new / f"{stem}.npz").write_bytes(before[f"{stem}.npz"][:500])          # stopped while writing
+    assert record(new)["recording"] == "generated" and not list(new.glob("replaced_*"))
+
+    with np.load(new / f"{stem}.npz") as d:                  # complete, but another controller made it
+        np.savez(new / f"{stem}.npz", **{**d, "action": d["action"] + 0.01})
+    (new / f"{stem}.json").unlink()
+    assert record(new)["recording"] == "generated" and len(list(new.glob("replaced_*/*"))) == 3

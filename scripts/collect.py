@@ -4,6 +4,7 @@ python scripts/collect.py --out data/demos/pilot --per-group 2                  
 python scripts/collect.py --out data/demos/pilot_failures --failed-in <results folder> --policy oracle_v2_no_lookahead    only episodes in which that run had a failed segment
 python scripts/collect.py --out data/demos/pilot --lists-only                                    rebuild the lists of a recording
 
+Run it again after an interruption: finished episodes are checked and kept, only the missing ones are recorded.
 Every rollout is kept with video, also the failed ones. training.json and recovery.json hold no ground truth; results.json does (analysis only).
 """
 import argparse
@@ -70,6 +71,7 @@ if __name__ == "__main__":
     ap.add_argument("--per-group", type=int, help="default: all train episodes")
     ap.add_argument("--failed-in", type=Path, help="a finished train run of the same policy: record its episodes with a failed segment")
     ap.add_argument("--limit", type=int, help="only the first N episodes")
+    ap.add_argument("--reuse", type=Path, nargs="*", default=[], help="also take finished episodes from these recordings; they are copied, never changed")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--lists-only", action="store_true")
     a = ap.parse_args()
@@ -80,7 +82,7 @@ if __name__ == "__main__":
             chosen = [e for e in load_manifest("train")["episodes"] if (e["scene_id"], e["target"]) in had]
             if not chosen:
                 raise SystemExit(f"no failed segment in {a.failed_in}")
-        evaluate(a.policy, "train", a.out, a.workers, "all", a.limit, "Demonstration recording.", episodes=chosen)
+        evaluate(a.policy, "train", a.out, a.workers, "all", a.limit, "Demonstration recording.", episodes=chosen, reuse=(a.out, *a.reuse))
     rec = json.loads((a.out / "results.json").read_text(encoding="utf-8"))
     if rec["split"] != "train":
         raise SystemExit(f"{a.out} was recorded on {rec['split']}: only train scenes may be imitated")

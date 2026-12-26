@@ -17,7 +17,7 @@ transformers 버전이 모두 다르고 numpy도 1.x와 2.x로 갈려서, 한 �
 
 ## OS와 GPU: 실행 가능 여부
 
-"공식" 열은 문서에 적힌 값이고, "판단" 열은 그 값으로 추정한 것입니다. 실제로 돌려 확인한 것은 아닙니다. 기계가 읽는 값은 [hardware.toml](hardware.toml)에 있습니다.
+"공식" 열은 문서에 적힌 값이고, "판단" 열은 그 값으로 추정한 것입니다. 실제로 돌려 확인한 것은 아닙니다. 예외로 SmolVLA는 2026-12-26에 Colab T4에서 배치 4로 2000스텝을 학습했습니다([기록](../docs/experiments/2026-12-26-smolvla.md)). 배치 8은 확인하지 않았습니다. 기계가 읽는 값은 [hardware.toml](hardware.toml)에 있습니다.
 
 | 모델 | 공식: OS | 공식: 추론 VRAM | 공식: 미세조정 VRAM | 판단: Colab T4 (16 GB) | 판단: Colab L4 (24 GB급) | 판단: Colab A100 (40 GB 이상) |
 |---|---|---|---|---|---|---|
@@ -39,7 +39,7 @@ transformers 버전이 모두 다르고 numpy도 1.x와 2.x로 갈려서, 한 �
 | `model.toml` | Python 버전, 공식 가중치와 revision, 학습·스모크·서버 설정 |
 | `requirements.txt`, `overrides.txt` | 고정한 버전. 공식 저장소의 커밋은 `model.toml`에 있음 |
 | `convert.py <시범> <출력>` | 공통 시범 → 모델 데이터 형식. `--check <데이터>`는 공식 로더로 읽어 형식 확인 |
-| `train.py --data --run [--backup] [--smoke] [--tiny] --device` | 미세조정과 이어서 학습. 완성된 체크포인트에 `complete` 파일을 남김 |
+| `train.py --data --run [--backup] [--smoke] [--fit] [--tiny] --device` | 미세조정과 이어서 학습. 완성된 체크포인트에 `complete` 파일을 남김. `--fit`은 `model.toml`에 `[fit]`이 있는 모델만(현재 SmolVLA) |
 | `server.py --checkpoint --port --execute --device` | 전처리, 추론, 행동 변환. 명령줄은 `plushbench.modelside`가 공통으로 처리. `--once`는 관찰 하나만 추론 |
 | `README.md` | 입력·행동 변환 설명 |
 

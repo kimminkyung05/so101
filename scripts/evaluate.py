@@ -1,4 +1,6 @@
-"""Run a policy on a scene list. Demonstrations are recorded by scripts/collect.py."""
+"""Run a policy on a scene list. Demonstrations are recorded by scripts/collect.py.
+
+An interrupted evaluation of a model server goes on with the same --out: episodes finished by the same checkpoint are kept."""
 import argparse
 import re
 import sys
@@ -33,6 +35,7 @@ if __name__ == "__main__":
     out = a.out or ROOT / "results" / f"{datetime.now():%Y%m%d_%H%M%S}_{a.split}" / name
     if a.check_seconds:
         CONFIG["time_limit"], a.limit, a.workers = a.check_seconds, 1, 1        # one process: the changed limit is seen by the episode
-    evaluate(a.policy, a.split, out, a.workers, a.video, a.limit, a.note, check=bool(a.check_seconds))
+    evaluate(a.policy, a.split, out, a.workers, a.video, a.limit, a.note, check=bool(a.check_seconds),
+             reuse=(out,) if ":" in a.policy and not a.check_seconds else ())
     print((out / "summary.md").read_text(encoding="utf-8"))
     print(out)
