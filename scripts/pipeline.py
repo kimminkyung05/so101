@@ -26,6 +26,7 @@ for _name in ("PYTHONPATH", "PYTHONHOME"):                 # Colab sets PYTHONPA
 os.environ["PYTHONNOUSERSITE"] = "1"
 sys.path.insert(0, str(ROOT / "src"))
 from plushbench.checkpoints import checkpoints, model_dir       # standard library only
+from plushbench.config import load_paths
 
 
 def run(*cmd) -> None:
@@ -83,7 +84,7 @@ def make_data(a, p, common: Path, model_py: Path, dataset: Path, name: str) -> N
     if (demos / "verified").exists() and not (demos / "training.json").exists():         # recorded by the old oracle: keep it aside
         demos.rename(demos.with_name(f"{name}_old_{time.strftime('%Y%m%d_%H%M%S')}"))
     if not (demos / "verified").exists():                    # collect.py keeps the finished episodes of an interrupted run
-        run(common, "scripts/collect.py", "--workers", a.workers, "--out", demos, *(["--limit", a.demo_limit or 2] if a.smoke or a.demo_limit else []), *(["--reuse", p["data"] / "demos/train"] if a.demo_limit else []))
+        run(common, "scripts/collect.py", "--workers", a.workers, "--out", demos, *(["--limit", a.demo_limit or 5] if a.smoke or a.demo_limit else []), *(["--reuse", p["data"] / "demos/train"] if a.demo_limit else []))
         run(common, "scripts/replay.py", demos, "--workers", a.workers)
         (demos / "verified").touch()
     tmp = dataset.with_name(dataset.name + ".partial")
@@ -158,7 +159,7 @@ def main() -> None:
     elif a.fit:
         ap.error("--fit needs --demo-limit")
 
-    p = {k: (ROOT / v if v else None) for k, v in tomllib.loads(a.paths.read_text(encoding="utf-8")).items()}
+    p = load_paths(a.paths)
     folder = ROOT / "models" / a.model
     cfg = tomllib.loads((folder / "model.toml").read_text(encoding="utf-8"))
     if a.fit and "fit" not in cfg:

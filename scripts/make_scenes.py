@@ -1,4 +1,4 @@
-"""Generate configs/scenes/{train,val,test}.json: settled object poses + (scene, target) episodes. Seeds never overlap.
+"""Generate {train,val,test}.json in the scenes_dir of the environment: settled object poses + (scene, target) episodes. Seeds never overlap.
 
 Every episode also gets the target's ground-truth visibility per camera and an occlusion level (docs/metrics.md).
 --annotate keeps the stored poses and only measures these two again.
@@ -13,14 +13,14 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from plushbench.config import CONFIG, ROOT
+from plushbench.config import CONFIG, PROFILE, SCENES_DIR
 from plushbench.env import CAMERAS
 from plushbench.metrics import OCCLUSION, occlusion_level
 from plushbench.scene import build_env, generate_scene, set_objects
 
 SPLITS = {"train": (0, 10), "val": (10_000, 3), "test": (20_000, 5)}      # first seed, scenes per level
 MAX_TARGETS = 3                                                           # same scene, different instruction
-OUT = ROOT / "configs" / "scenes"
+OUT = SCENES_DIR
 
 
 FRESH = {"fresh": (30_000, 3)}
@@ -59,6 +59,7 @@ def annotate(pool, manifests: dict, bounds: dict | None = None) -> None:
         bounds = {"q1": round(float(q1), 4), "q3": round(float(q3), 4), "camera": "external", "reference": "occluded train episodes", "n": len(s)}
     print(bounds)
     for split, m in manifests.items():
+        m["environment_profile"] = PROFILE
         m["occlusion_bounds"] = bounds
         for e in m["episodes"]:
             e["occlusion"] = occlusion_level(e["visibility"]["external"], bounds)
@@ -71,10 +72,15 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--annotate", action="store_true", help="keep the stored poses")
     ap.add_argument("--fresh", action="store_true")
+    ap.add_argument("--pilot", action="store_true", help="only 2 train and 1 val scene per level; no test generation")
+    ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor(4) as pool:
+    if a.pilot and (a.fresh or a.annotate):
+        ap.error("--pilot cannot be combined with --fresh or --annotate")
+    with ProcessPoolExecutor(a.workers) as pool:
         if a.fresh:
             annotate(pool, generate(pool, FRESH), json.loads((OUT / "train.json").read_text(encoding="utf-8"))["occlusion_bounds"])
         else:
-            annotate(pool, {s: json.loads((OUT / f"{s}.json").read_text(encoding="utf-8")) for s in SPLITS} if a.annotate else generate(pool))
+            splits = {"train": (0, 2), "val": (10000, 1)} if a.pilot else SPLITS
+            annotate(pool, {s: json.loads((OUT / f"{s}.json").read_text(encoding="utf-8")) for s in splits} if a.annotate else generate(pool, splits))

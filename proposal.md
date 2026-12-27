@@ -291,7 +291,7 @@ evaluate.py → PlushEnv → RemotePolicy  ── TCP ──  server.py → 전�
 - **들기 성공:** 목표가 작업면에서 일정 높이 이상 들려 정해진 시간 동안 유지.
 - **최종 성공:** 목표가 배출 영역에 놓이고 그리퍼에서 분리된 상태로 정해진 시간 동안 유지. 다른 인형이 함께 배출되면 실패.
 - 물체가 배출 영역 위를 잠시 통과하거나 그리퍼에 잡힌 채로 있는 경우를 최종 성공으로 처리하지 않는다.
-- 높이·시간·영역 경계 등 수치는 설정 파일(`configs/env.toml`)에서 관리한다. 현재 값은 개발용 기본값이며 확정 전이다.
+- 높이·시간·영역 경계 등 수치는 설정 파일(`configs/env.real_setup.toml`)에서 관리한다. 현재 값은 개발용 기본값이며 확정 전이다.
 
 ### 기록 지표
 
@@ -393,8 +393,8 @@ docs/demonstrations.md   # 시범 저장 형식, 선별 기준, 분포
 docs/experiments/        # 날짜별 실험 기록
 docs/meeting-*.md        # 회의 보고
 requirements.txt         # 공통 환경 의존성 (.venv)
-configs/env.toml         # 환경·판정·제한 조건 (모든 모델 공통)
-configs/scenes/          # train / val / test 장면과 평가 목록, oracle 비교용 fresh
+configs/env.real_setup.toml   # 환경·판정·제한 조건 (모든 모델 공통). env.toml은 옛 환경
+configs/scenes/pdf_real_setup_v1/   # train / val / test 장면과 평가 목록, oracle 비교용 fresh
 configs/paths/           # 로컬·Colab 저장 경로
 assets/                  # 로봇 모델(라이선스 포함)과 기본 장면
 src/plushbench/          # 공통 패키지: 장면, 환경, 판정, 평가, 통신 규약, oracle

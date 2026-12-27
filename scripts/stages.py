@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 from pipeline import packages, python
 from plushbench.checkpoints import checkpoints, info, model_dir
+from plushbench.config import load_paths
 from plushbench.runtime import runtime_info
 
 NO_TINY = ("smolvla",)                                     # small enough to run with its real weights
@@ -235,7 +236,7 @@ if __name__ == "__main__":
     ap.add_argument("--paths", type=Path, default=ROOT / "configs/paths/local.toml")
     ap.add_argument("--timeout", type=float, default=3600, help="seconds per stage")
     a = ap.parse_args()
-    paths = {k: (ROOT / v if v else None) for k, v in tomllib.loads(a.paths.read_text(encoding="utf-8")).items()}
+    paths = load_paths(a.paths)
     os.environ["PLUSHBENCH_WEIGHTS"] = str(paths["weights"])
     base = paths["results"] / a.run_id
     for model in [m for m in a.models if not (a.tiny and m in NO_TINY)]:      # one after another: they share one GPU

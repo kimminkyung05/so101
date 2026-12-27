@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from plushbench import oracle
 from plushbench.config import CONFIG
 from plushbench.env import PlushEnv
-from plushbench.evaluate import HoldPolicy, load_manifest, rollout
+from plushbench.evaluate import HoldPolicy, load_manifest, rollout, same_profile
 from plushbench.scene import inside
 
 
@@ -134,6 +134,7 @@ if __name__ == "__main__":
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     rec = json.loads((a.folder / "results.json").read_text(encoding="utf-8"))
+    same_profile(rec["config"].get("profile", "legacy"), a.folder)
     scenes, failed = load_manifest(rec["split"])["scenes"], [r for r in rec["results"] if not r["success"]]
     out = {}
     with get_context("spawn").Pool(a.workers, maxtasksperchild=20) as pool:

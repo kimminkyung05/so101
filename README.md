@@ -4,7 +4,15 @@
 
 인형은 **강체 근사**입니다. 실제 봉제인형의 눌림·변형·얽힘은 재현하지 않으므로, 이 환경의 결과로 그런 성질을 결론지을 수 없습니다.
 
-## 현재 상태 (2026-12-26)
+## 공통 환경: PDF 실물 배치
+
+모든 모델의 추론·시범·학습·평가는 기본으로 실물 작업대 도면에 맞춘 `configs/env.real_setup.toml`을 씁니다. 배치, 카메라, 한계는 [docs/real_setup.md](docs/real_setup.md)에 있습니다.
+
+- 이 문서의 2026-12-26 결과는 모두 **옛 환경**(`configs/env.toml`)에서 나왔습니다. 새 결과와 비교하지 마세요.
+- 옛 실험을 재현하려면 명령 앞에 `PLUSHBENCH_ENV_CONFIG=configs/env.toml`을 붙입니다 (PowerShell: `$env:PLUSHBENCH_ENV_CONFIG = "configs/env.toml"`).
+- 새 환경의 시범·데이터셋·체크포인트는 `<data|runs|backup>/pdf_real_setup_v1/`에 따로 저장됩니다. 다른 환경의 결과 폴더를 `--out`으로 주면 오류로 멈춥니다.
+
+## 현재 상태 (2026-12-26, 옛 환경)
 
 첫 모델인 SmolVLA를 Colab T4에서 소규모로 미세조정하고 실행했습니다. 나머지 세 모델은 연결 코드만 있고 실제 가중치로는 실행하지 않았습니다.
 
@@ -100,7 +108,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 |---|---|---|
 | M0 의존성·로봇·제어 방식 | 임시 선택으로 완료 | 아래 표. 장비·일정은 팀 확인 필요 |
 | M1–M3 장면, 집기·배출, 리셋·판정·로그 | 완료 | `tests/test_env.py` |
-| M4 복수 인형·배치 목록 | 완료 (강체 근사) | `configs/scenes/`: 인형 12종, 4개 수준 |
+| M4 복수 인형·배치 목록 | 완료 (강체 근사) | `configs/scenes/pdf_real_setup_v1/`: 인형 12종, 4개 수준 |
 | M5 시범 수집·재생 | **파일럿 23건 완료. Colab에서 10건 복구. 100건 수집은 미완료** | `scripts/collect.py`, `scripts/replay.py`, [docs/demonstrations.md](docs/demonstrations.md) |
 | M6 첫 VLA (SmolVLA) | **소규모 학습 완료, val 평가 미완료** | [실험 기록](docs/experiments/2026-12-26-smolvla.md) |
 | M7 다른 세 VLA | **연결 코드 완료, 실제 가중치 실행 전** | 아래 검증 표 |
@@ -169,14 +177,14 @@ git show 15deaad:so101-week4/src/robot/real_so101.py
 
 ## 평가 조건
 
-모든 수치는 [configs/env.toml](configs/env.toml)에 있습니다.
+모든 수치는 [configs/env.real_setup.toml](configs/env.real_setup.toml)에 있습니다.
 
 - **장면:** 수준 1(1개), 2(떨어진 3개), 3(밀집 6개), 4(쌓인 11개). 한 장면에서 목표만 바꾼 지시를 최대 3개 씁니다.
 - **분할:** train 100, val 30, test 50 에피소드. 여기에 oracle 버전 비교용 fresh 30건이 따로 있습니다. test는 최종 평가 전까지 쓰지 않습니다. seed와 배치가 겹치지 않으며, 안정화된 물체 자세를 그대로 저장해 복원합니다.
 - **주 메트릭:** Task Success Rate. 목표만 배출구 안에 있고, 그리퍼에서 떨어진 상태로 1초 동안 멈춰 있어야 성공입니다. 판정 수치는 확정 전 개발용 기본값입니다.
 - **메트릭 정의와 출처:** [docs/metrics.md](docs/metrics.md). Grasping SR, Action Steps, Retrieval Action Steps는 이벤트 판정을 검증할 때까지 `null`입니다.
 - **종료 사유:** `success`, `timeout`(40초), `attempt_limit`(그리퍼 닫기 5회 초과), `wrong_object_delivered`, `target_out_of_workspace`, `control_failure`, `model_error`, `gave_up`(oracle만).
-- **제한:** 다른 인형을 옆으로 치우는 것은 허용합니다. 트레이 오른쪽의 청록색 표시 구역이 치울 자리입니다(색칠만 한 것이라 물리에는 영향이 없음). 다른 인형을 배출구에 넣으면 실패입니다.
+- **제한:** 다른 인형을 옆으로 치우는 것은 허용합니다. 단, 도면에 치울 자리가 없어 oracle은 방해 인형을 치우지 않습니다. 다른 인형을 배출구에 넣으면 실패입니다.
 
 `oracle`과 `oracle_v2`는 시뮬레이터의 정답 좌표를 읽는 디버깅·시범용 스크립트입니다. 센서만 쓰는 정책과 성공률을 비교하면 안 됩니다.
 

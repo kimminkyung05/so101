@@ -132,7 +132,7 @@ class RetrievalOracle(OraclePolicy):
             in_the_way[n] += 1000                          # must go first
         seen["moved_doll_in_the_way"] = [n for n in moved if n in direct["in_the_way"]]
         free = [n for n in sorted(in_the_way, key=lambda n: (-in_the_way[n], n)) if n not in moved and tries[n] < MAX_TRIES]
-        can_clear = len(moved) < MAX_CLEARED and picks_left >= 2 and time_left >= 2 * need
+        can_clear = CONFIG["safe_area"].get("enabled", True) and len(moved) < MAX_CLEARED and picks_left >= 2 and time_left >= 2 * need
         wait = can_clear and (set(above) & set(free) or not self.lookahead and free and direct["best_cost"] >= 20)      # something must go first
         if plan and tries[target] < MAX_TRIES and not wait:
             return ("retrieve", target, plan), {**seen, "conclusion": "direct_grasp"}
@@ -225,15 +225,20 @@ class RetrievalOracle(OraclePolicy):
     def _plan(self, obj, kind, g):
         """Waypoints [(joint goal, seconds)] or None when the place is out of reach."""
         path, opening, s = g["path"], g["opening"], SECONDS
-        spot, z = (np.array(CONFIG["bin"]["center"]), 0.065) if kind == "retrieve" else (self._free_spot(), 0.028)
+        spot, z = (np.array(CONFIG["bin"]["center"]), CONFIG.get("oracle", {}).get("bin_drop_z", 0.065)) if kind == "retrieve" else (self._free_spot(), 0.028)
         if spot is None:
             return None
         turn = self._azimuth(spot) - self._azimuth(self.ik.forward(g["hover"])[0][:2])
         q = np.array(g["hover"])
         q[0] = -self._azimuth(spot)                        # turn only the base, so the doll is not swung around
+        place_ik = dict(RELAXED)
+        if kind == "retrieve":
+            place_ik["rot_tol"] = CONFIG.get("oracle", {}).get("bin_rot_tol", place_ik["rot_tol"])
+            place_ik["rot_weight"] = CONFIG.get("oracle", {}).get("bin_rot_weight", place_ik["rot_weight"])
         for yaw in (g["yaw"] + turn, g["yaw"] + turn + 0.6, g["yaw"] + turn - 0.6):
-            over = self.ik.solve([*spot, 0.085], top_down_rotation(yaw), q, **RELAXED)
-            down = self.ik.solve([*spot, z], top_down_rotation(yaw), over.qpos, **RELAXED)
+            over_z = CONFIG.get("oracle", {}).get("bin_hover_z", 0.085) if kind == "retrieve" else 0.085
+            over = self.ik.solve([*spot, over_z], top_down_rotation(yaw), q, **place_ik)
+            down = self.ik.solve([*spot, z], top_down_rotation(yaw), over.qpos, **place_ik)
             if over.success and down.success:
                 break
         else:
@@ -246,6 +251,8 @@ class RetrievalOracle(OraclePolicy):
 
     def _free_spot(self):
         """Place in the safe area farthest from other dolls, or None when it is full."""
+        if not CONFIG["safe_area"].get("enabled", True):
+            return None
         area, dolls = CONFIG["safe_area"], [self.env.sim.data.body(n).xpos[:2] for n in self.env.sim.object_names]
         spots = [np.array([area["center"][0] + x * (area["half"][0] - 0.02), area["center"][1]]) for x in np.linspace(-1, 1, 7)]
         room = [min(np.linalg.norm(s - p) for p in dolls) for s in spots]
@@ -264,7 +271,8 @@ class RetrievalOracle(OraclePolicy):
 
     def _place_problem(self, d, kind, obj):
         at = {n: d.body(n).xpos for n in self.env.sim.object_names}
-        if not inside(CONFIG["bin" if kind == "retrieve" else "safe_area"], at[obj]) or at[obj][2] > 0.04 or any(vars(self.env.sim.grasp_state(obj, d)).values()):
+        ceiling = CONFIG["bin"]["wall_height"] if kind == "retrieve" else 0.04
+        if not inside(CONFIG["bin" if kind == "retrieve" else "safe_area"], at[obj]) or at[obj][2] > ceiling or any(vars(self.env.sim.grasp_state(obj, d)).values()):
             return "placed_outside"
         if any(inside(CONFIG["bin"], p) for n, p in at.items() if n != obj):
             return "another_doll_in_bin"

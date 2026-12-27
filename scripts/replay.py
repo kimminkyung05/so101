@@ -10,7 +10,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from plushbench.env import CAMERAS, PlushEnv
-from plushbench.evaluate import load_manifest
+from plushbench.evaluate import load_manifest, same_profile
 
 
 def check(job) -> list[str]:
@@ -63,6 +63,7 @@ if __name__ == "__main__":
     ap.add_argument("--workers", type=int, default=3)
     a = ap.parse_args()
     rec = json.loads((a.folder / "results.json").read_text(encoding="utf-8"))
+    same_profile(rec["config"].get("profile", "legacy"), a.folder)
     scenes = load_manifest(rec["split"])["scenes"]
     with ProcessPoolExecutor(a.workers) as pool:
         errors = sum(pool.map(check, [(a.folder, scenes[r["scene_id"]], r) for r in rec["results"]]), [])

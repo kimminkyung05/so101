@@ -13,7 +13,7 @@ import cv2
 import mujoco
 import numpy as np
 
-from plushbench.config import CONFIG, ROOT
+from plushbench.config import CONFIG, PROFILE, SCENES_DIR
 from plushbench.env import CAMERAS, PlushEnv
 from plushbench.metrics import SCHEMA_VERSION, summarize
 from plushbench.protocol import InfrastructureError, ModelError, RemotePolicy
@@ -58,8 +58,20 @@ def make_policy(name: str, env: PlushEnv):
     return RemotePolicy(name)
 
 
+def same_profile(profile: str, source) -> None:
+    """Scene ids are equal in every environment, so results of another one would be taken for this one's."""
+    if profile != PROFILE:
+        raise ValueError(f"Scene/environment profile mismatch: {source} belongs to {profile}, this run uses {PROFILE}. "
+                         "Use another output folder, or set PLUSHBENCH_ENV_CONFIG (legacy: configs/env.toml).")
+
+
 def load_manifest(split: str) -> dict:
-    return json.loads((ROOT / "configs" / "scenes" / f"{split}.json").read_text(encoding="utf-8"))
+    path = SCENES_DIR / f"{split}.json"
+    if not path.exists():
+        raise FileNotFoundError(f"No scenes for profile {PROFILE}: {path}. Generate this profile's scenes; do not copy legacy poses.")
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    same_profile(manifest.get("environment_profile", "legacy"), path)
+    return manifest
 
 
 class VideoWriter:
@@ -113,7 +125,7 @@ def rollout(env: PlushEnv, policy, scene: dict, target: str, on_images=lambda im
     traj["object_names"] = env.sim.object_names
     if hasattr(policy, "finish"):
         policy.finish(info)
-    return {**meta, "level": scene["level"], "seed": scene["seed"], "policy": policy.name, "policy_kind": policy_kind(policy), "checkpoint": getattr(policy, "checkpoint", None),
+    return {**meta, "environment_profile": PROFILE, "level": scene["level"], "seed": scene["seed"], "policy": policy.name, "policy_kind": policy_kind(policy), "checkpoint": getattr(policy, "checkpoint", None),
             "settings": getattr(policy, "settings", None), "privileged_input": policy.privileged, **info,
             "wall_time": round(time.perf_counter() - wall, 2), "inference": getattr(policy, "inference", []),
             **({"segments": policy.segments} if hasattr(policy, "segments") else {})}, traj
@@ -241,6 +253,13 @@ def evaluate(policy_name: str, split: str, out: Path, workers: int = 1, video: s
     For a model server only `out` itself: episodes finished there by the same checkpoint are kept.
     Raises InfrastructureError when the server is lost: finished episodes are kept in a file marked incomplete."""
     manifest = load_manifest(split)
+    for folder in {out, *reuse}:
+        for f in [*folder.glob("L*_s*.json"), *folder.glob("results.json")]:
+            try:
+                r = json.loads(f.read_text(encoding="utf-8"))
+            except ValueError:                               # cut off while writing: recorded again, never reused
+                continue
+            same_profile(r["config"].get("profile", "legacy") if f.name == "results.json" else r.get("environment_profile", "legacy"), f)
     out.mkdir(parents=True, exist_ok=True)
     jobs = [(policy_name, manifest["scenes"][e["scene_id"]], e, out, video, reuse) for e in (episodes or manifest["episodes"])[:limit]]
     if policy_name in ORACLES:

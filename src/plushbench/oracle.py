@@ -16,10 +16,10 @@ from plushbench.sim import HOME, ROBOT_BODIES
 STRICT = dict(pos_tol=1.5e-3, rot_tol=0.05, rot_weight=0.15)
 RELAXED = dict(pos_tol=2.5e-3, rot_tol=0.30, rot_weight=0.05)
 CLOSED = -0.1                             # rad; commanded below contact so the servo squeezes
-GRASP_Z = 0.012                           # lowest grasp frame height above the table
+GRASP_Z = CONFIG.get("oracle", {}).get("grasp_z", 0.012)   # lowest grasp frame height above the table
 OPENINGS = (0.7, 0.5)                     # rad; the narrower one fits between neighbours
-HOVER_Z = (0.10, 0.09, 0.075)
-BIN_Z = 0.065
+HOVER_Z = tuple(CONFIG.get("oracle", {}).get("hover_z", (0.10, 0.09, 0.075)))
+BIN_Z = CONFIG.get("oracle", {}).get("bin_drop_z", 0.065)
 MAX_ATTEMPTS = 3
 # The fixed jaw is 20 mm from the grasp frame. Shifting it towards the object by 4 mm
 # left 1 mm beside a 30 mm object and the jaw landed on top, so it is shifted the other way; the moving jaw closes the remaining gap.
@@ -73,7 +73,7 @@ class OraclePolicy:
                 pan_yaw = yaw + self._azimuth(c) - self._azimuth(self.ik.forward(q_hover)[0][:2])
                 q_bin = np.array(q_hover)
                 q_bin[0] -= pan_yaw - yaw
-                over = self.ik.solve([*c, HOVER_Z[-1]], top_down_rotation(pan_yaw), q_bin, **RELAXED)
+                over = self.ik.solve([*c, CONFIG.get("oracle", {}).get("bin_hover_z", HOVER_Z[-1])], top_down_rotation(pan_yaw), q_bin, **RELAXED)
                 down = self.ik.solve([*c, BIN_Z], top_down_rotation(pan_yaw), over.qpos, **RELAXED)
                 if over.success and down.success:
                     yield from self._move([*over.qpos, CLOSED], 2.5)

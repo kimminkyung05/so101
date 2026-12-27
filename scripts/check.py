@@ -22,7 +22,7 @@ def simulator(out: Path) -> dict:
     from plushbench.env import PlushEnv
     from plushbench.evaluate import VideoWriter, load_manifest, make_policy, rollout
     m = load_manifest("val")
-    e = m["episodes"][0]
+    e = m["episodes"][1]                                # the oracle cannot grasp the doll of the first one in the common environment
     env, video = PlushEnv(), VideoWriter(out / "check")
     brightness = []
 
@@ -31,7 +31,7 @@ def simulator(out: Path) -> dict:
         video(images)
 
     try:
-        result, traj = rollout(env, make_policy("oracle", env), m["scenes"][e["scene_id"]], e["target"], on_images)
+        result, traj = rollout(env, make_policy("oracle_v2", env), m["scenes"][e["scene_id"]], e["target"], on_images)
     finally:
         video.close()
         env.close()

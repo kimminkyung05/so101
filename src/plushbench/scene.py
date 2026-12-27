@@ -64,12 +64,23 @@ def _add_box(spec, name, box):
 
 def build_env(object_ids: list[str]) -> Sim:
     spec = mujoco.MjSpec.from_file(str(ROOT / "assets" / "scene.xml"))
-    _add_box(spec, "tray", CONFIG["tray"])
-    _add_box(spec, "bin", CONFIG["bin"])
+    if CONFIG.get("layout", {}).get("kind") == "pdf_shared_board":
+        from plushbench.real_layout import add_board
+        add_board(spec, CONFIG)
+    else:
+        _add_box(spec, "tray", CONFIG["tray"])
+        _add_box(spec, "bin", CONFIG["bin"])
     area = CONFIG["safe_area"]                             # painted mark, so an instruction can refer to it
-    spec.worldbody.add_geom(name="safe_area", type=_BOX, pos=[*area["center"], 0.0003], size=[*area["half"], 0.0003], rgba=[0.10, 0.28, 0.30, 1], contype=0, conaffinity=0)
+    if area.get("enabled", True):
+        spec.worldbody.add_geom(name="safe_area", type=_BOX, pos=[*area["center"], 0.0003], size=[*area["half"], 0.0003], rgba=[0.10, 0.28, 0.30, 1], contype=0, conaffinity=0)
     # fixed external camera: opposite the robot, sees tray and bin
-    spec.worldbody.add_camera(name="external", pos=[0.46, -0.06, 0.44], xyaxes=[0, 1, 0, -0.804, 0, 0.594], fovy=40)
+    if "external_camera" in CONFIG:
+        from plushbench.real_layout import pdf_to_world
+        camera = CONFIG["external_camera"]
+        pos = pdf_to_world(CONFIG, camera["pos_from_pan_forward_right_up"])
+        spec.worldbody.add_camera(name="external", pos=pos.tolist(), xyaxes=camera["xyaxes"], fovy=camera["fovy"])
+    else:
+        spec.worldbody.add_camera(name="external", pos=[0.46, -0.06, 0.44], xyaxes=[0, 1, 0, -0.804, 0, 0.594], fovy=40)
     for i, oid in enumerate(object_ids):
         color, kind = oid.split("_")
         body = spec.worldbody.add_body(name=oid, pos=[0.2, 0, 0.05 + 0.05 * i])
@@ -93,7 +104,9 @@ def set_objects(sim: Sim, poses: dict[str, list[float]]) -> None:
 
 
 def inside(box: dict, xy, margin: float = 0.0) -> bool:
-    return all(abs(xy[k] - box["center"][k]) <= box["half"][k] - margin for k in (0, 1))
+    return (box.get("enabled", True)
+            and all(abs(xy[k] - box["center"][k]) <= box["half"][k] - margin for k in (0, 1))
+            and not any(inside(cutout, xy, -margin) for cutout in box.get("exclude", [])))
 
 
 def generate_scene(level: int, seed: int, objects: list[str] | None = None) -> dict:
@@ -107,11 +120,21 @@ def generate_scene(level: int, seed: int, objects: list[str] | None = None) -> d
     for _ in range(50):
         sim.reset()
         xy = rng.uniform(lo, hi, (len(ids), 2))
+        for i in range(len(xy)):
+            for _ in range(10000):
+                if inside(tray, xy[i], margin=0.03):
+                    break
+                xy[i] = rng.uniform(lo, hi)
+            else:
+                raise RuntimeError("the tray has no usable spawn region with the requested margin")
         while level == 2 and min(np.linalg.norm(a - b) for i, a in enumerate(xy) for b in xy[:i]) < 0.06:
             xy = rng.uniform(lo, hi, (len(ids), 2))
+            if not all(inside(tray, p, margin=0.03) for p in xy):
+                # Keep invalid samples in the loop rather than accepting points in the bin cutout.
+                xy[:] = lo
         for i, oid in enumerate(ids):
             yaw = rng.uniform(-np.pi, np.pi)
-            z = 0.02 if level <= 2 else 0.03 + 0.03 * i
+            z = tray.get("floor_z", 0.0) + (0.02 if level <= 2 else 0.03 + 0.03 * i)
             sim.object_qpos(oid)[:] = [*xy[i], z, np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)]
         sim.step(int(4.0 / sim.model.opt.timestep))
         bodies = [sim.data.body(o) for o in ids]
