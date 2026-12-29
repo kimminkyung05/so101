@@ -32,7 +32,7 @@ OPENINGS = (0.7, 0.5)
 CHECKED = 40                               # plans tried on the copy before a doll counts as "no working grasp found"
 MAX_CLEARED = 3                            # dolls moved aside per episode, each at most once
 MAX_TRIES = 2                              # picks of the same doll
-SECONDS = {"hover": 1.5, "down": 1.0, "close": 0.6, "hold": 0.2, "up": 1.0, "carry": 1.8, "lower": 0.5, "open": 0.5, "leave": 0.5, "rest": 1.2, "settle": 0.4}
+SECONDS = {"hover": 1.5, "down": 1.0, "close": 0.6, "hold": 0.2, "up": 1.0, "carry": 2.8 if "bin_lift_z" in CONFIG.get("oracle", {}) else 1.8, "lower": 0.5, "open": 0.5, "leave": 0.5, "rest": 1.2, "settle": 0.4}
 # Constant joint errors (rad) every accepted plan must survive: about 3 mm sideways and in height, 3 degrees of wrist turn. Our own choice.
 ERRORS = np.array([[0, 0, 0, 0, 0, 0], [0.015, 0, 0, 0, 0.05, 0], [-0.015, 0, 0, 0, -0.05, 0], [0, 0.012, 0, 0, 0, 0], [0, -0.012, 0, 0, 0, 0]])
 MAX_PUSH = 0.03                            # a plan that shifts another doll farther than this (m) is not a direct grasp
@@ -231,12 +231,11 @@ class RetrievalOracle(OraclePolicy):
         turn = self._azimuth(spot) - self._azimuth(self.ik.forward(g["hover"])[0][:2])
         q = np.array(g["hover"])
         q[0] = -self._azimuth(spot)                        # turn only the base, so the doll is not swung around
-        place_ik = dict(RELAXED)
-        if kind == "retrieve":
-            place_ik["rot_tol"] = CONFIG.get("oracle", {}).get("bin_rot_tol", place_ik["rot_tol"])
-            place_ik["rot_weight"] = CONFIG.get("oracle", {}).get("bin_rot_weight", place_ik["rot_weight"])
+        cfg = CONFIG.get("oracle", {})
+        tilted = {**RELAXED, "rot_tol": cfg.get("bin_rot_tol", RELAXED["rot_tol"]), "rot_weight": cfg.get("bin_rot_weight", RELAXED["rot_weight"])}
+        place_ik = tilted if kind == "retrieve" else RELAXED
         for yaw in (g["yaw"] + turn, g["yaw"] + turn + 0.6, g["yaw"] + turn - 0.6):
-            over_z = CONFIG.get("oracle", {}).get("bin_hover_z", 0.085) if kind == "retrieve" else 0.085
+            over_z = cfg.get("bin_hover_z" if kind == "retrieve" else "clear_hover_z", 0.085)
             over = self.ik.solve([*spot, over_z], top_down_rotation(yaw), q, **place_ik)
             down = self.ik.solve([*spot, z], top_down_rotation(yaw), over.qpos, **place_ik)
             if over.success and down.success:
@@ -246,6 +245,11 @@ class RetrievalOracle(OraclePolicy):
         pick = [([*g["hover"], opening], s["hover"]), *(([*p, opening], s["down"] / len(path)) for p in path), ([*path[-1], CLOSED], s["close"]), ([*path[-1], CLOSED], s["hold"]),
                 *(([*p, CLOSED], s["up"] / len(path)) for p in [*path[-2::-1], g["hover"]])]
         place = [([*over.qpos, CLOSED], s["carry"]), ([*down.qpos, CLOSED], s["lower"]), ([*down.qpos, OPEN], s["open"]), ([*over.qpos, OPEN], s["leave"])]
+        if lift_z := cfg.get("bin_lift_z"):       # straight up, turn, then out over the wall
+            up = self.ik.solve([*self.ik.forward(g["hover"])[0][:2], lift_z], top_down_rotation(g["yaw"]), g["hover"], **tilted)
+            if not up.success:
+                return None
+            place[:1] = [([*up.qpos, CLOSED], 0.3 * s["carry"]), ([over.qpos[0], *up.qpos[1:], CLOSED], 0.35 * s["carry"]), ([*over.qpos, CLOSED], 0.35 * s["carry"])]
         back = [*(([*p, CLOSED], s["down"] / len(path)) for p in path), ([*path[-1], opening], s["open"]), ([*g["hover"], opening], s["up"])]
         return {"pick": pick, "place": place, "put_back": back, "grasp": {"yaw": round(float(g["yaw"]), 3), "z": round(float(g["z"]), 4), "opening": opening}}
 

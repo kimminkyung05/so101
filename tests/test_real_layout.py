@@ -89,6 +89,15 @@ def test_common_environment_is_the_default_with_complete_disjoint_scene_lists():
     assert len(ids) == len(set(ids))
 
 
+@pytest.mark.parametrize("split, scene, target, kinds", [("val", "L1_s11000", "green_frog", ["retrieve"]), ("fresh", "L3_s33001", "pink_rabbit", ["clear", "retrieve"])])
+def test_oracle_passes_the_high_walls(split, scene, target, kinds):
+    code = "from plushbench.env import PlushEnv; from plushbench.evaluate import *; e = PlushEnv(render=False); " \
+           f"r = rollout(e, make_policy('oracle_v2', e), load_manifest('{split}')['scenes']['{scene}'], '{target}')[0]; " \
+           "print(r['termination'], *[s['kind'] for s in r['segments']])"
+    env = {k: v for k, v in os.environ.items() if k != "PLUSHBENCH_ENV_CONFIG"} | {"PYTHONPATH": str(ROOT / "src")}
+    assert subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True).stdout.split() == ["success", *kinds]
+
+
 @pytest.mark.parametrize("name, content", [("L1_s11000_red_bear.json", {"policy": "x"}), ("results.json", {"config": {}})])
 def test_results_of_the_legacy_environment_are_not_continued(tmp_path, monkeypatch, name, content):
     import plushbench.evaluate as evaluation

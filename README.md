@@ -21,12 +21,12 @@
 | 데이터 | 복구한 시범 10개. 모두 **인형이 하나뿐인 장면** |
 | 학습 | `lerobot/smolvla_base`에서 시작, 배치 4, 2000스텝, 약 40분 36초, 마지막 loss 0.043 |
 | 학습 장면 재현 | **7/10 (70%)** |
-| val | 30개 중 14개 저장, 그중 1개 성공. **평가가 끝나지 않아 최종 성공률 없음** |
+| val | **1/30 (3.3%)**. 다른 인형을 배출한 실패 5건 |
 | test | 사용하지 않음 |
 
 - 70%는 학습에 쓴 장면의 재현 결과입니다. 새 장면, 여러 인형 중 목표 고르기, 밀집 환경의 성능이 아닙니다.
 - 실패 원인은 아직 분석하지 않았습니다.
-- 이 실험은 노트북에 직접 추가한 셀로 실행했습니다. 같은 학습 설정을 `pipeline.py --demo-limit 10 --fit`으로 옮겼지만, 이 명령으로 GPU에서 다시 실행해 보지는 않았습니다.
+- 같은 설정을 `pipeline.py --demo-limit 10 --fit`으로 GPU에서 다시 학습했고, 학습 장면은 똑같이 7/10이었습니다. 이 모델의 val 평가는 23/30건에서 중단됐습니다.
 
 자세한 내용: [회의 보고](docs/meeting-2026-12-26.md) · [실험 기록](docs/experiments/2026-12-26-smolvla.md)
 
@@ -110,7 +110,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 | M1–M3 장면, 집기·배출, 리셋·판정·로그 | 완료 | `tests/test_env.py` |
 | M4 복수 인형·배치 목록 | 완료 (강체 근사) | `configs/scenes/pdf_real_setup_v1/`: 인형 12종, 4개 수준 |
 | M5 시범 수집·재생 | **파일럿 23건 완료. Colab에서 10건 복구. 100건 수집은 미완료** | `scripts/collect.py`, `scripts/replay.py`, [docs/demonstrations.md](docs/demonstrations.md) |
-| M6 첫 VLA (SmolVLA) | **소규모 학습 완료, val 평가 미완료** | [실험 기록](docs/experiments/2026-12-26-smolvla.md) |
+| M6 첫 VLA (SmolVLA) | **소규모 학습과 val 평가 완료 (옛 환경, 1/30)** | [실험 기록](docs/experiments/2026-12-26-smolvla.md) |
 | M7 다른 세 VLA | **연결 코드 완료, 실제 가중치 실행 전** | 아래 검증 표 |
 | M8 비교·데모 | 미착수 | 학습된 모델이 필요 |
 
@@ -127,7 +127,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 | 원시 로그에서 메트릭 재계산 (`metrics.py`) | oracle 30건 일치 | **미확인** |
 | 대화형 뷰어 (`view.py`) | **미확인** | 해당 없음 |
 | Drive 백업·복원 | 임시 폴더 테스트만 통과 | 백업 파일 확인. 새 런타임에서 복원은 **미확인** |
-| SmolVLA 2000스텝 학습과 평가 | 해당 없음 (GPU 없음) | 학습 완료. val은 14/30개까지 저장 |
+| SmolVLA 2000스텝 학습과 평가 | 해당 없음 (GPU 없음) | 학습 완료. val 1/30 |
 
 ### Linux에서 미리 확인한 것
 
@@ -151,7 +151,7 @@ Colab과 같은 Linux(WSL Ubuntu 22.04, **CPU만**)에서 노트북과 같은 �
 - **학습 재개 (OpenVLA, OFT):** 2스텝 저장 직후 프로세스를 강제 종료하고, 실행 폴더를 지운 뒤 백업에서 재개했습니다. 복원한 상태의 해시가 저장 때와 같았고, 6스텝까지 이어간 결과(가중치, 옵티마이저, 학습률, 스텝)가 중단 없는 학습과 차이 0으로 일치했습니다. **더미 신경망, CPU, 고정된 배치 하나로 확인한 것입니다.** 로그는 `results/20261226_resume/`에 있습니다. 실제 가중치, GPU, Drive 백업에서는 확인하지 않았고, 데이터에서 읽던 위치는 복원하지 않습니다. SmolVLA와 π0.5의 재개는 강제 종료 시험을 하지 않았습니다.
 - **더미:** 같은 모델 클래스의 작은 무작위 신경망으로 공식 학습·추론 코드의 경로만 확인한 것입니다. 실제 모델 결과가 아닙니다.
 - **세 모델의 미실행 이유:** 이 PC는 RAM 16GB이고 NVIDIA GPU가 없어 12–15GB 가중치를 열 수 없습니다. Colab A100 등에서 실행해야 하며, 아직 하지 않았습니다.
-- **Task SR:** 평가를 끝낸 모델이 없어 val과 test의 최종 값은 네 모델 모두 없습니다. SmolVLA는 학습 장면 재현 7/10과 val 일부 결과만 있습니다. 나머지 세 모델은 평가 에피소드를 실행하지 않았습니다. D는 3초짜리 연결 검증이라 평가 에피소드가 아닙니다. [기준](docs/metrics.md#성공률을-내는-조건)
+- **Task SR:** SmolVLA만 옛 환경에서 val을 마쳤습니다(1/30). 새 공통 환경의 값과 test 값은 네 모델 모두 없습니다. 나머지 세 모델은 평가 에피소드를 실행하지 않았습니다. D는 3초짜리 연결 검증이라 평가 에피소드가 아닙니다. [기준](docs/metrics.md#성공률을-내는-조건)
 
 `check.py`는 로컬에서 기록한 기준값과 최종 상태를 비교해 플랫폼 간 차이를 보여 줍니다. 두 플랫폼의 결과가 완전히 같다고 가정하지 않습니다.
 
@@ -184,7 +184,7 @@ git show 15deaad:so101-week4/src/robot/real_so101.py
 - **주 메트릭:** Task Success Rate. 목표만 배출구 안에 있고, 그리퍼에서 떨어진 상태로 1초 동안 멈춰 있어야 성공입니다. 판정 수치는 확정 전 개발용 기본값입니다.
 - **메트릭 정의와 출처:** [docs/metrics.md](docs/metrics.md). Grasping SR, Action Steps, Retrieval Action Steps는 이벤트 판정을 검증할 때까지 `null`입니다.
 - **종료 사유:** `success`, `timeout`(40초), `attempt_limit`(그리퍼 닫기 5회 초과), `wrong_object_delivered`, `target_out_of_workspace`, `control_failure`, `model_error`, `gave_up`(oracle만).
-- **제한:** 다른 인형을 옆으로 치우는 것은 허용합니다. 단, 도면에 치울 자리가 없어 oracle은 방해 인형을 치우지 않습니다. 다른 인형을 배출구에 넣으면 실패입니다.
+- **제한:** 다른 인형을 옆으로 치우는 것은 허용합니다. 바구니 왼쪽의 청록색 표시 구역이 치울 자리입니다(도면에는 없는 추가 항목, 색칠만 한 것이라 물리에는 영향이 없음). 다른 인형을 배출구에 넣으면 실패입니다.
 
 `oracle`과 `oracle_v2`는 시뮬레이터의 정답 좌표를 읽는 디버깅·시범용 스크립트입니다. 센서만 쓰는 정책과 성공률을 비교하면 안 됩니다.
 
