@@ -394,7 +394,7 @@ docs/experiments/        # 날짜별 실험 기록
 docs/meeting-*.md        # 회의 보고
 requirements.txt         # 공통 환경 의존성 (.venv)
 configs/env.real_setup.toml   # 환경·판정·제한 조건 (모든 모델 공통). env.toml은 옛 환경
-configs/scenes/pdf_real_setup_v1/   # train / val / test 장면과 평가 목록, oracle 비교용 fresh
+configs/scenes/pdf_real_setup_v2/   # train / val / test 장면과 평가 목록, oracle 비교용 fresh
 configs/paths/           # 로컬·Colab 저장 경로
 assets/                  # 로봇 모델(라이선스 포함)과 기본 장면
 src/plushbench/          # 공통 패키지: 장면, 환경, 판정, 평가, 통신 규약, oracle

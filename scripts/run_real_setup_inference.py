@@ -33,7 +33,7 @@ def main():
     model_py, common = python_in(ROOT / "models" / args.model / ".venv"), python_in(ROOT / ".venv")
     if not model_py.exists() or not common.exists():
         parser.error("install the common and selected model environments first")
-    out = args.out or ROOT / "results/pdf_real_setup_v1" / f"{args.model}_{time.strftime('%Y%m%d_%H%M%S')}"
+    out = args.out or ROOT / "results/pdf_real_setup_v2" / f"{args.model}_{time.strftime('%Y%m%d_%H%M%S')}"
     out = out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     environment = {**os.environ, "PLUSHBENCH_ENV_CONFIG": str(ROOT / "configs/env.real_setup.toml"),

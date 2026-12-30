@@ -100,7 +100,9 @@ class OraclePolicy:
         m, d = self.env.sim.model, self._scratch
         d.qpos[:] = self.env.sim.data.qpos
         d.qpos[self.env.sim.qadr] = [*q_arm, gripper]
-        mujoco.mj_forward(m, d)
+        mujoco.mj_kinematics(m, d)                          # contacts need poses only: half the time of mj_forward
+        mujoco.mj_comPos(m, d)
+        mujoco.mj_collision(m, d)
         skip, out = {m.body(n).id for n in ignore}, []
         for i in range(d.ncon):
             c = d.contact[i]

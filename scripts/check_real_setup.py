@@ -26,22 +26,22 @@ from plushbench.real_layout import corner_points, parts, pdf_to_world, project_c
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=ROOT / "results/pdf_real_setup_v1/check")
+    parser.add_argument("--out", type=Path, default=ROOT / "results/pdf_real_setup_v2/check")
     parser.add_argument("--oracle", action="store_true", help="one physical pick-and-place attempt; not VLA performance")
     parser.add_argument("--policy", help="running VLA model server, host:port; a transfer probe in the PDF layout")
     args = parser.parse_args()
     if args.oracle and args.policy:
         parser.error("choose --oracle or --policy, not both")
     args.out.mkdir(parents=True, exist_ok=True)
-    sim = build_env(["red_bear"])
+    sim = build_env(["brown_bear"])
     try:
         sim.reset()
         target = pdf_to_world(CONFIG, [0.150, -0.045, 0.026])
-        sim.object_qpos("red_bear")[:] = [*target, 1, 0, 0, 0]
+        sim.object_qpos("brown_bear")[:] = [*target, 1, 0, 0, 0]
         mujoco.mj_forward(sim.model, sim.data)
         sim.step(round(1.5 / sim.model.opt.timestep))
         mujoco.mj_forward(sim.model, sim.data)
-        assert inside(CONFIG["tray"], sim.data.body("red_bear").xpos)
+        assert inside(CONFIG["tray"], sim.data.body("brown_bear").xpos)
         projected = project_corners(sim.model, sim.data, CONFIG)
         expected = np.asarray(CONFIG["external_camera"]["reference_pixels"])
         error = np.linalg.norm(projected - expected, axis=1)
@@ -59,8 +59,8 @@ def main():
             cv2.putText(overlay, str(i), tuple(np.round(point + [6, -6]).astype(int)), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 0, 0), 1)
         cv2.imwrite(str(args.out / "external_reference_overlay.png"), overlay)
         # Raised, orthographic-like overview for checking the nine boards.
-        scene = {"scene_id": "PDF_check_red_bear", "level": 1, "seed": 0,
-                 "objects": {"red_bear": sim.object_qpos("red_bear").tolist()}}
+        scene = {"scene_id": "PDF_check_brown_bear", "level": 1, "seed": 0,
+                 "objects": {"brown_bear": sim.object_qpos("brown_bear").tolist()}}
         report = {"profile": CONFIG["profile"], "pdf_corner_error_px": error.tolist(),
                   "projected_corners": projected.tolist(), "camera_fit": CONFIG["external_camera"]["fit_status"],
                   "bin_center_world": CONFIG["bin"]["center"], "floor_z": CONFIG["tray"]["floor_z"],
@@ -76,7 +76,7 @@ def main():
         label = "vla_transfer_probe" if args.policy else "oracle"
         video = VideoWriter(args.out / label)
         try:
-            result, trajectory = rollout(env, make_policy(policy_name, env), scene, "red_bear", video)
+            result, trajectory = rollout(env, make_policy(policy_name, env), scene, "brown_bear", video)
             report["vla" if args.policy else "oracle"] = result
             np.savez_compressed(args.out / f"{label}.npz", **trajectory)
         finally:

@@ -21,18 +21,27 @@ from plushbench.config import CONFIG
 from plushbench.evaluate import PolicyStop
 from plushbench.ik import SO101IK, top_down_rotation
 from plushbench.oracle import CLOSED, GRASP_OFFSET, GRASP_Z, HOVER_Z, RELAXED, STRICT, OraclePolicy, wrap_pi
-from plushbench.scene import describe, inside, instruction
+from plushbench.scene import PLUSH, describe, inside, instruction
 from plushbench.sim import HOME, ROBOT_BODIES
 
-OPEN = 0.7
+OPEN = 0.9 if PLUSH else 0.7
 REST = np.array([*HOME[:5], OPEN])         # arm folded back so the cameras see the tray. Gripper open: closing it would use up an attempt
 YAWS = np.linspace(-np.pi, np.pi, 12, endpoint=False)
 SHIFTS = (0.0, -0.008, 0.010, -0.016)      # along the doll's long axis (m)
 OPENINGS = (0.7, 0.5)
+# Plush models differ in width, so each grasp is fitted to the part of the doll between the jaws. Free width (m) at each opening (rad), measured
+# on the gripper model 20 mm above the tips. The fixed jaw is 20 mm from the grasp frame.
+WIDTHS = {0.5: 0.050, 0.7: 0.062, 0.9: 0.078}
+FIXED_JAW, CLEARANCE, FINGER = 0.020, 0.006, 0.009
+_k = np.arange(150) + 0.5
+_z, _turn = 1 - _k / 75, np.pi * (1 + 5 ** 0.5) * _k
+SPHERE = np.stack([np.cos(_turn) * np.sqrt(1 - _z ** 2), np.sin(_turn) * np.sqrt(1 - _z ** 2), _z], 1)      # even points on a unit sphere
 CHECKED = 40                               # plans tried on the copy before a doll counts as "no working grasp found"
 MAX_CLEARED = 3                            # dolls moved aside per episode, each at most once
 MAX_TRIES = 2                              # picks of the same doll
 SECONDS = {"hover": 1.5, "down": 1.0, "close": 0.6, "hold": 0.2, "up": 1.0, "carry": 2.8 if "bin_lift_z" in CONFIG.get("oracle", {}) else 1.8, "lower": 0.5, "open": 0.5, "leave": 0.5, "rest": 1.2, "settle": 0.4}
+if PLUSH:                                  # 8.8 s instead of 10.7 s per doll: moving three away and fetching the target fits into 40 s
+    SECONDS |= {"hover": 1.3, "down": 0.9, "hold": 0.1, "up": 0.8, "carry": 2.2, "open": 0.4, "leave": 0.4, "rest": 1.0, "settle": 0.3}
 # Constant joint errors (rad) every accepted plan must survive: about 3 mm sideways and in height, 3 degrees of wrist turn. Our own choice.
 ERRORS = np.array([[0, 0, 0, 0, 0, 0], [0.015, 0, 0, 0, 0.05, 0], [-0.015, 0, 0, 0, -0.05, 0], [0, 0.012, 0, 0, 0, 0], [0, -0.012, 0, 0, 0, 0]])
 MAX_PUSH = 0.03                            # a plan that shifts another doll farther than this (m) is not a direct grasp
@@ -125,15 +134,16 @@ class RetrievalOracle(OraclePolicy):
         if picks_left < 1 or time_left < need:
             return None, {**seen, "conclusion": "budget_used_up"}
         above = self._resting_on(target)
-        plan, direct = self._best(target, "retrieve", tries[target], limit=8 if above else CHECKED)      # with a doll on top the result is only recorded
+        plan, direct = self._best(target, "retrieve", tries[target], limit=16 if PLUSH and above else 8 if above else CHECKED)      # with a doll on top the result is only recorded
         seen.update(direct=direct, direct_plan_found=bool(plan), resting_on_target=above)
         in_the_way = Counter(direct["in_the_way"])
         for n in above:
-            in_the_way[n] += 1000                          # must go first
+            in_the_way[n] += 1000 + (round(1000 * self.env.sim.data.body(n).xpos[2]) if PLUSH else 0)      # must go first, the highest before the others
         seen["moved_doll_in_the_way"] = [n for n in moved if n in direct["in_the_way"]]
         free = [n for n in sorted(in_the_way, key=lambda n: (-in_the_way[n], n)) if n not in moved and tries[n] < MAX_TRIES]
         can_clear = CONFIG["safe_area"].get("enabled", True) and len(moved) < MAX_CLEARED and picks_left >= 2 and time_left >= 2 * need
-        wait = can_clear and (set(above) & set(free) or not self.lookahead and free and direct["best_cost"] >= 20)      # something must go first
+        # large dolls lean on each other all the time: one that a tested plan neither lifts nor pushes away may stay
+        wait = can_clear and (not (PLUSH and plan) and set(above) & set(free) or not self.lookahead and free and direct["best_cost"] >= 20)      # something must go first
         if plan and tries[target] < MAX_TRIES and not wait:
             return ("retrieve", target, plan), {**seen, "conclusion": "direct_grasp"}
         seen["candidates_to_clear"] = []
@@ -149,15 +159,16 @@ class RetrievalOracle(OraclePolicy):
         return None, {**seen, "conclusion": "no_working_grasp_of_target" if not free else "nothing_in_the_way_can_be_moved" if can_clear else "clearing_budget_used_up"}
 
     def _resting_on(self, target) -> list[str]:
-        """Dolls that touch the target and lie higher."""
-        m, d, t, out = self.env.sim.model, self.env.sim.data, self.env.sim.model.body(target).id, set()
-        for c in d.contact[:d.ncon]:
-            pair = {int(m.geom_bodyid[c.geom1]), int(m.geom_bodyid[c.geom2])}
-            if t in pair and len(pair) == 2:
-                n = m.body((pair - {t}).pop()).name
-                if n in self.env.sim.object_names and d.body(n).xpos[2] > d.body(target).xpos[2] + 0.008:
-                    out.add(n)
-        return sorted(out)
+        """Dolls that touch the target and lie higher; for the plush models also the dolls on top of those."""
+        m, d, names = self.env.sim.model, self.env.sim.data, self.env.sim.object_names
+        touching = {(m.body(m.geom_bodyid[a]).name, m.body(m.geom_bodyid[b]).name) for c in d.contact[:d.ncon] for a, b in ((c.geom1, c.geom2), (c.geom2, c.geom1))}
+        found, look = set(), [target]
+        while look:
+            low = look.pop()
+            new = {n for n in names if (low, n) in touching and d.body(n).xpos[2] > d.body(low).xpos[2] + (0.015 if PLUSH else 0.008)} - found - {target}
+            found |= new
+            look += new if PLUSH else ()
+        return sorted(found)
 
     def _best(self, obj, kind, failed_before, limit=CHECKED):
         """First plan, in order of predicted contacts, that passes. `in_the_way`: how many plans each other doll spoiled."""
@@ -194,45 +205,75 @@ class RetrievalOracle(OraclePolicy):
         pos, axis = body.xpos.copy(), body.xmat.reshape(3, 3)[:, 0]
         natural, lying = self._azimuth(pos[:2]) + np.pi / 2, np.hypot(axis[0], axis[1]) > 0.5
         across = np.arctan2(axis[1], axis[0]) + np.pi / 2 if lying else natural
-        for turn in YAWS:
-            yaw = wrap_pi(across + turn)
-            off = abs(np.sin(turn)) if lying else 0.0      # 0: across the narrow side, 1: along the doll
-            if off > 0.9:
+        if PLUSH:
+            candidates = self._fitted(obj, pos, natural)
+        else:
+            candidates = []
+            for turn in YAWS:
+                yaw = wrap_pi(across + turn)
+                off = abs(np.sin(turn)) if lying else 0.0      # 0: across the narrow side, 1: along the doll
+                if off > 0.9:
+                    continue
+                for shift in SHIFTS if lying else (0.0,):
+                    p = pos + shift * axis
+                    xy = p[:2] + GRASP_OFFSET * np.array([np.cos(yaw), np.sin(yaw)])
+                    candidates.append((yaw, xy, max(GRASP_Z, p[2] - 0.004), OPENINGS, 12 * off + 30 * abs(shift)))
+        for yaw, xy, z, openings, awkward in candidates:
+            rot = top_down_rotation(yaw)
+            low = self.ik.solve([*xy, z], rot, restarts=0, max_iters=80, **STRICT)
+            if not low.success:
                 continue
-            for shift in SHIFTS if lying else (0.0,):
-                p = pos + shift * axis
-                xy = p[:2] + GRASP_OFFSET * np.array([np.cos(yaw), np.sin(yaw)])
-                z, rot = max(GRASP_Z, p[2] - 0.004), top_down_rotation(yaw)
-                low = self.ik.solve([*xy, z], rot, restarts=0, max_iters=80, **STRICT)
-                if not low.success:
-                    continue
-                path = [low.qpos]
-                for h in np.linspace(z, z + 0.045, 4)[1:]:
-                    path.append(self.ik.solve([*xy, h], rot, path[-1], restarts=0, max_iters=80, **RELAXED).qpos)
-                hover = next((r.qpos for h in HOVER_Z if (r := self.ik.solve([*xy, h], rot, path[-1], restarts=0, max_iters=80, **RELAXED)).success), None)
-                if hover is None:
-                    continue
-                for opening in OPENINGS:
-                    hits = [h for q in path for h in self._collisions(q, opening)]
-                    hits += [h for g in np.arange(opening - 0.1, 0.2, -0.1) for h in self._collisions(path[0], g, (obj,))]
-                    names = set(sim.object_names)
-                    rigid = sum(not (set(h) & names) for h in hits)
-                    near = sorted({n for h in hits for n in h if n in names and n != obj})
-                    cost = 100 * rigid + 5 * sum(obj in h for h in hits) + 4 * len(near) + len(hits) + 12 * off + abs(wrap_pi(yaw - natural)) + 30 * abs(shift) + (opening < 0.6) * 0.2
-                    found.append((cost, len(found), {"opening": opening, "yaw": yaw, "hover": hover, "path": path[::-1], "z": z}, near))
+            path = [low.qpos]
+            for h in np.linspace(z, z + 0.045, 4)[1:]:
+                path.append(self.ik.solve([*xy, h], rot, path[-1], restarts=0, max_iters=80, **RELAXED).qpos)
+            # above a pile the usual heights would lower the lifted doll again; there the gripper may tilt
+            heights = [(h, RELAXED) for h in HOVER_Z] if not PLUSH else [(h, tol) for tol in (RELAXED, self._tilted()) for h in (z + 0.060, z + 0.050) if h > HOVER_Z[-1]] + [(h, RELAXED) for h in HOVER_Z if h > z + 0.045]
+            hover = next((r.qpos for h, tol in heights if (r := self.ik.solve([*xy, h], rot, path[-1], restarts=0, max_iters=80, **tol)).success), None)
+            if hover is None:
+                continue
+            for opening in openings:
+                hits = [h for q in path for h in self._collisions(q, opening)]
+                hits += [h for g in np.arange(opening - 0.1, 0.2, -0.1) for h in self._collisions(path[0], g, (obj,))]
+                names = set(sim.object_names)
+                rigid = sum(not (set(h) & names) for h in hits)
+                near = sorted({n for h in hits for n in h if n in names and n != obj})
+                cost = 100 * rigid + 5 * sum(obj in h for h in hits) + 4 * len(near) + len(hits) + awkward + abs(wrap_pi(yaw - natural)) + (opening < 0.6) * 0.2
+                found.append((cost, len(found), {"opening": opening, "yaw": yaw, "hover": hover, "path": path[::-1], "z": z}, near))
         return sorted(found, key=lambda f: f[:2])
+
+    def _surface(self, obj) -> np.ndarray:
+        """Points on the collision ellipsoids of a doll, world frame."""
+        m, d = self.env.sim.model, self.env.sim.data
+        geoms = [g for g in range(m.ngeom) if m.geom_bodyid[g] == m.body(obj).id and m.geom_contype[g]]
+        return np.concatenate([d.geom_xpos[g] + (SPHERE * m.geom_size[g]) @ d.geom_xmat[g].reshape(3, 3).T for g in geoms])
+
+    def _fitted(self, obj, pos, natural):
+        """[(yaw, xy, z, openings, penalty)]: the fixed jaw just outside the doll, only where the open gripper is wide enough."""
+        points, out, z = self._surface(obj), [], max(GRASP_Z, pos[2] - 0.008)
+        for yaw in (wrap_pi(natural + turn) for turn in YAWS):
+            closing, along = np.array([np.cos(yaw), np.sin(yaw)]), np.array([-np.sin(yaw), np.cos(yaw)])
+            u, v = (points[:, :2] - pos[:2]) @ closing, (points[:, :2] - pos[:2]) @ along
+            for shift in (0.0, 0.009, -0.009, 0.018, -0.018):
+                between = u[(abs(v - shift) < FINGER) & (points[:, 2] > z - 0.003)]
+                if len(between) < 5 or not between.min() < 0 < between.max():
+                    continue
+                width = float(np.ptp(between))
+                openings = [o for o, free in WIDTHS.items() if free >= width + 1.5 * CLEARANCE][:2]
+                if openings:
+                    xy = pos[:2] + shift * along + (between.min() - CLEARANCE + FIXED_JAW) * closing
+                    out.append((yaw, xy, z, openings, 200 * width + 100 * abs(shift) + 200 * abs(between.min() + between.max())))
+        return out
 
     def _plan(self, obj, kind, g):
         """Waypoints [(joint goal, seconds)] or None when the place is out of reach."""
         path, opening, s = g["path"], g["opening"], SECONDS
-        spot, z = (np.array(CONFIG["bin"]["center"]), CONFIG.get("oracle", {}).get("bin_drop_z", 0.065)) if kind == "retrieve" else (self._free_spot(), 0.028)
+        spot, z = (np.array(CONFIG["bin"]["center"]), CONFIG.get("oracle", {}).get("bin_drop_z", 0.065)) if kind == "retrieve" else (self._free_spot(), self._held_height(obj, g) if PLUSH else 0.028)
         if spot is None:
             return None
         turn = self._azimuth(spot) - self._azimuth(self.ik.forward(g["hover"])[0][:2])
         q = np.array(g["hover"])
         q[0] = -self._azimuth(spot)                        # turn only the base, so the doll is not swung around
-        cfg = CONFIG.get("oracle", {})
-        tilted = {**RELAXED, "rot_tol": cfg.get("bin_rot_tol", RELAXED["rot_tol"]), "rot_weight": cfg.get("bin_rot_weight", RELAXED["rot_weight"])}
+        cfg, tilted = CONFIG.get("oracle", {}), self._tilted()
         place_ik = tilted if kind == "retrieve" else RELAXED
         for yaw in (g["yaw"] + turn, g["yaw"] + turn + 0.6, g["yaw"] + turn - 0.6):
             over_z = cfg.get("bin_hover_z" if kind == "retrieve" else "clear_hover_z", 0.085)
@@ -249,9 +290,19 @@ class RetrievalOracle(OraclePolicy):
             up = self.ik.solve([*self.ik.forward(g["hover"])[0][:2], lift_z], top_down_rotation(g["yaw"]), g["hover"], **tilted)
             if not up.success:
                 return None
+            if PLUSH:                             # come from above: on the direct way the arm swept dolls off the pile
+                pick[:1] = [([*up.qpos, opening], 0.65 * s["hover"]), ([*g["hover"], opening], 0.35 * s["hover"])]
             place[:1] = [([*up.qpos, CLOSED], 0.3 * s["carry"]), ([over.qpos[0], *up.qpos[1:], CLOSED], 0.35 * s["carry"]), ([*over.qpos, CLOSED], 0.35 * s["carry"])]
         back = [*(([*p, CLOSED], s["down"] / len(path)) for p in path), ([*path[-1], opening], s["open"]), ([*g["hover"], opening], s["up"])]
         return {"pick": pick, "place": place, "put_back": back, "grasp": {"yaw": round(float(g["yaw"]), 3), "z": round(float(g["z"]), 4), "opening": opening}}
+
+    def _tilted(self) -> dict:
+        cfg = CONFIG.get("oracle", {})
+        return {**RELAXED, "rot_tol": cfg.get("bin_rot_tol", RELAXED["rot_tol"]), "rot_weight": cfg.get("bin_rot_weight", RELAXED["rot_weight"])}
+
+    def _held_height(self, obj, g) -> float:
+        """Gripper height at which the held doll just touches the table."""
+        return g["z"] - float(self._surface(obj)[:, 2].min()) + 0.004
 
     def _free_spot(self):
         """Place in the safe area farthest from other dolls, or None when it is full."""
@@ -260,7 +311,7 @@ class RetrievalOracle(OraclePolicy):
         area, dolls = CONFIG["safe_area"], [self.env.sim.data.body(n).xpos[:2] for n in self.env.sim.object_names]
         spots = [np.array([area["center"][0] + x * (area["half"][0] - 0.02), area["center"][1]]) for x in np.linspace(-1, 1, 7)]
         room = [min(np.linalg.norm(s - p) for p in dolls) for s in spots]
-        return spots[int(np.argmax(room))] if max(room) > 0.045 else None
+        return spots[int(np.argmax(room))] if max(room) > (0.8 * PLUSH["length"] if PLUSH else 0.045) else None
 
     # ------------------------------------------------------------------ checks, the same on the copy and in reality
     def _heights(self, d):
@@ -290,7 +341,10 @@ class RetrievalOracle(OraclePolicy):
         cmd, dmax, touched, n_sub = self.cmd.copy(), CONFIG["max_joint_speed"] / hz, set(), round(1 / hz / m.opt.timestep)
         names, low, high = {m.body(n).id: n for n in start if n != obj}, self.env.limits[:, 0], self.env.limits[:, 1]
 
-        def go(goals):
+        def pushed():
+            return [n for n in start if n != obj and np.linalg.norm(d.body(n).xpos[:2] - before[n]) > MAX_PUSH]
+
+        def go(goals, hopeless=lambda goal: False):
             nonlocal cmd
             for goal, seconds in goals:
                 a, b, n = cmd.copy(), np.asarray(goal, float), max(1, round(seconds * hz))
@@ -306,14 +360,16 @@ class RetrievalOracle(OraclePolicy):
                         if pair & self._robot_ids:
                             touched.update(names[p] for p in pair if p in names)
                 cmd = b.copy()
+                if hopeless(goal):
+                    break
             mujoco.mj_kinematics(m, d)
 
         before = {n: d.body(n).xpos[:2].copy() for n in start}
-        go(plan["pick"])
+        # most plans fail, so stop as soon as that is certain: a neighbour pushed away, or nothing between the closed jaws
+        go(plan["pick"], (lambda goal: pushed() or goal[5] == CLOSED and not self.env.sim.grasp_state(obj, d).is_grasping) if PLUSH else lambda goal: False)
         problem = self._lift_problem(d, obj, start)
-        pushed = [n for n in start if n != obj and np.linalg.norm(d.body(n).xpos[:2] - before[n]) > MAX_PUSH]
-        if problem is None and pushed:
-            problem = "pushes_neighbours:" + ",".join(pushed)
+        if (problem is None or PLUSH) and (moved := pushed()):
+            problem = "pushes_neighbours:" + ",".join(moved)
         if problem is None:
             go([*plan["place"], (REST, SECONDS["rest"]), (REST, SECONDS["settle"])])
             problem = self._place_problem(d, kind, obj)

@@ -5,6 +5,7 @@ import mujoco
 import numpy as np
 
 from plushbench.config import CONFIG, ROOT
+from plushbench.plush import DOLLS, add_doll
 from plushbench.sim import Sim
 
 # Dark values on purpose: the lighting brightens colours about 2.8x and clips at 1.
@@ -15,6 +16,9 @@ COLOR_KO = {"brown": "갈색", "blue": "파란", "pink": "분홍", "white": "흰
 KIND_KO = {"bear": "곰", "rabbit": "토끼", "duck": "오리", "frog": "개구리", "cube": "상자"}
 CATALOG = ["brown_bear", "blue_bear", "red_bear", "pink_rabbit", "white_rabbit", "purple_rabbit", "orange_duck",
            "white_duck", "blue_duck", "green_frog", "purple_frog", "orange_frog"]
+PLUSH = CONFIG.get("dolls")                                # the vinish.dev models; without it (legacy) the primitive dolls below
+if PLUSH:
+    CATALOG = list(DOLLS)
 DOLL_MASS = 0.03
 
 _ELL, _SPH, _BOX = mujoco.mjtGeom.mjGEOM_ELLIPSOID, mujoco.mjtGeom.mjGEOM_SPHERE, mujoco.mjtGeom.mjGEOM_BOX
@@ -44,6 +48,8 @@ def _details(kind):
 
 
 def describe(obj_id: str) -> tuple[str, str]:
+    if PLUSH and obj_id in DOLLS:
+        return DOLLS[obj_id][1:3]
     color, kind = obj_id.split("_")
     return f"{color} {kind}", f"{COLOR_KO[color]} {KIND_KO[kind]}"
 
@@ -85,10 +91,14 @@ def build_env(object_ids: list[str]) -> Sim:
         color, kind = oid.split("_")
         body = spec.worldbody.add_body(name=oid, pos=[0.2, 0, 0.05 + 0.05 * i])
         body.add_freejoint(name=f"{oid}_joint")
+        contact = dict(condim=6, friction=[1.5, 0.01, 0.002], priority=2, solref=[0.01, 1])
+        if PLUSH and kind != "cube":
+            add_doll(spec, body, oid, PLUSH["length"], DOLL_MASS, contact)
+            continue
         solid = [(_BOX, (0.015,) * 3, (0, 0, 0))] if kind == "cube" else _SOLID
         for k, (t, size, pos) in enumerate(solid):
             body.add_geom(name=f"{oid}_solid{k}", type=t, size=list(size), pos=list(pos), rgba=[*COLORS[color], 1],
-                          mass=DOLL_MASS / len(solid), condim=6, friction=[1.5, 0.01, 0.002], priority=2, solref=[0.01, 1])
+                          mass=DOLL_MASS / len(solid), **contact)
         for t, size, pos, rgb in ([] if kind == "cube" else _details(kind)):
             body.add_geom(type=t, size=list(size), pos=list(pos), rgba=[*(rgb or COLORS[color]), 1], contype=0,
                           conaffinity=0, mass=0)
@@ -109,36 +119,48 @@ def inside(box: dict, xy, margin: float = 0.0) -> bool:
             and not any(inside(cutout, xy, -margin) for cutout in box.get("exclude", [])))
 
 
+def _stays(sim: Sim, ids: list[str]) -> bool:
+    """A slow pile can pass the speed limit and still collapse later: load the poses like a reset does and wait."""
+    poses = {n: sim.object_qpos(n).copy() for n in ids}
+    set_objects(sim, poses)
+    sim.step(int(3.0 / sim.model.opt.timestep))
+    moved = max(np.linalg.norm(sim.object_qpos(n)[:3] - poses[n][:3]) for n in ids)
+    set_objects(sim, poses)
+    return moved < 0.003
+
+
 def generate_scene(level: int, seed: int, objects: list[str] | None = None) -> dict:
     """Drop dolls into the tray, let them settle, store the settled poses."""
     tray, rng = CONFIG["tray"], np.random.default_rng(seed)
     n = CONFIG["levels"][str(level)]
     ids = objects or [str(s) for s in rng.choice(CATALOG, n, replace=False)]
     sim = build_env(ids)
-    lo = np.array(tray["center"]) - np.array(tray["half"]) + 0.03
-    hi = np.array(tray["center"]) + np.array(tray["half"]) - 0.03
+    # half a doll from the walls, layers that do not start inside each other, separated dolls that do not touch
+    margin, layer, apart, first = (PLUSH["length"] / 2, 0.7 * PLUSH["length"], PLUSH["length"], PLUSH["length"] / 3) if PLUSH else (0.03, 0.03, 0.06, 0.02)
+    lo = np.array(tray["center"]) - np.array(tray["half"]) + margin
+    hi = np.array(tray["center"]) + np.array(tray["half"]) - margin
     for _ in range(50):
         sim.reset()
         xy = rng.uniform(lo, hi, (len(ids), 2))
         for i in range(len(xy)):
             for _ in range(10000):
-                if inside(tray, xy[i], margin=0.03):
+                if inside(tray, xy[i], margin=margin):
                     break
                 xy[i] = rng.uniform(lo, hi)
             else:
                 raise RuntimeError("the tray has no usable spawn region with the requested margin")
-        while level == 2 and min(np.linalg.norm(a - b) for i, a in enumerate(xy) for b in xy[:i]) < 0.06:
+        while level == 2 and min(np.linalg.norm(a - b) for i, a in enumerate(xy) for b in xy[:i]) < apart:
             xy = rng.uniform(lo, hi, (len(ids), 2))
-            if not all(inside(tray, p, margin=0.03) for p in xy):
+            if not all(inside(tray, p, margin=margin) for p in xy):
                 # Keep invalid samples in the loop rather than accepting points in the bin cutout.
                 xy[:] = lo
         for i, oid in enumerate(ids):
             yaw = rng.uniform(-np.pi, np.pi)
-            z = tray.get("floor_z", 0.0) + (0.02 if level <= 2 else 0.03 + 0.03 * i)
+            z = tray.get("floor_z", 0.0) + (first if level <= 2 else 0.03 + layer * i)
             sim.object_qpos(oid)[:] = [*xy[i], z, np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)]
         sim.step(int(4.0 / sim.model.opt.timestep))
         bodies = [sim.data.body(o) for o in ids]
-        if all(inside(tray, b.xpos) and b.xpos[2] < 0.08 and np.linalg.norm(b.cvel[3:]) < 0.01 for b in bodies):
+        if all(inside(tray, b.xpos) and b.xpos[2] < 0.08 and np.linalg.norm(b.cvel[3:]) < 0.01 for b in bodies) and (not PLUSH or _stays(sim, ids)):
             break
     else:
         raise RuntimeError(f"no settled scene for level {level} seed {seed}")

@@ -83,13 +83,13 @@ def test_common_environment_is_the_default_with_complete_disjoint_scene_lists():
     env = {k: v for k, v in os.environ.items() if k != "PLUSHBENCH_ENV_CONFIG"} | {"PYTHONPATH": str(ROOT / "src")}
     out = subprocess.run([sys.executable, "-c", "import json; " + code], env=env, capture_output=True, text=True, check=True).stdout
     profile, data, runs, weights, *lists = json.loads(out)
-    assert profile == data == runs == "pdf_real_setup_v1" and weights == "weights"
+    assert profile == data == runs == "pdf_real_setup_v2" and weights == "weights"
     assert [n for n, _ in lists] == [100, 30, 50]
     ids = [i for _, scenes in lists for i in scenes]
     assert len(ids) == len(set(ids))
 
 
-@pytest.mark.parametrize("split, scene, target, kinds", [("val", "L1_s11000", "green_frog", ["retrieve"]), ("fresh", "L3_s33001", "pink_rabbit", ["clear", "retrieve"])])
+@pytest.mark.parametrize("split, scene, target, kinds", [("val", "L1_s11000", "orange_fox", ["retrieve"]), ("train", "L4_s4001", "green_dinosaur", ["clear", "retrieve"])])
 def test_oracle_passes_the_high_walls(split, scene, target, kinds):
     code = "from plushbench.env import PlushEnv; from plushbench.evaluate import *; e = PlushEnv(render=False); " \
            f"r = rollout(e, make_policy('oracle_v2', e), load_manifest('{split}')['scenes']['{scene}'], '{target}')[0]; " \
@@ -101,7 +101,7 @@ def test_oracle_passes_the_high_walls(split, scene, target, kinds):
 @pytest.mark.parametrize("name, content", [("L1_s11000_red_bear.json", {"policy": "x"}), ("results.json", {"config": {}})])
 def test_results_of_the_legacy_environment_are_not_continued(tmp_path, monkeypatch, name, content):
     import plushbench.evaluate as evaluation
-    monkeypatch.setattr(evaluation, "PROFILE", "pdf_real_setup_v1")
+    monkeypatch.setattr(evaluation, "PROFILE", "pdf_real_setup_v2")
     monkeypatch.setattr(evaluation, "load_manifest", lambda split: {"scenes": {}, "episodes": []})
     (tmp_path / name).write_text(json.dumps(content))
     with pytest.raises(ValueError, match="profile mismatch"):

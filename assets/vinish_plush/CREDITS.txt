@@ -1,0 +1,15 @@
+"Bunny Plush" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Dinosaur Plush" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Elephant Plush" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Fox Plush" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Giant Teddy Bear" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Octopus Plush" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Panda Plush" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Patchwork Teddy Bear" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Penguin Plush" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Sleepy Cat Plush" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Unicorn Plush" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+"Whale Plush" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+
+Licence: https://creativecommons.org/licenses/by/4.0/
+The .glb files are unchanged. The simulator scales and turns the models and uses one colour per triangle; collision.json (ellipsoids) was fitted to them by scripts/fit_plush.py.

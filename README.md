@@ -10,7 +10,7 @@
 
 - 이 문서의 2026-12-26 결과는 모두 **옛 환경**(`configs/env.toml`)에서 나왔습니다. 새 결과와 비교하지 마세요.
 - 옛 실험을 재현하려면 명령 앞에 `PLUSHBENCH_ENV_CONFIG=configs/env.toml`을 붙입니다 (PowerShell: `$env:PLUSHBENCH_ENV_CONFIG = "configs/env.toml"`).
-- 새 환경의 시범·데이터셋·체크포인트는 `<data|runs|backup>/pdf_real_setup_v1/`에 따로 저장됩니다. 다른 환경의 결과 폴더를 `--out`으로 주면 오류로 멈춥니다.
+- 새 환경의 시범·데이터셋·체크포인트는 `<data|runs|backup>/pdf_real_setup_v2/`에 따로 저장됩니다. 다른 환경의 결과 폴더를 `--out`으로 주면 오류로 멈춥니다.
 
 ## 현재 상태 (2026-12-26, 옛 환경)
 
@@ -108,7 +108,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 |---|---|---|
 | M0 의존성·로봇·제어 방식 | 임시 선택으로 완료 | 아래 표. 장비·일정은 팀 확인 필요 |
 | M1–M3 장면, 집기·배출, 리셋·판정·로그 | 완료 | `tests/test_env.py` |
-| M4 복수 인형·배치 목록 | 완료 (강체 근사) | `configs/scenes/pdf_real_setup_v1/`: 인형 12종, 4개 수준 |
+| M4 복수 인형·배치 목록 | 완료 (강체 근사) | `configs/scenes/pdf_real_setup_v2/`: 인형 12종, 4개 수준 |
 | M5 시범 수집·재생 | **파일럿 23건 완료. Colab에서 10건 복구. 100건 수집은 미완료** | `scripts/collect.py`, `scripts/replay.py`, [docs/demonstrations.md](docs/demonstrations.md) |
 | M6 첫 VLA (SmolVLA) | **소규모 학습과 val 평가 완료 (옛 환경, 1/30)** | [실험 기록](docs/experiments/2026-12-26-smolvla.md) |
 | M7 다른 세 VLA | **연결 코드 완료, 실제 가중치 실행 전** | 아래 검증 표 |
