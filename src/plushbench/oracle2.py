@@ -33,6 +33,7 @@ OPENINGS = (0.7, 0.5)
 # on the gripper model 20 mm above the tips. The fixed jaw is 20 mm from the grasp frame.
 WIDTHS = {0.5: 0.050, 0.7: 0.062, 0.9: 0.078}
 FIXED_JAW, CLEARANCE, FINGER = 0.020, 0.006, 0.009
+HEIGHTS = (-0.008, 0.0, 0.008)             # grasp heights from the centre of the doll (m); the low ones hold better on the way
 _k = np.arange(150) + 0.5
 _z, _turn = 1 - _k / 75, np.pi * (1 + 5 ** 0.5) * _k
 SPHERE = np.stack([np.cos(_turn) * np.sqrt(1 - _z ** 2), np.sin(_turn) * np.sqrt(1 - _z ** 2), _z], 1)      # even points on a unit sphere
@@ -188,6 +189,11 @@ class RetrievalOracle(OraclePolicy):
                 break
             for error in ERRORS:
                 problem, culprits = self._try_on_copy(kind, obj, plan, error)
+                if PLUSH and kind == "clear" and problem == "placed_outside" and error is ERRORS[0]:      # it rolled after the release: aim that much to the other side, once
+                    miss = self._scratch.body(obj).xpos[:2] - self._free_spot()
+                    again = self._plan(obj, kind, grasp, miss) if np.linalg.norm(miss) < PLUSH["length"] else None
+                    if again:
+                        plan, (problem, culprits) = again, self._try_on_copy(kind, obj, again, error)
                 if problem:
                     break
             if problem is None:
@@ -249,27 +255,30 @@ class RetrievalOracle(OraclePolicy):
 
     def _fitted(self, obj, pos, natural):
         """[(yaw, xy, z, openings, penalty)]: the fixed jaw just outside the doll, only where the open gripper is wide enough."""
-        points, out, z = self._surface(obj), [], max(GRASP_Z, pos[2] - 0.008)
+        points, out = self._surface(obj), []
+        heights = list(dict.fromkeys(max(GRASP_Z, pos[2] + h) for h in HEIGHTS))
         for yaw in (wrap_pi(natural + turn) for turn in YAWS):
             closing, along = np.array([np.cos(yaw), np.sin(yaw)]), np.array([-np.sin(yaw), np.cos(yaw)])
             u, v = (points[:, :2] - pos[:2]) @ closing, (points[:, :2] - pos[:2]) @ along
             for shift in (0.0, 0.009, -0.009, 0.018, -0.018):
-                between = u[(abs(v - shift) < FINGER) & (points[:, 2] > z - 0.003)]
-                if len(between) < 5 or not between.min() < 0 < between.max():
-                    continue
-                width = float(np.ptp(between))
-                openings = [o for o, free in WIDTHS.items() if free >= width + 1.5 * CLEARANCE][:2]
-                if openings:
-                    xy = pos[:2] + shift * along + (between.min() - CLEARANCE + FIXED_JAW) * closing
-                    out.append((yaw, xy, z, openings, 200 * width + 100 * abs(shift) + 200 * abs(between.min() + between.max())))
+                for k, z in enumerate(heights):
+                    between = u[(abs(v - shift) < FINGER) & (points[:, 2] > z - 0.003)]
+                    if len(between) < 5 or not between.min() < 0 < between.max():
+                        continue
+                    width = float(np.ptp(between))
+                    openings = [o for o, free in WIDTHS.items() if free >= width + 1.5 * CLEARANCE][:2]
+                    if openings:
+                        xy = pos[:2] + shift * along + (between.min() - CLEARANCE + FIXED_JAW) * closing
+                        out.append((yaw, xy, z, openings, 200 * width + 100 * abs(shift) + 200 * abs(between.min() + between.max()) + 2 * k))
         return out
 
-    def _plan(self, obj, kind, g):
+    def _plan(self, obj, kind, g, miss=(0, 0)):
         """Waypoints [(joint goal, seconds)] or None when the place is out of reach."""
         path, opening, s = g["path"], g["opening"], SECONDS
         spot, z = (np.array(CONFIG["bin"]["center"]), CONFIG.get("oracle", {}).get("bin_drop_z", 0.065)) if kind == "retrieve" else (self._free_spot(), self._held_height(obj, g) if PLUSH else 0.028)
         if spot is None:
             return None
+        spot = spot - miss
         turn = self._azimuth(spot) - self._azimuth(self.ik.forward(g["hover"])[0][:2])
         q = np.array(g["hover"])
         q[0] = -self._azimuth(spot)                        # turn only the base, so the doll is not swung around
@@ -309,9 +318,14 @@ class RetrievalOracle(OraclePolicy):
         if not CONFIG["safe_area"].get("enabled", True):
             return None
         area, dolls = CONFIG["safe_area"], [self.env.sim.data.body(n).xpos[:2] for n in self.env.sim.object_names]
+        if PLUSH:                                          # the ends first, then the widest gap: dolls land up to 25 mm off, and three must fit
+            spots = [np.array(area["center"]) + [x, y] for x in np.linspace(-1, 1, 9) * (area["half"][0] - 0.015) for y in (0.0, 0.012, -0.012)]
+            room = [min(np.linalg.norm(s - p) for p in dolls) for s in spots]
+            fits = [(abs(s[0] - area["center"][0]) > 0.06, r - 2 * abs(s[1] - area["center"][1]), -i) for i, (s, r) in enumerate(zip(spots, room)) if r > 0.6 * PLUSH["length"]]
+            return spots[-max(fits)[2]] if fits else None
         spots = [np.array([area["center"][0] + x * (area["half"][0] - 0.02), area["center"][1]]) for x in np.linspace(-1, 1, 7)]
         room = [min(np.linalg.norm(s - p) for p in dolls) for s in spots]
-        return spots[int(np.argmax(room))] if max(room) > (0.8 * PLUSH["length"] if PLUSH else 0.045) else None
+        return spots[int(np.argmax(room))] if max(room) > 0.045 else None
 
     # ------------------------------------------------------------------ checks, the same on the copy and in reality
     def _heights(self, d):
