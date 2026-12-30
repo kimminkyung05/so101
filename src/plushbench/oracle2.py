@@ -5,6 +5,7 @@ Its results are those of a reference controller with privileged information, nev
 
 observe (arm at rest, exact poses) -> can the target be grasped directly? -> if not, choose one doll in the way ->
 pick it, put it in the safe area, return, let the scene settle -> observe again -> ... -> target into the bin
+If nothing can be picked up, the plush profile sweeps a doll aside with the open gripper, when a copy shows that this frees the target.
 
 lookahead=True : a plan is first tried on a COPY of the simulator state and executed only if it works there, also with small arm
                  errors. Without the errors nearly every scene had some lucky grasp, even under another doll: useless as a demonstration.
@@ -40,6 +41,8 @@ _z, _turn = 1 - _k / 75, np.pi * (1 + 5 ** 0.5) * _k
 SPHERE = np.stack([np.cos(_turn) * np.sqrt(1 - _z ** 2), np.sin(_turn) * np.sqrt(1 - _z ** 2), _z], 1)      # even points on a unit sphere
 CHECKED = 40                               # plans tried on the copy before a doll counts as "no working grasp found"
 MAX_CLEARED = 3                            # dolls moved aside per episode, each at most once
+MAX_PUSHES = 2                             # sweeps with the open gripper per episode, only when nothing can be picked up
+PUSH_SECONDS = {"hover": 1.3, "down": 0.6, "sweep": 1.05, "up": 0.5, "rest": 1.0, "settle": 0.4}
 MAX_TRIES = 2                              # picks of the same doll
 SECONDS = {"hover": 1.5, "down": 1.0, "close": 0.6, "hold": 0.2, "up": 1.0, "carry": 2.8 if "bin_lift_z" in CONFIG.get("oracle", {}) else 1.8, "lower": 0.5, "open": 0.5, "leave": 0.5, "rest": 1.2, "settle": 0.4}
 if PLUSH:                                  # 8.8 s instead of 10.7 s per doll: moving three away and fetching the target fits into 40 s
@@ -55,13 +58,18 @@ def clear_instruction(obj: str) -> dict:
     return {"en": f"Pick up the {en} and put it in the marked area next to the tray.", "ko": f"{ko} 인형을 집어서 트레이 옆 표시된 곳에 놓아줘."}
 
 
+def push_instruction(obj: str) -> dict:
+    en, ko = describe(obj)
+    return {"en": f"Push the {en} aside.", "ko": f"{ko} 인형을 옆으로 밀어줘."}
+
+
 class RetrievalOracle(OraclePolicy):
     privileged = True
 
     def __init__(self, env, lookahead: bool = True):
         super().__init__(env)
         self.lookahead, self.name = lookahead, "oracle_v2" if lookahead else "oracle_v2_no_lookahead"
-        self.settings = {"lookahead": lookahead, "max_cleared": MAX_CLEARED, "max_tries_per_doll": MAX_TRIES, "plans_checked": CHECKED if lookahead else 0}
+        self.settings = {"lookahead": lookahead, "max_cleared": MAX_CLEARED, "max_tries_per_doll": MAX_TRIES, "max_pushes": MAX_PUSHES if PLUSH and lookahead else 0, "plans_checked": CHECKED if lookahead else 0}
 
     def reset(self):
         self._gen, self.segments, self.stop_reason, self._step = None, [], None, 0
@@ -94,11 +102,11 @@ class RetrievalOracle(OraclePolicy):
                 self.segments.append({"kind": "give_up", "object": None, "start": self._step, "end": self._step, "outcome": self.stop_reason, "decision": observed})
                 return
             kind, obj, plan = choice
-            seg = {"kind": kind, "object": obj, "instruction": instruction(obj) if kind == "retrieve" else clear_instruction(obj), "start": self._step,
+            seg = {"kind": kind, "object": obj, "instruction": {"retrieve": instruction, "clear": clear_instruction, "push": push_instruction}[kind](obj), "start": self._step,
                    "after_failure": bool(self.segments) and self.segments[-1]["outcome"] != "success", "decision": observed, "before": self._scene(target, obj)}
             self.segments.append(seg)
             seg["outcome"] = "interrupted"                 # stays if the episode ends inside this segment
-            tries[obj] += 1
+            tries[obj] += kind != "push"
             seg["outcome"] = yield from self._execute(kind, obj, plan)
             if kind == "clear" and seg["outcome"] == "success":
                 moved.append(obj)
@@ -112,6 +120,10 @@ class RetrievalOracle(OraclePolicy):
     def _execute(self, kind, obj, plan):
         """One pick and place on the real simulator state. Returns success or what went wrong, always with the arm back at rest."""
         sim, start = self.env.sim, self._heights(self.env.sim.data)
+        if kind == "push":
+            for goal, seconds in plan["push"]:
+                yield from self._move(goal, seconds)
+            return self._lost(sim.data) or "success"
         for goal, seconds in plan["pick"]:
             yield from self._move(goal, seconds)
         problem = self._lift_problem(sim.data, obj, start)
@@ -158,6 +170,10 @@ class RetrievalOracle(OraclePolicy):
                     return ("clear", n, other), {**seen, "conclusion": "clear_first", "chosen_because": why, "clear_plans": info}
         if plan and tries[target] < MAX_TRIES:             # nothing can be moved away, but a direct plan exists
             return ("retrieve", target, plan), {**seen, "conclusion": "direct_grasp_as_last_resort"}
+        if PLUSH and self.lookahead and sum(s["kind"] == "push" for s in self.segments) < MAX_PUSHES and time_left >= sum(PUSH_SECONDS.values()) + need:
+            for n in [n for n in sorted(in_the_way, key=lambda n: (-in_the_way[n], n)) if n not in moved][:2] or [target]:
+                if push := self._push(n, target, tries[target]):
+                    return ("push", n, push), {**seen, "conclusion": "push_aside"}
         return None, {**seen, "conclusion": "no_working_grasp_of_target" if not free else "nothing_in_the_way_can_be_moved" if can_clear else "clearing_budget_used_up"}
 
     def _resting_on(self, target) -> list[str]:
@@ -203,6 +219,43 @@ class RetrievalOracle(OraclePolicy):
             reasons[problem.split(":")[0]] += 1
             blockers.update(sorted(set(near) | set(culprits)))       # sorted: the order of a set differs between processes
         return chosen, {**info, "plans_checked": checked, "rejected": dict(reasons), "in_the_way": dict(blockers)}
+
+    def _push(self, obj, target, failed_before):
+        """First sweep that loses no doll under any arm error and after which the target can be picked up, seen on a copy."""
+        sim = self.env.sim
+        real, p, natural = sim.data, sim.data.body(obj).xpos.copy(), self._azimuth(sim.data.body(obj).xpos[:2]) + np.pi / 2
+        for angle in np.arange(8) * np.pi / 4:
+            way = np.array([np.cos(angle), np.sin(angle)])
+            yaw = min((angle + np.pi / 2, angle - np.pi / 2), key=lambda y: abs(wrap_pi(y - natural)))      # both jaws side by side, like a rake
+            for up, far in ((0.0, 0.06), (0.015, 0.09)):
+                z, q, path = max(GRASP_Z, p[2] + up), None, []
+                for s, h in ((0, 0.05), (0, 0), (far / 3, 0), (2 * far / 3, 0), (far, 0), (far, 0.06)):
+                    ik = self.ik.solve([*(p[:2] + (s - 0.045) * way), z + h], top_down_rotation(yaw), q, restarts=2 if q is None else 0, max_iters=120, **self._tilted())
+                    if not ik.success:
+                        break
+                    q = ik.qpos
+                    path.append([*q, OPEN])
+                if len(path) < 6:
+                    continue
+                t = PUSH_SECONDS
+                push = [*zip(path, (t["hover"], t["down"], *[t["sweep"] / 3] * 3, t["up"])), (REST, t["rest"]), (REST, t["settle"])]
+                after = None
+                for error in ERRORS:
+                    d = self._sweep_on_copy(push, error)
+                    if self._lost(d):
+                        break
+                    after = after or d
+                else:
+                    if np.linalg.norm(after.body(obj).xpos[:2] - p[:2]) < 0.008:
+                        continue
+                    try:
+                        sim.data = after                   # look at the expected result with the usual checks; the real state is not touched
+                        plan, _ = self._best(target, "retrieve", failed_before, limit=16)
+                    finally:
+                        sim.data = real
+                    if plan:
+                        return {"push": push, "grasp": {"angle": round(float(angle), 3), "z": round(float(z), 4), "distance": far}}
+        return None
 
     # ------------------------------------------------------------------ geometry
     def _grasps(self, obj):
@@ -354,6 +407,29 @@ class RetrievalOracle(OraclePolicy):
             return "another_doll_in_bin"
         lost = [n for n, p in at.items() if n != obj and not (inside(CONFIG["tray"], p, -0.005) or inside(CONFIG["safe_area"], p, -0.01))]
         return "pushed_out_of_tray:" + ",".join(lost) if lost else None
+
+    def _lost(self, d):
+        """Dolls that are in the bin or outside of the tray and the clearing area."""
+        at = {n: d.body(n).xpos for n in self.env.sim.object_names}
+        lost = [n for n, p in at.items() if inside(CONFIG["bin"], p) or p[2] < 0 or not (inside(CONFIG["tray"], p, -0.005) or inside(CONFIG["safe_area"], p, -0.01))]
+        return "pushed_out_of_tray:" + ",".join(lost) if lost else None
+
+    def _sweep_on_copy(self, push, error):
+        """State after the waypoints, with the common controller's rate limit."""
+        m, d, hz, act = self.env.sim.model, mujoco.MjData(self.env.sim.model), CONFIG["control_hz"], self.env.sim.act
+        mujoco.mj_copyData(d, m, self.env.sim.data)
+        a, dmax, n_sub = self.cmd.copy(), CONFIG["max_joint_speed"] / hz, round(1 / hz / m.opt.timestep)
+        for goal, seconds in push:
+            n = max(1, round(seconds * hz))
+            for i in range(1, n + 1):
+                s, prev = i / n, d.ctrl[act].copy()
+                want = np.clip(np.clip(a + (np.asarray(goal) - a) * s * s * (3 - 2 * s) + error, prev - dmax, prev + dmax), self.env.limits[:, 0], self.env.limits[:, 1])
+                for k in range(1, n_sub + 1):
+                    d.ctrl[act] = prev + (want - prev) * k / n_sub
+                    mujoco.mj_step(m, d)
+            a = np.asarray(goal, float)
+        mujoco.mj_forward(m, d)
+        return d
 
     def _try_on_copy(self, kind, obj, plan, error):
         """Runs the plan on a copy of the simulator state, with the common controller's rate limit. (problem or None, other dolls involved)"""

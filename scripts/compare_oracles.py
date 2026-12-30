@@ -9,7 +9,7 @@ from pathlib import Path
 
 def cell(r: dict) -> str:
     if "segments" in r:
-        steps = " → ".join(("치움 " if s["kind"] == "clear" else "회수 ") + s["object"] + ("" if s["outcome"] == "success" else f" ({s['outcome'].split(':')[0]})") for s in r["segments"] if s["object"])
+        steps = " → ".join({"clear": "치움 ", "push": "밀기 "}.get(s["kind"], "회수 ") + s["object"] + ("" if s["outcome"] == "success" else f" ({s['outcome'].split(':')[0]})") for s in r["segments"] if s["object"])
     else:
         steps = ""
     result = "성공" if r["success"] else f"**실패** {r.get('give_up_reason') or r['termination']}"

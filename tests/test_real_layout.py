@@ -89,7 +89,7 @@ def test_common_environment_is_the_default_with_complete_disjoint_scene_lists():
     assert len(ids) == len(set(ids))
 
 
-@pytest.mark.parametrize("split, scene, target, kinds", [("val", "L1_s11000", "orange_fox", ["retrieve"]), ("train", "L4_s4001", "green_dinosaur", ["clear", "retrieve"]), ("train", "L4_s4002", "purple_octopus", ["clear", "retrieve"])])
+@pytest.mark.parametrize("split, scene, target, kinds", [("val", "L1_s11000", "orange_fox", ["retrieve"]), ("train", "L4_s4001", "green_dinosaur", ["clear", "retrieve"]), ("train", "L4_s4002", "purple_octopus", ["clear", "retrieve"]), ("train", "L3_s3006", "beige_bear", ["push", "retrieve"])])
 def test_oracle_passes_the_high_walls(split, scene, target, kinds):
     code = "from plushbench.env import PlushEnv; from plushbench.evaluate import *; e = PlushEnv(render=False); " \
            f"r = rollout(e, make_policy('oracle_v2', e), load_manifest('{split}')['scenes']['{scene}'], '{target}')[0]; " \

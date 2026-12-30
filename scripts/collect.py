@@ -49,7 +49,7 @@ def report(results: list[dict], lists: dict) -> str:
             out = f"{sum(n in why for n in names)}" + (": " + ", ".join(f"{a} {b}" for a, b in reasons.items()) if reasons else "")
             lines.append(f"| {k} | {v} | {len(rs)} | {sum(r['success'] for r in rs)} | {sum(n in adopted for n in names)} | {out} |")
     lines += ["", "| subtask | recorded | adopted | failure | recovery | excluded |", "|---|---|---|---|---|---|"]
-    for kind in ("clear", "retrieve"):
+    for kind in ("clear", "push", "retrieve"):
         n = {role: sum(i["view"] == "subtask" and i["kind"] == kind and i.get("role", name) == role for name in lists for i in lists[name]) for role in ("training", "failure", "recovery", "excluded")}
         lines.append(f"| {kind} | {sum(n.values())} | {n['training']} | {n['failure']} | {n['recovery']} | {n['excluded']} |")
     outcomes = Counter(f"{s['kind']}: {s['outcome'].split(':')[0]}" for r in results for s in r["segments"])
