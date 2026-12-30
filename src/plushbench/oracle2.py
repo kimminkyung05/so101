@@ -34,6 +34,7 @@ OPENINGS = (0.7, 0.5)
 WIDTHS = {0.5: 0.050, 0.7: 0.062, 0.9: 0.078}
 FIXED_JAW, CLEARANCE, FINGER = 0.020, 0.006, 0.009
 HEIGHTS = (-0.008, 0.0, 0.008)             # grasp heights from the centre of the doll (m); the low ones hold better on the way
+TILTS = (0.0, 0.35, -0.35, 0.6, -0.6)      # hand leaning towards or away from the robot (rad): upright it hits the walls next to dolls at the edge
 _k = np.arange(150) + 0.5
 _z, _turn = 1 - _k / 75, np.pi * (1 + 5 ** 0.5) * _k
 SPHERE = np.stack([np.cos(_turn) * np.sqrt(1 - _z ** 2), np.sin(_turn) * np.sqrt(1 - _z ** 2), _z], 1)      # even points on a unit sphere
@@ -224,27 +225,33 @@ class RetrievalOracle(OraclePolicy):
                     p = pos + shift * axis
                     xy = p[:2] + GRASP_OFFSET * np.array([np.cos(yaw), np.sin(yaw)])
                     candidates.append((yaw, xy, max(GRASP_Z, p[2] - 0.004), OPENINGS, 12 * off + 30 * abs(shift)))
-        for yaw, xy, z, openings, awkward in candidates:
-            rot = top_down_rotation(yaw)
-            low = self.ik.solve([*xy, z], rot, restarts=0, max_iters=80, **STRICT)
-            if not low.success:
-                continue
-            path = [low.qpos]
-            for h in np.linspace(z, z + 0.045, 4)[1:]:
-                path.append(self.ik.solve([*xy, h], rot, path[-1], restarts=0, max_iters=80, **RELAXED).qpos)
-            # above a pile the usual heights would lower the lifted doll again; there the gripper may tilt
-            heights = [(h, RELAXED) for h in HOVER_Z] if not PLUSH else [(h, tol) for tol in (RELAXED, self._tilted()) for h in (z + 0.060, z + 0.050) if h > HOVER_Z[-1]] + [(h, RELAXED) for h in HOVER_Z if h > z + 0.045]
-            hover = next((r.qpos for h, tol in heights if (r := self.ik.solve([*xy, h], rot, path[-1], restarts=0, max_iters=80, **tol)).success), None)
-            if hover is None:
-                continue
-            for opening in openings:
-                hits = [h for q in path for h in self._collisions(q, opening)]
-                hits += [h for g in np.arange(opening - 0.1, 0.2, -0.1) for h in self._collisions(path[0], g, (obj,))]
-                names = set(sim.object_names)
-                rigid = sum(not (set(h) & names) for h in hits)
-                near = sorted({n for h in hits for n in h if n in names and n != obj})
-                cost = 100 * rigid + 5 * sum(obj in h for h in hits) + 4 * len(near) + len(hits) + awkward + abs(wrap_pi(yaw - natural)) + (opening < 0.6) * 0.2
-                found.append((cost, len(found), {"opening": opening, "yaw": yaw, "hover": hover, "path": path[::-1], "z": z}, near))
+        for tilt in TILTS if PLUSH else (0.0,):
+            if sum(cost < 100 for cost, *_ in found) >= 10:      # enough grasps that miss the walls
+                break
+            away, s, c = self._azimuth(pos[:2]), np.sin(tilt), np.cos(tilt)
+            turn = np.array([[np.cos(away), -np.sin(away), 0], [np.sin(away), np.cos(away), 0], [0, 0, 1]])
+            lean = turn @ np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]) @ turn.T
+            for yaw, xy, z, openings, awkward in candidates:
+                rot = lean @ top_down_rotation(yaw)
+                low = self.ik.solve([*xy, z], rot, restarts=0, max_iters=80, **STRICT)
+                if not low.success:
+                    continue
+                path = [low.qpos]
+                for h in np.linspace(z, z + 0.045, 4)[1:]:
+                    path.append(self.ik.solve([*xy, h], rot, path[-1], restarts=0, max_iters=80, **RELAXED).qpos)
+                # above a pile the usual heights would lower the lifted doll again; there the gripper may tilt
+                heights = [(h, RELAXED) for h in HOVER_Z] if not PLUSH else [(h, tol) for tol in (RELAXED, self._tilted()) for h in (z + 0.060, z + 0.050) if h > HOVER_Z[-1]] + [(h, RELAXED) for h in HOVER_Z if h > z + 0.045]
+                hover = next((r.qpos for h, tol in heights if (r := self.ik.solve([*xy, h], rot, path[-1], restarts=0, max_iters=80, **tol)).success), None)
+                if hover is None:
+                    continue
+                for opening in openings:
+                    hits = [h for q in path for h in self._collisions(q, opening)]
+                    hits += [h for g in np.arange(opening - 0.1, 0.2, -0.1) for h in self._collisions(path[0], g, (obj,))]
+                    names = set(sim.object_names)
+                    rigid = sum(not (set(h) & names) for h in hits)
+                    near = sorted({n for h in hits for n in h if n in names and n != obj})
+                    cost = 100 * rigid + 5 * sum(obj in h for h in hits) + 4 * len(near) + len(hits) + awkward + 10 * abs(tilt) + abs(wrap_pi(yaw - natural)) + (opening < 0.6) * 0.2
+                    found.append((cost, len(found), {"opening": opening, "yaw": yaw, "hover": hover, "path": path[::-1], "z": z}, near))
         return sorted(found, key=lambda f: f[:2])
 
     def _surface(self, obj) -> np.ndarray:
