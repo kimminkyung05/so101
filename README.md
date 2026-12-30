@@ -92,7 +92,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 
 **시범 10건으로 전체 연결 검증 (성능 평가 아님, [2000스텝 실험](docs/experiments/2026-12-26-smolvla.md)의 재현 명령도 아님):** `python scripts/pipeline.py --model smolvla --paths configs/paths/colab.toml --demo-limit 10`은 시범 생성 → 재생 검증 → 변환 → 실제 가중치 2스텝 학습 → 3초 폐루프까지만 실행합니다. 본 학습용 시범(`demos/train`)에 완료된 에피소드가 있으면 검사한 뒤 복사해 쓰고, 부족한 만큼만 만듭니다. 시범·데이터셋·체크포인트는 `connection_10` 폴더에 따로 저장됩니다. 시범 생성은 중단해도 같은 명령으로 이어집니다. 단, Colab 런타임이 삭제되면 그 안의 시범도 사라집니다.
 
-**시범 10건으로 소규모 학습 (SmolVLA):** 위 명령에 `--fit --out <폴더>`를 더하면 2000스텝을 실제로 학습하고(`model.toml`의 `[fit]`), 학습에 쓴 장면 10건과 `val` 30건을 원래 종료 조건까지 평가합니다.
+**시범 10건으로 소규모 학습 (SmolVLA):** 위 명령에 `--fit --out <폴더>`를 더하면 10,000스텝을 실제로 학습하고(`model.toml`의 `[fit]`), 학습에 쓴 장면 10건과 `val` 30건을 원래 종료 조건까지 평가합니다.
 
 **중단된 평가 이어가기:** 같은 `--out` 폴더로 다시 실행하면, 같은 체크포인트와 설정으로 끝낸 에피소드는 그대로 쓰고 나머지만 실행합니다. 이 기능이 생기기 전의 결과 폴더에는 적용되지 않습니다.
 
