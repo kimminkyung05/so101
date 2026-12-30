@@ -21,6 +21,11 @@ KINDS = {"pretrained_base": "official weights without any fine-tuning on this ta
          "unknown": "checkpoint without a record of its training"}
 
 
+def scene_type(r: dict) -> str:
+    """One doll, or several: every scene with more than one doll counts as a cluster."""
+    return "single" if r["level"] == 1 else "cluster"
+
+
 def occlusion_level(external: dict, bounds: dict) -> str:
     """Severity of S = 1 - visibility in the external camera. Bounds come from the train list, never from results."""
     if external["status"] != "ok":
@@ -78,10 +83,10 @@ def compute(record: dict) -> dict:
         return round(1000 * float(np.median(v)), 1) if v else None
 
     if invalid:
-        sr, grasp = {"all": None, "level": None, "occlusion": None}, _unsupported(invalid)
+        sr, grasp = {"all": None, "scene": None, "occlusion": None}, _unsupported(invalid)
     else:
         sr = {"all": _rate(results),
-              "level": {str(k): _rate([r for r in results if r["level"] == k]) for k in sorted({r["level"] for r in results})},
+              "scene": {k: _rate([r for r in results if scene_type(r) == k]) for k in ("single", "cluster")},
               "occlusion": {k: _rate([r for r in results if r["occlusion"] == k]) for k in OCCLUSION}}
         grasp = ({"supported": True, "all_dolls": grasping_sr(results, False), "target_doll": grasping_sr(results, True)}
                  if record["config"]["grasp_events"]["validated"] else _unsupported("grasp event detection is not validated yet"))
@@ -107,20 +112,20 @@ def summarize(record: dict) -> str:
     if m["valid_evaluation"] and not m["episodes"]["full_list"]:
         lines += [f"Partial list: {len(results)} of {m['episodes']['in_split']} episodes. Do not compare with a full evaluation.", ""]
     if m["valid_evaluation"]:
-        groups = [("all", sr["all"]), *((f"level {k}", v) for k, v in sr["level"].items()), *((f"occlusion {k}", v) for k, v in sr["occlusion"].items())]
+        groups = [("all", sr["all"]), *sr["scene"].items(), *((f"occlusion {k}", v) for k, v in sr["occlusion"].items())]
         lines += ["| episodes | successes / episodes | Task SR |", "|---|---|---|"]
         lines += [f"| {name} | {v['successes']}/{v['episodes']} | {'-' if v['rate'] is None else format(v['rate'], '.1%')} |" for name, v in groups]
     else:
         lines += [f"null: {m['invalid_reason']}. {len(results)} episode(s) executed, 0 valid for evaluation."]
     lines += ["", "## Our own diagnostics (not from a paper)", "", ", ".join(f"{k} {v}" for k, v in m["diagnostics"].items())]
     if m["valid_evaluation"]:
-        lines += ["", "| level | selected | lifted | transported | median sim time (success) | failures |", "|---|---|---|---|---|---|"]
-        for lv in [*sorted({r["level"] for r in results}), "all"]:
-            rs = [r for r in results if lv in ("all", r["level"])]
+        lines += ["", "| scene | selected | lifted | transported | median sim time (success) | failures |", "|---|---|---|---|---|---|"]
+        for name in [*sorted({scene_type(r) for r in results}, reverse=True), "all"]:
+            rs = [r for r in results if name in ("all", scene_type(r))]
             stages = " | ".join(f"{sum(r['stages'][k] for r in rs)}/{len(rs)}" for k in ("selected", "lifted", "transported"))
             times = [r["sim_time"] for r in rs if r["success"]]
             fails = Counter(r["failure_type"] for r in rs if not r["success"])
-            lines.append(f"| {lv} | {stages} | {f'{np.median(times):.1f} s' if times else '-'} | {', '.join(f'{k} {v}' for k, v in fails.items()) or '-'} |")
+            lines.append(f"| {name} | {stages} | {f'{np.median(times):.1f} s' if times else '-'} | {', '.join(f'{k} {v}' for k, v in fails.items()) or '-'} |")
     lines += ["", f"Simulated time {t['sim_s_total']} s, wall-clock time {t['wall_s_total']} s (summed over episodes). "
               f"Inference requests {t['inference_requests']}, median round trip {t['inference_round_trip_ms_median']} ms, "
               f"of which model {t['inference_model_ms_median']} ms.", ""]

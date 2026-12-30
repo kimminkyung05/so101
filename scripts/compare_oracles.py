@@ -4,7 +4,11 @@ python scripts/compare_oracles.py results/<id>/oracle results/<id>/oracle_v2 [..
 """
 import argparse
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from plushbench.metrics import scene_type
 
 
 def cell(r: dict) -> str:
@@ -29,6 +33,6 @@ if __name__ == "__main__":
     for rs in zip(*(r["results"] for r in recs)):
         lines.append(f"| {rs[0]['scene_id']} {rs[0]['target']} | {rs[0]['occlusion']} | " + " | ".join(cell(r) for r in rs) + " |")
     head = [f"- {n}: {sum(x['success'] for x in r['results'])}/{len(r['results'])}" + "".join(
-        f", 수준 {lv} {sum(x['success'] for x in r['results'] if x['level'] == lv)}/{sum(x['level'] == lv for x in r['results'])}" for lv in sorted({x['level'] for x in r['results']})) for n, r in zip(names, recs)]
+        f", {ko} {sum(x['success'] for x in r['results'] if scene_type(x) == k)}/{sum(scene_type(x) == k for x in r['results'])}" for k, ko in (("single", "싱글"), ("cluster", "클러스터"))) for n, r in zip(names, recs)]
     a.out.write_text("\n".join([*head, "", *lines]) + "\n", encoding="utf-8")
     print("\n".join(head))

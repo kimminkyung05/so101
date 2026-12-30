@@ -96,6 +96,12 @@ def record(*results, validated=False, **kw):
     return {"results": list(results), "complete": True, "purpose": "evaluation", "config": {"grasp_events": {"validated": validated}}, **kw}
 
 
+def test_results_are_split_into_single_and_cluster_scenes():
+    r = record(episode(), episode(level=2), episode(success=False, level=3), episode(level=4))
+    assert compute(r)["task_sr"]["scene"] == {"single": {"successes": 1, "episodes": 1, "rate": 1.0}, "cluster": {"successes": 2, "episodes": 3, "rate": 0.6667}}
+    assert "| cluster | 2/3 | 66.7% |" in summarize(r)
+
+
 def test_success_rate_depends_on_valid_episodes_not_on_the_kind_of_checkpoint():
     m = compute(record(episode(), episode(success=False, inference=[])))
     assert m["task_sr"]["all"] == {"successes": 1, "episodes": 2, "rate": 0.5} and m["task_sr"]["occlusion"]["heavy"]["rate"] is None
