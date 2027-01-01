@@ -108,7 +108,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 |---|---|---|
 | M0 의존성·로봇·제어 방식 | 임시 선택으로 완료 | 아래 표. 장비·일정은 팀 확인 필요 |
 | M1–M3 장면, 집기·배출, 리셋·판정·로그 | 완료 | `tests/test_env.py` |
-| M4 복수 인형·배치 목록 | 완료 (강체 근사) | `configs/scenes/pdf_real_setup_v2/`: 인형 12종, 4개 수준 |
+| M4 복수 인형·배치 목록 | 완료 (강체 근사) | `configs/scenes/pdf_real_setup_v2/`: 인형 12종, 5개 수준 |
 | M5 시범 수집·재생 | **파일럿 23건 완료. Colab에서 10건 복구. 100건 수집은 미완료** | `scripts/collect.py`, `scripts/replay.py`, [docs/demonstrations.md](docs/demonstrations.md) |
 | M6 첫 VLA (SmolVLA) | **소규모 학습과 val 평가 완료 (옛 환경, 1/30)** | [실험 기록](docs/experiments/2026-12-26-smolvla.md) |
 | M7 다른 세 VLA | **연결 코드 완료, 실제 가중치 실행 전** | 아래 검증 표 |
@@ -179,8 +179,8 @@ git show 15deaad:so101-week4/src/robot/real_so101.py
 
 모든 수치는 [configs/env.real_setup.toml](configs/env.real_setup.toml)에 있습니다.
 
-- **장면:** 수준 1(1개), 2(떨어진 3개), 3(밀집 6개), 4(쌓인 11개). 한 장면에서 목표만 바꾼 지시를 최대 3개 씁니다.
-- **분할:** train 100, val 30, test 50 에피소드. 여기에 oracle 버전 비교용 fresh 30건이 따로 있습니다. test는 최종 평가 전까지 쓰지 않습니다. seed와 배치가 겹치지 않으며, 안정화된 물체 자세를 그대로 저장해 복원합니다.
+- **장면:** 수준 1(1개), 2(떨어진 3개), 3(밀집 6개), 4(쌓인 11개), 5(4~10개, 그중 3~6개를 집게가 놓친 것처럼 한곳에 함께 떨어뜨림). 한 장면에서 목표만 바꾼 지시를 최대 3개 씁니다.
+- **분할:** train 300, val 46, test 170 에피소드(2027-01-01에 늘림, 그 전은 100·30·50). 여기에 oracle 버전 비교용 fresh 30건이 따로 있습니다. test는 최종 평가 전까지 쓰지 않습니다. seed와 배치가 겹치지 않으며, 안정화된 물체 자세를 그대로 저장해 복원합니다.
 - **주 메트릭:** Task Success Rate. 목표만 배출구 안에 있고, 그리퍼에서 떨어진 상태로 1초 동안 멈춰 있어야 성공입니다. 판정 수치는 확정 전 개발용 기본값입니다.
 - **메트릭 정의와 출처:** [docs/metrics.md](docs/metrics.md). Grasping SR, Action Steps, Retrieval Action Steps는 이벤트 판정을 검증할 때까지 `null`입니다.
 - **종료 사유:** `success`, `timeout`(40초), `attempt_limit`(그리퍼 닫기 5회 초과), `wrong_object_delivered`, `target_out_of_workspace`, `control_failure`, `model_error`, `gave_up`(oracle만).

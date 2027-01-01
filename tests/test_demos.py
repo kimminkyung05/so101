@@ -4,6 +4,8 @@ import json
 import os
 import subprocess
 import sys
+import tarfile
+from types import SimpleNamespace
 
 import cv2
 import numpy as np
@@ -88,12 +90,34 @@ def test_giving_up_is_a_failure_that_the_raw_log_confirms():
         env.close()
 
 
+def test_uploaded_demonstrations_are_used_instead_of_recording(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import pipeline
+    calls, source = [], tmp_path / "pc" / "train"
+    source.mkdir(parents=True)
+    for f in ("verified", "training.json"):
+        (source / f).touch()
+    (tmp_path / "backup").mkdir()
+    with tarfile.open(tmp_path / "backup" / "demos_train.tar", "w") as t:
+        t.add(source, "train")
+
+    def run(*cmd):
+        calls.append(str(cmd[1]))
+        cmd[-1].mkdir()                                      # convert.py writes this folder
+    monkeypatch.setattr(pipeline, "run", run)
+    dataset = tmp_path / "data" / "smolvla" / "train"
+    a = SimpleNamespace(model="smolvla", smoke=False, demo_limit=None, workers=1)
+    pipeline.make_data(a, {"data": tmp_path / "data", "backup": tmp_path / "backup"}, None, None, dataset, "train")
+    assert dataset.exists() and len(calls) == 1 and "convert.py" in calls[0]
+
+
 def test_final_scene_list_is_frozen_and_shares_no_scene():
     lists = {s: load_manifest(s) for s in ("train", "val", "test", "fresh")}
     seeds = [s["seed"] for m in lists.values() for s in m["scenes"].values()]
     assert len(seeds) == len(set(seeds))
-    text = (ROOT / "configs/scenes/test.json").read_text(encoding="utf-8")
-    assert hashlib.sha256(text.encode()).hexdigest() == "b5345a4f416dee6e3ed25ef2a8a035876557603737b80a621c041493468e7d6e"
+    for file, sha in (("test.json", "b5345a4f416dee6e3ed25ef2a8a035876557603737b80a621c041493468e7d6e"),
+                      ("pdf_real_setup_v2/test.json", "92293423d57495b3b4434826ef3a1e1ce5ffcca764d469d711b38ca038d16e62")):
+        assert hashlib.sha256((ROOT / "configs/scenes" / file).read_text(encoding="utf-8").encode()).hexdigest() == sha
 
 
 def test_a_stopped_recording_goes_on_without_losing_finished_episodes(tmp_path):

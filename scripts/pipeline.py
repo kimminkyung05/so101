@@ -83,6 +83,12 @@ def make_data(a, p, common: Path, model_py: Path, dataset: Path, name: str) -> N
     demos = p["data"] / "demos" / name                       # shared by all models
     if (demos / "verified").exists() and not (demos / "training.json").exists():         # recorded by the old oracle: keep it aside
         demos.rename(demos.with_name(f"{name}_old_{time.strftime('%Y%m%d_%H%M%S')}"))
+    recorded = p["backup"] / f"demos_{name}.tar" if p["backup"] else None      # recorded and replayed on another computer, shared by all models
+    if recorded and recorded.exists() and not demos.exists():
+        print(f"demonstrations from {recorded}", flush=True)
+        demos.parent.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(recorded) as t:
+            t.extractall(demos.parent, filter="data")
     if not (demos / "verified").exists():                    # collect.py keeps the finished episodes of an interrupted run
         run(common, "scripts/collect.py", "--workers", a.workers, "--out", demos, *(["--limit", a.demo_limit or 2] if a.smoke or a.demo_limit else []), *(["--reuse", p["data"] / "demos/train"] if a.demo_limit else []))
         run(common, "scripts/replay.py", demos, "--workers", a.workers)

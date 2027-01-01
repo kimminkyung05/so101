@@ -84,7 +84,7 @@ def test_common_environment_is_the_default_with_complete_disjoint_scene_lists():
     out = subprocess.run([sys.executable, "-c", "import json; " + code], env=env, capture_output=True, text=True, check=True).stdout
     profile, data, runs, weights, *lists = json.loads(out)
     assert profile == data == runs == "pdf_real_setup_v2" and weights == "weights"
-    assert [n for n, _ in lists] == [100, 30, 50]
+    assert [n for n, _ in lists] == [300, 46, 170]
     ids = [i for _, scenes in lists for i in scenes]
     assert len(ids) == len(set(ids))
 

@@ -1,5 +1,7 @@
 """Generate {train,val,test}.json in the scenes_dir of the environment: settled object poses + (scene, target) episodes. Seeds never overlap.
 
+Scenes that are already stored stay as they are: only missing ones are generated and measured.
+
 Every episode also gets the target's ground-truth visibility per camera and an occlusion level (docs/metrics.md).
 --annotate keeps the stored poses and only measures these two again.
 --fresh only writes fresh.json: scenes for a single unbiased comparison of oracle versions. The other lists stay untouched.
@@ -18,20 +20,27 @@ from plushbench.env import CAMERAS
 from plushbench.metrics import OCCLUSION, occlusion_level
 from plushbench.scene import build_env, generate_scene, set_objects
 
-SPLITS = {"train": (0, 10), "val": (10_000, 3), "test": (20_000, 5)}      # first seed, scenes per level
+SPLITS = {"train": (0, {1: 60, 2: 20, 3: 20, 4: 20, 5: 20}),              # first seed, scenes per level (up to 3 episodes each, 1 with a single doll)
+          "val": (10_000, {1: 10, 2: 3, 3: 3, 4: 3, 5: 3}),
+          "test": (20_000, {1: 50, 2: 10, 3: 10, 4: 10, 5: 10})}
 MAX_TARGETS = 3                                                           # same scene, different instruction
 OUT = SCENES_DIR
 
 
-FRESH = {"fresh": (30_000, 3)}
+FRESH = {"fresh": (30_000, dict.fromkeys((1, 2, 3, 4), 3))}
 
 
 def generate(pool, splits: dict = SPLITS) -> dict:
     out = {}
     for split, (seed0, n) in splits.items():
-        jobs = [(int(lv), seed0 + 1000 * int(lv) + i) for lv in CONFIG["levels"] for i in range(n)]
-        scenes = {s["scene_id"]: s for s in pool.map(generate_scene, *zip(*jobs))}
-        episodes = [{"scene_id": k, "target": t} for k, s in scenes.items() for t in list(s["objects"])[:MAX_TARGETS]]
+        jobs = [(int(lv), seed0 + 1000 * int(lv) + i) for lv in CONFIG["levels"] for i in range(n.get(int(lv), 0))]
+        file = OUT / f"{split}.json"
+        old = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"scenes": {}, "episodes": []}
+        new = [j for j in jobs if f"L{j[0]}_s{j[1]}" not in old["scenes"]]
+        stored = old["scenes"] | {s["scene_id"]: s for s in pool.map(generate_scene, *zip(*new))} if new else old["scenes"]
+        scenes = {k: stored[k] for k in (f"L{lv}_s{seed}" for lv, seed in jobs)}
+        measured = {(e["scene_id"], e["target"]): e for e in old["episodes"]}
+        episodes = [measured.get((k, t), {"scene_id": k, "target": t}) for k, s in scenes.items() for t in list(s["objects"])[:MAX_TARGETS]]
         out[split] = {"split": split, "scenes": scenes, "episodes": episodes}
     return out
 
@@ -44,9 +53,11 @@ def measure(objects: dict, targets: list[str]) -> list[dict]:
     return out
 
 
-def annotate(pool, manifests: dict, bounds: dict | None = None) -> None:
+def annotate(pool, manifests: dict, bounds: dict | None = None, again: bool = False) -> None:
     for m in manifests.values():
-        by_scene = {k: [e for e in m["episodes"] if e["scene_id"] == k] for k in m["scenes"]}
+        by_scene = {k: es for k in m["scenes"] if (es := [e for e in m["episodes"] if e["scene_id"] == k and (again or "visibility" not in e)])}
+        if not by_scene:
+            continue
         jobs = [(m["scenes"][k]["objects"], [e["target"] for e in es]) for k, es in by_scene.items()]
         for es, measured in zip(by_scene.values(), pool.map(measure, *zip(*jobs))):
             for e, v in zip(es, measured):
@@ -82,5 +93,9 @@ if __name__ == "__main__":
         if a.fresh:
             annotate(pool, generate(pool, FRESH), json.loads((OUT / "train.json").read_text(encoding="utf-8"))["occlusion_bounds"])
         else:
-            splits = {"train": (0, 2), "val": (10000, 1)} if a.pilot else SPLITS
-            annotate(pool, {s: json.loads((OUT / f"{s}.json").read_text(encoding="utf-8")) for s in splits} if a.annotate else generate(pool, splits))
+            splits = {"train": (0, dict.fromkeys((1, 2, 3, 4), 2)), "val": (10000, dict.fromkeys((1, 2, 3, 4), 1))} if a.pilot else SPLITS
+            stored = {s: json.loads((OUT / f"{s}.json").read_text(encoding="utf-8")) for s in splits if (OUT / f"{s}.json").exists()}
+            if a.annotate:
+                annotate(pool, stored, again=True)
+            else:                                          # the bounds stay when the lists grow
+                annotate(pool, generate(pool, splits), stored.get("train", {}).get("occlusion_bounds"))

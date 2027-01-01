@@ -133,13 +133,15 @@ def generate_scene(level: int, seed: int, objects: list[str] | None = None) -> d
     """Drop dolls into the tray, let them settle, store the settled poses."""
     tray, rng = CONFIG["tray"], np.random.default_rng(seed)
     n = CONFIG["levels"][str(level)]
+    if dropped := isinstance(n, list):
+        n = int(rng.integers(n[0], n[1] + 1))
     ids = objects or [str(s) for s in rng.choice(CATALOG, n, replace=False)]
     sim = build_env(ids)
     # half a doll from the walls, layers that do not start inside each other, separated dolls that do not touch
     margin, layer, apart, first = (PLUSH["length"] / 2, 0.7 * PLUSH["length"], PLUSH["length"], PLUSH["length"] / 3) if PLUSH else (0.03, 0.03, 0.06, 0.02)
     lo = np.array(tray["center"]) - np.array(tray["half"]) + margin
     hi = np.array(tray["center"]) + np.array(tray["half"]) - margin
-    for _ in range(50):
+    for _ in range(400 if dropped else 50):                 # a heap from one point often rolls apart or stays too high
         sim.reset()
         xy = rng.uniform(lo, hi, (len(ids), 2))
         for i in range(len(xy)):
@@ -154,6 +156,9 @@ def generate_scene(level: int, seed: int, objects: list[str] | None = None) -> d
             if not all(inside(tray, p, margin=margin) for p in xy):
                 # Keep invalid samples in the loop rather than accepting points in the bin cutout.
                 xy[:] = lo
+        if dropped:                                        # the last ones start above each other, within 20 mm
+            k = min(len(ids), int(rng.integers(3, 7)))
+            xy[-k:] = xy[-1] + rng.uniform(-0.02, 0.02, (k, 2))
         for i, oid in enumerate(ids):
             yaw = rng.uniform(-np.pi, np.pi)
             z = tray.get("floor_z", 0.0) + (first if level <= 2 else 0.03 + layer * i)
