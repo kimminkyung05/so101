@@ -10,10 +10,10 @@ revision = "5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6"
 # LeRobot itself also loads the tokenizer and configuration of this repository, always the newest version: recorded in every run
 also = ["HuggingFaceTB/SmolVLM2-500M-Video-Instruct"]
 
-[train]                         # LeRobot guide: 10-16 GB at batch 8; 5-10 epochs (about 2,000 steps each here)
-steps = 20000
+[train]                         # steps and batch of the Pi0 fine-tuning in RoboTwin 2.0 (arXiv 2506.18088). NOT TESTED on a GPU yet
+steps = 30000
 warmup = 1000                   # steps until the full learning rate
-batch_size = 8
+batch_size = 32
 save_every = 1000
 seed = 1000
 num_workers = 2
