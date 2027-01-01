@@ -16,9 +16,9 @@ revision = "656eabf1e0ffe77be2808fbaf22f985b7ccbb21bcbbc88c6b852756fd798fdbf"   
 [action]
 chunk = 50                      # value the base model was trained with; 2.5 s at 20 Hz
 
-[train]                         # official: LoRA needs more than 22.5 GB. NOT TESTED on a GPU yet
-steps = 20000
-batch_size = 8
+[train]                         # 30,000 steps at batch 32 for every model, see models/README.md. Official: LoRA needs more than 22.5 GB. NOT TESTED on a GPU yet
+steps = 30000
+batch_size = 32                 # openpi cannot accumulate smaller batches
 learning_rate = 5e-5
 save_every = 1000
 num_workers = 2

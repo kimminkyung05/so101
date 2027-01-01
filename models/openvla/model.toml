@@ -12,12 +12,12 @@ editable = [".repo"]
 repo = "openvla/openvla-7b"
 revision = "47a0ec7fc4ec123775a391911046cf33cf9ed83f"
 
-[train]                         # official: LoRA from about 27 GB (batch 1), 72 GB at batch 16. NOT TESTED on a GPU yet
-steps = 5000
+[train]                         # 30,000 steps at batch 32 for every model, see models/README.md. Official: LoRA from about 27 GB (batch 1), 72 GB at batch 16. NOT TESTED on a GPU yet
+steps = 30000
 batch_size = 4
-grad_accumulation = 4
+grad_accumulation = 8          # 4 x 8 = 32
 learning_rate = 5e-4
-save_every = 1000
+save_every = 500
 shuffle_buffer = 5000
 
 [smoke]
