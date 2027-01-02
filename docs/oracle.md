@@ -78,7 +78,7 @@
 .venv\Scripts\python scripts/compare_oracles.py results/<실행ID>/val/oracle results/<실행ID>/val/oracle_v2 --out table.md
 ```
 
-원본 로그는 `results/20261226_oracle_v2/`(Git 제외)에 있습니다.
+원본 로그는 `results/old_env/20261226_oracle_v2/`(Git 제외)에 있습니다.
 
 ## 부록: 장면별 비교
 

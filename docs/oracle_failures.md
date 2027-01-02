@@ -51,4 +51,4 @@
 .venv\Scripts\python scripts/diagnose_oracle.py results/<실행ID>/oracle --out <결과>.json
 ```
 
-이 분석의 원본은 `results/20261226_oracle_diag/diagnosis.json`(Git 제외)입니다.
+이 분석의 원본은 `results/old_env/20261226_oracle_diag/diagnosis.json`(Git 제외)입니다.
