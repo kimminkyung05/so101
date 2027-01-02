@@ -18,11 +18,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from plushbench.checkpoints import checkpoints, keep_and_backup, mark, restore
 
 
-def mark_and_backup(ck: Path, backup: Path | None, kind: str) -> None:
+def mark_and_backup(ck: Path, backup: Path | None, kind: str, steps: int) -> None:
     last = ck / "last"                                    # LeRobot moves this link only after a checkpoint is fully saved
     if last.exists():
         mark(last.resolve(), kind)
-    keep_and_backup(ck, backup)
+    keep_and_backup(ck, backup, every=10_000, last=steps, resume_only=("training_state",))
 
 
 if __name__ == "__main__":
@@ -62,9 +62,9 @@ if __name__ == "__main__":
     try:
         while proc.poll() is None:
             time.sleep(10)
-            mark_and_backup(ck, a.backup, "finetuned_smoke" if a.smoke else "finetuned")
+            mark_and_backup(ck, a.backup, "finetuned_smoke" if a.smoke else "finetuned", t["steps"])
     except KeyboardInterrupt:
         proc.terminate()
         proc.wait()
-    mark_and_backup(ck, a.backup, "finetuned_smoke" if a.smoke else "finetuned")
+    mark_and_backup(ck, a.backup, "finetuned_smoke" if a.smoke else "finetuned", t["steps"])
     sys.exit(proc.returncode)

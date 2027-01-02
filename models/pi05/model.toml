@@ -28,7 +28,7 @@ seed = 42
 steps = 2
 batch_size = 1
 save_every = 2
-num_workers = 0
+num_workers = 2                 # as in [train]: worker processes need every class to be importable
 
 [server]
 execute = 25

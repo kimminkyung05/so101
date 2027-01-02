@@ -4,7 +4,7 @@ Run it again to resume. openpi stores step N - 1 for N steps.
 """
 import argparse
 import dataclasses
-import importlib.util
+import importlib
 import json
 import os
 import pprint
@@ -15,11 +15,11 @@ from pathlib import Path
 
 
 def official(name: str):
-    spec = importlib.util.spec_from_file_location(f"openpi_{name}", Path(__file__).resolve().parent / ".repo" / "scripts" / f"{name}.py")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
+    """By its real name: data loader workers are new processes and import the classes of these scripts again."""
+    repo = str(Path(__file__).resolve().parent / ".repo")
+    if repo not in sys.path:
+        sys.path.insert(0, repo)
+    return importlib.import_module(f"scripts.{name}")
 
 
 def main() -> None:
@@ -57,7 +57,7 @@ def main() -> None:
         for d in ck.glob("[0-9]*"):
             if d.name.isdigit() and (d / "params").exists() and (d / "assets").exists():
                 mark(d, kind)
-        keep_and_backup(ck, a.backup, keep=1)
+        keep_and_backup(ck, a.backup, keep=1, every=10_000, last=config.num_train_steps - 1, resume_only=("train_state",))
 
     a.run.mkdir(parents=True, exist_ok=True)
     (a.run / "official_config.txt").write_text(pprint.pformat(config), encoding="utf-8")

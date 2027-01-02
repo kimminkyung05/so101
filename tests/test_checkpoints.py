@@ -30,3 +30,22 @@ def test_half_copied_backup_is_replaced(tmp_path):
     (backup / ".partial").mkdir()
     keep_and_backup(ck, backup)
     assert [p.name for p in checkpoints(backup)] == ["1000"] and not (backup / ".partial").exists()
+
+
+def test_few_backups_and_a_small_final_one(tmp_path):
+    ck, backup, stored = tmp_path / "ck", tmp_path / "drive", []
+    for step in range(1000, 30000, 1000):
+        save(ck, step)
+        (ck / str(step) / "train_state").mkdir()
+        keep_and_backup(ck, backup, keep=1, every=10_000, last=29_000, resume_only=("train_state",))
+        stored.append([(p.name, (p / "train_state").exists()) for p in checkpoints(backup)])
+    assert [s for i, s in enumerate(stored) if i == 0 or s != stored[i - 1]] == [[], [("10000", True)], [("20000", True)], [("29000", False)]]
+
+
+def test_no_backup_without_space(tmp_path, monkeypatch, capsys):
+    ck, backup = tmp_path / "ck", tmp_path / "drive"
+    save(ck, 1000)
+    monkeypatch.setattr("shutil.disk_usage", lambda p: type("Usage", (), {"free": 0}))
+    for _ in range(2):
+        keep_and_backup(ck, backup)
+    assert not checkpoints(backup) and len(checkpoints(ck)) == 1 and capsys.readouterr().out.count("NO BACKUP") == 1
