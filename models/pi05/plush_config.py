@@ -11,6 +11,8 @@ sys.path.insert(0, str(ROOT / "src"))
 # openpi downloads weights and the tokenizer into this folder
 os.environ.setdefault("OPENPI_DATA_HOME", str(Path(os.environ.get("PLUSHBENCH_WEIGHTS", ROOT / "weights")) / "pi05"))
 
+os.environ.setdefault("FSSPEC_GS_TOKEN", "anon")            # public bucket: Colab's own Google credentials are refused (401). Read when fsspec is imported
+
 import numpy as np
 from openpi import transforms
 from openpi.models import pi0_config

@@ -8,8 +8,9 @@ os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")          # so nv
 
 import jax
 import numpy as np
+from plush_config import CFG, resize, train_config  # before openpi: it sets how openpi downloads
+
 from openpi.policies import policy_config
-from plush_config import CFG, resize, train_config
 
 from plushbench.modelside import BASE, run, versions
 

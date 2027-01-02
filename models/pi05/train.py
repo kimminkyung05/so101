@@ -34,8 +34,9 @@ def main() -> None:
     os.environ["HF_LEROBOT_HOME"] = str(a.data.resolve())
     os.environ["JAX_PLATFORMS"] = a.device
     os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.9")       # openpi README
+    from plush_config import REPO_ID, train_config              # before openpi: it sets how openpi downloads
+
     from openpi.training import config as _config
-    from plush_config import REPO_ID, train_config
 
     from plushbench.checkpoints import checkpoints, keep_and_backup, mark, model_dir, restore
     from plushbench.modelside import gpu_memory
